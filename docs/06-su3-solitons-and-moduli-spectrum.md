@@ -22,9 +22,42 @@ Let $I_k=\operatorname{Tr}\Phi^k$. Cayley–Hamilton gives $I_4=I_2^2/2$ for a t
 
 We choose $V=\lambda(2I_2-v^2)^2/4$ with $v^2=2\sum s_i^2$. A specified asymptotic vacuum on this manifold gives the two co-root charges above. There is one massive neutral mode $m_H=\sqrt{2\lambda}\,v$ and one massless neutral mode. Angle-dependent scalar forces survive at infinity. Allowing the boundary vacuum to change to a Weyl wall would change the boundary-value problem.
 
+## Embedded field equations, scalar charges and masses
+
+In the $ij$ embedding put $\Delta=s_j-s_i$, $x=g\Delta r$, and write the Higgs as $\Delta(h\,\hat r\cdot\mathbf T+qT_\perp)$, with a commuting, unit-normalized $T_\perp$. The orthogonal generator has entries $(1,1,-2)/(2\sqrt3)$ in pair–spectator order. Choose the radial generator to give $(-1,1)/2$ in the ordered pair at infinity. Write $N^2=1+q_\infty^2$, $q_\infty=-\sqrt3 s_{\rm spectator}/\Delta$, $b=\lambda/g^2$. In units $4\pi\Delta/g$ the mass functional is
+$$
+\int_0^\infty\!dx\left[
+u'^2+\frac{(1-u^2)^2}{2x^2}+u^2h^2+
+\frac{x^2}2(h'^2+q'^2)+\frac{b x^2}4(h^2+q^2-N^2)^2
+\right].
+$$
+Its Euler equations are $u''=u[(u^2-1)/x^2+h^2]$,
+$(x^2h')'=2u^2h+bx^2h(h^2+q^2-N^2)$, and
+$(x^2q')'=bx^2q(h^2+q^2-N^2)$. Regularity gives $u(0)=1,h(0)=q'(0)=0$. At infinity $u=0$, $h=1$, $q=q_\infty$. The code uses collocation, an outgoing condition on the modulus and a Coulomb condition on the Cartan angle. The integral includes the exterior magnetic and scalar tail. At zero coupling $u=x/\sinh x$, $h=\coth x-1/x$, $q=q_\infty$. The independently integrated masses differ from their BPS values by at most $1.88\times10^{-10}$ in relative units. The largest sampled absolute profile discrepancy is $1.05\times10^{-8}$. At fixed physical masses and $\eta=1$, the central $q-q_\infty$ is $-0.0457,+0.0661,+0.0451$ respectively for the two constituents and the composite.
+
+Define $R_{1/2}$ by $u(g\Delta R_{1/2})=1/2$. Even the BPS solution gives $m_W R_{1/2}=2.1773$, so the frequently used $1/m_W$ and the measured half-profile radius have different coefficients. $M R_{1/2}=4\pi f (m_W R_{1/2})/g^2$ is about 298 for the light constituent. The prescribed-core Dirac thresholds in Wave 1 are 15–25 in the same dimensionless units, but describe a different Hamiltonian. One GeV$^{-1}$ is $1.97327\times10^{-16}$ m.
+
+Here $\eta=m_H/m_{W,1}$. In the equal-mass column both masses are 1500 GeV. In the asymmetric columns the masses are fixed at 1500 and 10000 GeV by solving for the two gaps at each coupling. The JSON also gives a separate fixed-gap-ratio $20/3$ sweep. The mass ratio equals the gap ratio only when the two factors $f_i$ agree. Every entry in the binding columns uses $B=M_1+M_2-M_{13}$ for the **stationary embedded branch**. Stability against unrestricted fluctuations is a separate question.
+
+| $\eta$ | Equal-mass $B$ (GeV) | Fixed-mass gap ratio | $M_{13}$ (GeV) | $B$ (GeV) | $R_{1/2,1},R_{1/2,2}$ (GeV$^{-1}$) | $C_{12}$ |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 0 | 6.6667 | 11500.00 | 0 | .19891, .02984 | 0 |
+| .1 | −37.38 | 6.6401 | 11514.37 | −14.37 | .19883, .02971 | 14.06 |
+| .3 | −110.22 | 6.5906 | 11542.95 | −42.95 | .19878, .02950 | 15.76 |
+| .5 | −179.23 | 6.5455 | 11571.30 | −71.30 | .19878, .02934 | 17.37 |
+| 1 | −333.12 | 6.4485 | 11641.16 | −141.16 | .19881, .02904 | 21.10 |
+| 2 | −573.99 | 6.3046 | 11775.98 | −275.98 | .19885, .02873 | 27.75 |
+| 4 | −894.64 | 6.1351 | 12017.68 | −517.68 | .19888, .02865 | 38.16 |
+
+To obtain the far force, measure $Q_i=\lim_{r\to\infty}gr^2\partial_r\Phi_i$ in the ordered vacuum frame. The scalar source changes the core energy in the background of the other monopole. This yields the attractive sign for like scalar charges, opposite to the sign one would infer from the field-gradient cross term alone. With $(A,B)=2\operatorname{Tr}(AB)$, the physical potential at infinity is $C_{ij}/r$ with
+$$
+ C_{ij}=\frac{4\pi}{g^2}\big[(H_i,H_j)-(Q_i,Q_j)\big].
+$$
+At $\lambda=0$ the scalar exchange cancels the magnetic interaction. At positive $\lambda$ only the projection tangent to the vacuum circle survives as a Coulomb scalar charge. Its projections for the two species have opposite signs. The measured $C_{12}$ is positive for both benchmark families. As $\eta\to0^+$ the radial scalar range diverges, so the far-field limit and BPS limit need not commute. Shnir uses the same norm quartic and derives the Maxwell part of the force assuming exponential scalar falloff. The nonzero angular tail in these solutions changes the total force. [Shnir, §§2–3](https://arxiv.org/abs/hep-th/0309210)
+
 ## Relative BPS dynamics and its quantum spectrum
 
-For $M_1=1500$ and $M_2=10000$ GeV set $\mu=M_1M_2/(M_1+M_2)$, $r_0=2\pi/(g^2\mu)>0$, $F=1+r_0/r$. The metric with the overall mass stripped off is $F\,d\mathbf r^2+r_0^2 F^{-1}(d\psi+\cos\theta\,d\phi)^2$ with $\psi$ of period $4\pi$. The velocity interaction follows directly from $L_{\rm kin}=\mu\,ds^2/(2dt^2)$. At fixed momentum $s$ the Routhian contains the monopole connection and the effective energy $s^2 F/(2\mu r_0^2)$. The exact positive-mass Taub–NUT result concerns two **distinct** BPS monopoles. Identical BPS monopoles have Atiyah–Hitchin relative geometry. [Lee, Weinberg & Yi, §§5–6](https://arxiv.org/abs/hep-th/9602167) · [Gibbons & Manton](https://doi.org/10.1016/0550-3213(86)90624-0) · [Weinberg & Yi, §§5.3, 7.2](https://arxiv.org/abs/hep-th/0609055)
+For $M_1=1500$ and $M_2=10000$ GeV set $\mu=M_1M_2/(M_1+M_2)$, $r_0=2\pi/(g^2\mu)>0$, $F=1+r_0/r$. The metric with the overall mass stripped off is $F\,d\mathbf r^2+r_0^2 F^{-1}(d\psi+\cos\theta\,d\phi)^2$ with $\psi$ of period $4\pi$. The velocity interaction follows directly from $L_{\rm kin}=\mu\,ds^2/(2dt^2)$. At fixed momentum $s$ the Routhian contains the monopole connection and the effective energy $s^2 F/(2\mu r_0^2)$. The exact positive-mass Taub–NUT result concerns two **distinct** BPS monopoles. Identical BPS monopoles have Atiyah–Hitchin relative geometry. [Lee, Weinberg & Yi, §§5–6](https://arxiv.org/abs/hep-th/9602167) · [Gibbons & Manton](https://doi.org/10.1016/0550-3213(86)90624-3) · [Weinberg & Yi, §§5.3, 7.2](https://arxiv.org/abs/hep-th/0609055)
 
 With $\boldsymbol\pi=-i\nabla-s\mathbf w$, the scalar Hamiltonian is $\boldsymbol\pi^2/(2\mu F)+s^2 F/(2\mu r_0^2)+U$. The factor $F$ in the fiber energy follows by inverting the fiber metric. Placing $s^2/r_0^2$ beside $\boldsymbol\pi^2$ inside the $1/F$ prefactor gives a different dyon spectrum. The radial scalar product is $\int F r^2 R^*R\,dr$. For $\rho=2\sqrt{r_0r}$ the metric approaches $d\rho^2+\rho^2 d\Omega_3^2$ with the unit round three-sphere. The embedded coincident monopole is a regular point. A literal potential $-C/r$ becomes **$-4Cr_0/\rho^2$**. In four dimensions the $s$-wave Hardy threshold is $2\mu(4Cr_0)=1$. Continuing the magnetic Coulomb tail to the origin at $C=\mu r_0$ would cross that threshold by orders of magnitude. Smooth moduli geometry requires a physically regular potential at coincidence to cure this particular collapse.
 
@@ -48,3 +81,15 @@ For $s=0$, weak tilt gives $B_n\sim a^4/(8\mu r_0^2 n^2)$. At large $a$ and fixe
 | 300 GeV | 47.46063 | $+21.7721,-21.7721$ | 0.69267 | 0.001399 |
 
 The last row is an inversion of the low-energy Hamiltonian at a relative slope of order unity. It does not establish a 300 GeV bound state of the full field theory. Even in the first two rows radiation and relativistic corrections lie outside the scalar Laplace–Beltrami calculation.
+
+### Photon widths in the two-Higgs benchmark
+
+The visible magnetic-charge dipole is $g_{\rm vis}\mathbf r$ for the neutral pair. In the center-of-mass coordinates the hidden dipole has effective charge $(2\pi/g)(M_2-M_1)/(M_1+M_2)$. For a purely magnetic scalar pair the ordinary electric-charge dipole vanishes. For a fixed magnetic sublevel the leading dual electric-dipole formula is $\Gamma_{2p\to1s}=4\alpha_{\rm dip}\omega^3 |\langle R_{1s}|r|R_{2p}\rangle|^2/9$, using the physical Taub–NUT measure. The $2s$ single dipole transition to $1s$ vanishes by angular momentum. The following partial lifetimes combine the two massless photon channels. Additional massless scalar radiation, finite-size emission operators and higher terms in the moduli approximation require independent treatment.
+
+| Ground binding | Photon energy (GeV) | Visible width (GeV) | Hidden width (GeV) | Photon-channel lifetime (s) |
+|---|---:|---:|---:|---:|
+| 1 MeV | .0007342 | $1.17\times10^{-8}$ | $2.12\times10^{-9}$ | $4.78\times10^{-17}$ |
+| 1 GeV | .4048 | .002047 | .000373 | $2.72\times10^{-22}$ |
+| 300 GeV | 12.37 | .1693 | .03082 | $3.29\times10^{-24}$ |
+
+At 300 GeV the short photon wavelength also resolves the scale $1/m_{W,1}$, making the dipole estimate formal.
