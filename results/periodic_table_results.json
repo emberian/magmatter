@@ -2762,5 +2762,72 @@
       800,
       1600
     ]
+  },
+  "magnetic_integral_benchmarks": {
+    "unit": "Hartree",
+    "light_speed_au": 2.0,
+    "radial_points": 20001,
+    "shells": {
+      "s2": {
+        "gaunt": {
+          "libcint": 0.16371077880893042,
+          "radial": 0.16371083106116446,
+          "radial_extrapolated": 0.1637107788089012
+        },
+        "breit": {
+          "libcint": 0.16371077880893042,
+          "radial": 0.16371083106116446,
+          "radial_extrapolated": 0.1637107788089012
+        }
+      },
+      "p6": {
+        "gaunt": {
+          "libcint": 0.6156517255167582,
+          "radial": 0.6156520551956891,
+          "radial_extrapolated": 0.6156517255164343
+        },
+        "breit": {
+          "libcint": 0.5810784601450393,
+          "radial": 0.5810787183542567,
+          "radial_extrapolated": 0.5810784601448247
+        }
+      },
+      "s2p6": {
+        "gaunt": {
+          "libcint": 2.7341502156235307,
+          "radial": 2.7341508704308666,
+          "radial_extrapolated": 2.734150215622996
+        },
+        "breit": {
+          "libcint": 2.227183143967412,
+          "radial": 2.227183643833937,
+          "radial_extrapolated": 2.2271831439670553
+        }
+      },
+      "s2p6d10": {
+        "gaunt": {
+          "libcint": 6.388459823411998,
+          "radial": 6.388461934105105,
+          "radial_extrapolated": 6.388459823410138
+        },
+        "breit": {
+          "libcint": 4.9866506278051075,
+          "radial": 4.986652049230888,
+          "radial_extrapolated": 4.986650627803939
+        }
+      },
+      "open_p_three_halves_2": {
+        "gaunt": {
+          "libcint": 0.033578090809972504,
+          "radial": 0.033578112590201575,
+          "radial_extrapolated": 0.03357809080996029
+        },
+        "breit": {
+          "libcint": 0.03357809080997252,
+          "radial": 0.033578112590201575,
+          "radial_extrapolated": 0.03357809080996029
+        }
+      }
+    }
   }
 }
