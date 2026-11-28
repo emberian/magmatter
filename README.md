@@ -7,6 +7,8 @@ Orion's Arm builds its strongest materials from magmatter: atoms whose nuclei an
 ## Where things are
 
 - `START.md`: the first hard problem and what to read first.
+- `docs/01-campbell-audit.md`: primary-source audit of Campbell's May 2008 original article and May 2014 revision against QFT literature read in full.
+- `docs/02-bound-state-equations-and-methods.md`: strong-coupling relativistic two-body equations for magnetic hydrogen and concrete solution methods (data structures, costs, and failure modes).
 - `sources/`: the finds this came from, as collected on 2026-11-27 in [nextember](https://github.com/emberian/nextember). Quoted posts are primary; the commentary around them is not.
 - `TERMINAL.md`: how to start a working session here.
 
