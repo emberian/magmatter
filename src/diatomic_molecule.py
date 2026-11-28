@@ -636,6 +636,11 @@ def compute_dispersion_and_zpe(R_N: float, m1_gev: float = 1500.0, m2_gev: float
     mu_nn_gev = 0.5 * m2_gev  # 5000 GeV for Z_m = 1
     w_eff_inv_gev = 0.5 * R_N / m1_gev
     e_zpe_box_gev = (math.pi ** 2) / (2.0 * mu_nn_gev * (w_eff_inv_gev ** 2))
+    # Harmonic ZPE at contact curvature U''(2 R_N) = 42 C_6 / (2 R_N)^8:
+    k_eff_2p = 42.0 * c6_2p / (d_contact_inv_gev ** 8)
+    k_eff_upper = 42.0 * c6_upper / (d_contact_inv_gev ** 8)
+    half_omega_2p_gev = 0.5 * math.sqrt(k_eff_2p / mu_nn_gev)
+    half_omega_upper_gev = 0.5 * math.sqrt(k_eff_upper / mu_nn_gev)
 
     return {
         "profile": profile,
@@ -644,6 +649,8 @@ def compute_dispersion_and_zpe(R_N: float, m1_gev: float = 1500.0, m2_gev: float
         "gap_1s_to_2p_GeV": round(de_min_gev, 3),
         "U_disp_contact_2p_GeV": round(u_disp_2p_gev, 5),
         "U_disp_contact_closure_upper_GeV": round(u_disp_upper_gev, 5),
+        "harmonic_half_omega_at_contact_2p_GeV": round(half_omega_2p_gev, 5),
+        "harmonic_half_omega_at_contact_upper_GeV": round(half_omega_upper_gev, 5),
         "localization_kinetic_cost_w_0p5RN_GeV": round(e_zpe_box_gev, 5),
     }
 

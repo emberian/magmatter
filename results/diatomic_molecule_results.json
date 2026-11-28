@@ -1141,19 +1141,23 @@
     {
       "profile": "ball",
       "R_N_over_lambda_c1": 30.0,
-      "prob_1s_outside_core": 4.4041e-09,
+      "prob_1s_outside_core": 5.6992e-13,
       "gap_1s_to_2p_GeV": 51.39,
       "U_disp_contact_2p_GeV": -0.60254,
-      "U_disp_contact_closure_upper_GeV": -0.64533,
+      "U_disp_contact_closure_upper_GeV": -0.64518,
+      "harmonic_half_omega_at_contact_2p_GeV": 0.88929,
+      "harmonic_half_omega_at_contact_upper_GeV": 0.92021,
       "localization_kinetic_cost_w_0p5RN_GeV": 9.8696
     },
     {
       "profile": "ball",
       "R_N_over_lambda_c1": 60.0,
-      "prob_1s_outside_core": 0.0005887,
+      "prob_1s_outside_core": 5.6192e-19,
       "gap_1s_to_2p_GeV": 18.628,
-      "U_disp_contact_2p_GeV": -0.21522,
-      "U_disp_contact_closure_upper_GeV": -0.24457,
+      "U_disp_contact_2p_GeV": -0.21848,
+      "U_disp_contact_closure_upper_GeV": -0.22374,
+      "harmonic_half_omega_at_contact_2p_GeV": 0.26775,
+      "harmonic_half_omega_at_contact_upper_GeV": 0.27095,
       "localization_kinetic_cost_w_0p5RN_GeV": 2.4674
     },
     {
@@ -1163,6 +1167,8 @@
       "gap_1s_to_2p_GeV": 18.353,
       "U_disp_contact_2p_GeV": -293.44665,
       "U_disp_contact_closure_upper_GeV": -303.69082,
+      "harmonic_half_omega_at_contact_2p_GeV": 32.70868,
+      "harmonic_half_omega_at_contact_upper_GeV": 33.27471,
       "localization_kinetic_cost_w_0p5RN_GeV": 27.41557
     },
     {
@@ -1172,6 +1178,8 @@
       "gap_1s_to_2p_GeV": 4.878,
       "U_disp_contact_2p_GeV": -253.97311,
       "U_disp_contact_closure_upper_GeV": -258.49591,
+      "harmonic_half_omega_at_contact_2p_GeV": 15.21466,
+      "harmonic_half_omega_at_contact_upper_GeV": 15.34954,
       "localization_kinetic_cost_w_0p5RN_GeV": 6.85389
     }
   ]

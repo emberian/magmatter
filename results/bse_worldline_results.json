@@ -1,0 +1,22 @@
+{
+  "dse_gap": [
+    {"R_over_lambda_c1": 1.14, "unrenorm_M_dyn_IR_GeV": 3345.10, "renorm_A_UV": 0.10000, "renorm_M_UV_GeV": 10.00},
+    {"R_over_lambda_c1": 12.00, "unrenorm_M_dyn_IR_GeV": 1605.75, "renorm_A_UV": 0.94606, "renorm_M_UV_GeV": 1377.67},
+    {"R_over_lambda_c1": 20.00, "unrenorm_M_dyn_IR_GeV": 1546.96, "renorm_A_UV": 0.97612, "renorm_M_UV_GeV": 1449.72},
+    {"R_over_lambda_c1": 30.00, "unrenorm_M_dyn_IR_GeV": 1523.85, "renorm_A_UV": 0.98773, "renorm_M_UV_GeV": 1475.28},
+    {"R_over_lambda_c1": 45.00, "unrenorm_M_dyn_IR_GeV": 1511.87, "renorm_A_UV": 0.99379, "renorm_M_UV_GeV": 1487.91}
+  ],
+  "bse_4d_0mp": [
+    {"R_over_lambda_c1": 16.0, "E_bind_4dFF_landau_GeV": 343.26, "E_bind_4dFF_feynman_GeV": 398.15, "E_bind_3dSolitonFF_landau_GeV": 374.52, "E_bind_3dSolitonFF_feynman_GeV": 472.13},
+    {"R_over_lambda_c1": 20.0, "E_bind_4dFF_landau_GeV": 279.82, "E_bind_4dFF_feynman_GeV": 324.72, "E_bind_3dSolitonFF_landau_GeV": 306.00, "E_bind_3dSolitonFF_feynman_GeV": 384.70},
+    {"R_over_lambda_c1": 25.0, "E_bind_4dFF_landau_GeV": 226.93, "E_bind_4dFF_feynman_GeV": 264.19, "E_bind_3dSolitonFF_landau_GeV": 249.29, "E_bind_3dSolitonFF_feynman_GeV": 313.09},
+    {"R_over_lambda_c1": 35.0, "E_bind_4dFF_landau_GeV": 160.77, "E_bind_4dFF_feynman_GeV": 192.40, "E_bind_3dSolitonFF_landau_GeV": 181.49, "E_bind_3dSolitonFF_feynman_GeV": 228.93},
+    {"R_over_lambda_c1": 50.0, "E_bind_4dFF_landau_GeV": 103.88, "E_bind_4dFF_feynman_GeV": 136.05, "E_bind_3dSolitonFF_landau_GeV": 127.33, "E_bind_3dSolitonFF_feynman_GeV": 163.50}
+  ],
+  "worldline_all_orders": [
+    {"R_over_lambda_c1": 20.0, "E_bind_static_GeV": 2244.40, "E_bind_allorders_ret_GeV": 2244.04, "delta_ret_crossed_GeV": -0.36, "stat_err_GeV": 0.05},
+    {"R_over_lambda_c1": 25.0, "E_bind_static_GeV": 1783.41, "E_bind_allorders_ret_GeV": 1784.79, "delta_ret_crossed_GeV": 1.39, "stat_err_GeV": 0.04},
+    {"R_over_lambda_c1": 35.0, "E_bind_static_GeV": 1306.96, "E_bind_allorders_ret_GeV": 1310.05, "delta_ret_crossed_GeV": 3.09, "stat_err_GeV": 0.03},
+    {"R_over_lambda_c1": 50.0, "E_bind_static_GeV": 922.24, "E_bind_allorders_ret_GeV": 926.00, "delta_ret_crossed_GeV": 3.76, "stat_err_GeV": 0.03}
+  ]
+}

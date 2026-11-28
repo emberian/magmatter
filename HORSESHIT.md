@@ -43,8 +43,8 @@ Minimal Dirac quantization against the electron ($e g_D = 2\pi$, $\alpha_g = 34.
 1. **Purely color-singlet electromagnetic monopoles** must carry **$n = 3$ Dirac units** ($g = 3 g_D$, $\alpha_g = \frac{9}{4\alpha_e} = 308.33$), making strong coupling **nine times more violent** ($R_{\text{crit}} \propto \alpha_g$ grows $9\times$ larger!); or
 2. **$n = 1$ monopoles carry compensating $SU(3)_c$ chromomagnetic charge** (as in $SU(5)$ or Pati–Salam monopoles), in which case two monopoles at $r \sim 10^{-17}\text{ m} \ll \Lambda_{\text{QCD}}^{-1} \sim 10^{-15}\text{ m}$ interact via **unscreened color-magnetic Yang–Mills fields** alongside $U(1)_{\text{EM}}$.
 
-### H6. Instantaneous Two-Body Interaction & Clamped Nuclei in `src/diatomic_molecule.py`
-Our two-center Full-CI (`src/diatomic_molecule.py`) uses the instantaneous magnetostatic Coulomb interaction $\alpha_g / r_{12}$ between the two magtrons (omitting two-center Gaunt/Breit current–current operators $-\alpha_g \vec{\alpha}_1\cdot\vec{\alpha}_2 / r_{12}$) and works in the clamped-nuclei Born–Oppenheimer approximation even though $m_1 / m_2 = 0.15$ for $Z_m = 1$ is $275\times$ larger than $m_e / m_p$.
+### H6. Basis Truncation ($30\%$ on $\text{H}_2$), Missing Breit Currents, Rigid Overlap, and Clamped Nuclei in `src/diatomic_molecule.py`
+Our two-center Full-CI (`src/diatomic_molecule.py`) misses $30\%$ of the electronic $\text{H}_2$ covalent bond ($3.34\text{ eV}$ vs. exact $4.75\text{ eV}$) because the 2-fermion FCI uses only `{1s, 2s, 2p_{1/2}, 2p_{3/2}}` atomic states without the RKB polarization Gaussians included in $\text{MH}_2^+$; omits two-center Gaunt/Breit current–current operators; clamps nuclei despite $m_1 / m_2 = 0.15$; reports raw discretized RKB continuum levels when $\text{MH}_2^+$ dives below $-m_1$; and linearly superposes rigid cores for $d < 2 R_N$ without Maruhn–Greiner / Strutinsky deformed-shell effects or non-Abelian core pressure.
 
 ---
 
