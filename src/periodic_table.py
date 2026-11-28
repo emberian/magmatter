@@ -2051,14 +2051,26 @@ def _family_pair(family,Z,grid=64,search_depth=2,keep_alternatives=2,
         ip = ion["total_minus_rest"]-n["total_minus_rest"]
     if previous is not None:
         previous.update(Z=Z, neutral=n, orbitals=nu)
-    return {"Z":Z,"R":R,"grid_cells":grid,"mesh":mesh,"neutral":n,"cation":ion,"delta_scf_ip":ip}
+    corrected_ip = None if ip is None else ip + ion["first_order_breit"]-n["first_order_breit"]
+    return {"Z":Z,"R":R,"grid_cells":grid,"mesh":mesh,"neutral":n,"cation":ion,
+            "delta_scf_ip":ip,"delta_scf_ip_with_first_order_breit":corrected_ip}
 
 
 def run_family(family,Z_values=None,grid=64,search_depth=2,keep_alternatives=2,mesh="standard"):
     if Z_values is None:
-        Z_values = (*range(1,43),50,70,82)
+        Z_values = (*range(1,45),49,50,51,52,57,58,59,60,69,70,71,72,81,82,83,84)
     previous = {}
-    return [_family_pair(family,z,grid,search_depth,keep_alternatives,previous=previous,mesh=mesh) for z in Z_values]
+    rows = []
+    for z in Z_values:
+        radial_mesh = mesh
+        if mesh=="auto":
+            radial_mesh = "surface" if FAMILY_SCALES[family][0]=="shell" and z>=13 else "standard"
+        if previous.get("mesh") != radial_mesh:
+            previous["orbitals"] = {}
+        previous["mesh"] = radial_mesh
+        rows.append(_family_pair(family,z,grid,search_depth,keep_alternatives,
+                                 previous=previous,mesh=radial_mesh))
+    return rows
 
 
 def family_observables(rows):
@@ -2085,8 +2097,17 @@ def family_observables(rows):
         missing = [z for z in range(1,through+1) if vals.get(z) is None]
         crossings[str(probability)] = {"first_sampled_above":first,
             "first_integer_above_in_sampled_model":first if not missing else None,
+            "largest_consecutive_Z_with_neutral_result":next((z-1 for z in range(1,max(vals)+2)
+                                                              if vals.get(z) is None),0),
             "unresolved_integer_ranges":_integer_intervals(missing)}
-    return {"first_exterior_crossings":crossings,"ionization_drop_peaks":sorted(peak_z),
+    found = [z for z,r in sorted(by_z.items()) if r["neutral"].get("neutral_1s") is not None]
+    failed = [z for z,r in sorted(by_z.items()) if r["neutral"].get("status")!="converged"]
+    ambiguous = [z for z,r in sorted(by_z.items()) if r["neutral"].get("status")=="converged"
+                 and r["neutral"].get("neutral_1s") is None]
+    return {"screened_1s":{"resolved_gap_states_Z":_integer_intervals(found),
+                            "failed_neutral_search_Z":_integer_intervals(failed),
+                            "vacant_or_ambiguous_1s_Z":_integer_intervals(ambiguous)},
+            "first_exterior_crossings":crossings,"ionization_drop_peaks":sorted(peak_z),
             "adjacent_ionization_drops":[{"Z":z,"I1_minus_next":v} for z,v in sorted(differences.items())],
             "candidate_magic_numbers":series}
 
@@ -2099,6 +2120,93 @@ def _integer_intervals(numbers):
         else:
             groups.append([n,n])
     return groups
+
+def _fixed_trial_record(model,config,grid,mesh):
+    result,_ = model.solve_config(config,tol=2e-7)
+    record = {k:result.get(k) for k in (
+        "status","total","neutral_1s","lowest_occupied_s_eps","spectroscopic_1s_status",
+        "homo_p_out","minimum_relaxed_electronic_curvature","sea_maximum","residual")}
+    if result.get("configuration"):
+        eps = [a["eps"] for a in result["configuration"]]
+        record.update(min_occupied_eps=min(eps),max_occupied_eps=max(eps))
+    record.update(Z=model.Z,mesh=mesh,grid=grid,subshells=[list(t) for t in _occupation_key(config)])
+    return record
+
+
+def _shell_onset_refinement(alpha):
+    rows = []
+    for family in ("shell_drop_R18","shell_linear_R18"):
+        profile,base,exp = FAMILY_SCALES[family]
+        for z in (1,2):
+            cfg = {(0,-1):1} if z==1 else {(0,-1):1,(0,-2):1}
+            for grid in (72,96):
+                atom = RadialDHF(z,base*z**exp,profile,alpha,grid,mesh="surface")
+                info = _fixed_trial_record(atom,cfg,grid,"surface")
+                rows.append({"family":family,**{k:info[k] for k in
+                            ("Z","grid","mesh","total","homo_p_out","subshells")}})
+    return rows
+
+
+def _two_particle_comparison(alpha):
+    by_family = {}
+    for family in ("ball_drop_R30","shell_linear_R18"):
+        profile,base,exp = FAMILY_SCALES[family]
+        model = RadialDHF(2,base*2**exp,profile,alpha,72)
+        rows = []
+        for cfg in _seed_configs(2,_family_channels(2),profile,alpha):
+            result,_ = model.solve_config(cfg,tol=1e-7,virtual=[-1,1,-2])
+            rows.append({"trial":[list(t) for t in _occupation_key(cfg)],
+                         "status":result["status"],"total":result.get("total"),
+                         "homo_p_out":result.get("homo_p_out"),"R":model.R})
+        by_family[family] = rows
+    return by_family
+
+
+def shell_drop_branch_refinement(rows,Z_values=range(14,23),grid=72,alpha=34.2589998):
+    """Track stationary, accepted and lost shell configurations near the lower continuum."""
+    originals = {r["Z"]:r["neutral"] for r in rows}
+    comparison = []
+    for z in Z_values:
+        cfgs = {}
+        n = originals.get(z,{})
+        ranked = sorted(n.get("tested_configurations",()),
+                        key=lambda t:t["energy_above_lowest"] if t["energy_above_lowest"] is not None else math.inf)
+        for t in [*ranked[:3],*n.get("rejected_gap_candidates",())[:4]]:
+            cfg = {(nr,k):q for nr,k,q in t["subshells"]}
+            cfgs[_occupation_key(cfg)] = cfg
+        for cfg in _seed_configs(z,_family_channels(z),"shell",alpha):
+            cfgs[_occupation_key(cfg)] = cfg
+        model = RadialDHF(z,18*z**(1/3),"shell",alpha,grid,mesh="surface")
+        comparison.extend(_fixed_trial_record(model,c,grid,"surface") for c in cfgs.values())
+    return comparison
+
+
+def summarize_periodic_families(families):
+    """Collect per-atom stationary states and differences across adjacent integer charges."""
+    return {"methods":{
+        "energy_units":"m1, total includes fermion rest mass, I = E(N-1)+1-E(N)",
+        "occupation_search":"lowest locally stable, gap-admissible AOC total among explicitly tested configurations",
+        "ionization":"separate N-1 configuration search, each ion shares the nuclear radius of its parent",
+        "one_electron_cation":"the physical 1s is identified independently via the Dirac Schur complement at threshold",
+        "crossing_convention":"first sampled HOMO P(r>R) strictly above threshold; finite-configuration/grid candidates pending any mesh refinement listed separately",
+        "magnetic_interaction":"first-order Gaunt and entire frequency-independent Breit shifts independently evaluated on Dirac-Coulomb orbitals; do not add the two shifts",
+        "comparison":"homo_lumo_gap=0 for an open HOMO; signed_lowest_vacancy_minus_homo also counts holes in other occupied shells"},
+        "families":{f:{"rows":rows,"observables":family_observables(rows)} for f,rows in families.items()}}
+
+
+def periodic_families(Z_values=None,grid=48,search_depth=2,keep_alternatives=2,refine=True):
+    """Six spherical atoms and their relaxed cations. Reuse converged orbitals at adjacent Z."""
+    if Z_values is not None:
+        Z_values = tuple(Z_values)
+    families = {f:run_family(f,Z_values,grid,search_depth,keep_alternatives,mesh="auto")
+                for f in FAMILY_SCALES}
+    out = summarize_periodic_families(families)
+    if refine:
+        out["shell_onset_refinement"] = _shell_onset_refinement(34.2589998)
+        out["Z2_72cell_configuration_comparison"] = _two_particle_comparison(34.2589998)
+        out["shell_drop_branch_refinement"] = shell_drop_branch_refinement(families["shell_drop_R18"])
+    return out
+
 
 def _closed_shell_gaussian_dm(mf, labels, ao_k, config, alpha, radius):
     """Solve the spherical stationary equations in PySCF's RKB Gaussian basis.
@@ -2463,12 +2571,32 @@ def compare_gaussian_solutions(radial_rows, reference):
     return delta
 
 
+def gaussian_benchmarks():
+    """Compare closed configurations using the same finite Gaussian nuclear field."""
+    cases, comparisons = [], []
+    for magnetic, charges in [(False,(2,10,20)),(True,(2,8,20))]:
+        for z in charges:
+            radial = [radial_gaussian_benchmark(z,magnetic,n) for n in
+                      ((96,192) if magnetic else (192,384))]
+            references = [pyscf_atomic_benchmark(z,magnetic,refinement=basis)
+                          for basis in (0,1)]
+            cases.append({"Z":z,"magnetic":magnetic,"runs":references})
+            comparisons.append({"Z":z,"magnetic":magnetic,"radial":radial,
+                "pyscf_reference_refinement":references[-1]["refinement"],
+                "absolute_deviations":compare_gaussian_solutions(radial,references[-1])})
+    return {"nuclear_model":"Gaussian erf(r/R), width in Compton units",
+            "units":"m1 unless explicitly Hartree", "cases":cases}, comparisons
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--section", choices=["bare", "hydrogen", "magnetic-integrals",
-                        "atom", "family", "pyscf", "surface"], default="family")
+    parser.add_argument("--section", choices=["all", "bare", "hydrogen", "magnetic-integrals",
+                        "atom", "family", "pyscf", "surface"], default="all")
     parser.add_argument("--cells", type=int, default=160, help="1s Schur cells per region")
-    parser.add_argument("--grid", type=int, default=64, help="DHF radial cells")
+    parser.add_argument("--grid", type=int, default=48, help="DHF radial cells")
+    parser.add_argument("--search-depth", type=int, default=2, help="relaxed promotion rounds per occupation search")
+    parser.add_argument("--alternatives", type=int, default=2, help="promotions relaxed per round")
+    parser.add_argument("--mesh", choices=("standard","surface","auto"), default="auto")
     parser.add_argument("--family", choices=CORE_FAMILIES, default="ball_drop_R30")
     parser.add_argument("--Z", type=int, nargs="+", help="charge(s) for the specified section")
     parser.add_argument("--N", type=int, help="number of magtrons, default neutral")
@@ -2477,16 +2605,28 @@ def main():
     parser.add_argument("--alpha", type=float, default=MAGNETIC_ALPHA)
     parser.add_argument("--magnetic", action="store_true", help="use magnetic PySCF benchmark parameters")
     parser.add_argument("--refinement", type=int, default=0, help="even-tempered Gaussian basis refinement")
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--output", type=Path, help="default for all sections combined: results/periodic_table_results.json")
     args = parser.parse_args()
-    if args.section == "hydrogen":
+    if args.output is None:
+        if args.section != "all":
+            parser.error("give --output for a section calculation")
+        args.output = Path(__file__).resolve().parents[1] / "results" / "periodic_table_results.json"
+    if args.section == "all":
+        hydrogen = hydrogen_spectrum()
+        data = {"bare_1s":bare_table(args.cells), "bare_benchmarks":bare_benchmarks(),
+                "hydrogen":hydrogen, "dhf_one_body_checks":radial_spectrum_crosscheck(hydrogen["families"]),
+                "magnetic_integral_benchmarks":verify_magnetic_integrals(),
+                "shell_surface_check":radial_surface_crosscheck(),
+                "periodic":periodic_families(args.Z,args.grid,args.search_depth,args.alternatives)}
+        data["pyscf"],data["gaussian_comparisons"] = gaussian_benchmarks()
+    elif args.section == "hydrogen":
         data = {"hydrogen": hydrogen_spectrum()}
     elif args.section == "magnetic-integrals":
         data = {"magnetic_integral_benchmarks": verify_magnetic_integrals()}
     elif args.section == "bare":
         data = {"bare_1s": bare_table(args.cells), "bare_benchmarks": bare_benchmarks()}
     elif args.section == "family":
-        rows = run_family(args.family, args.Z, args.grid)
+        rows = run_family(args.family, args.Z, args.grid, args.search_depth, args.alternatives, args.mesh)
         data = {"family":args.family, "atoms":rows,"observables":family_observables(rows)}
     elif args.section == "surface":
         data = {"shell_surface_check":radial_surface_crosscheck()}
@@ -2501,7 +2641,9 @@ def main():
     else:
         charges = args.Z or [1]
         data = {"atoms":[radial_atom(z,z if args.N is None else args.N,args.radius,
-                                      args.profile,args.alpha,args.grid) for z in charges]}
+                                      args.profile,args.alpha,args.grid,search_depth=args.search_depth,
+                                      keep_alternatives=args.alternatives,
+                                      mesh="standard" if args.mesh=="auto" else args.mesh) for z in charges]}
     args.output.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
 
 
