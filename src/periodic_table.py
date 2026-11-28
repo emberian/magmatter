@@ -414,13 +414,566 @@ def verify_magnetic_integrals(radial_points=20001):
     return {"unit":"Hartree", "light_speed_au":2., "radial_points":radial_points,"shells":rows}
 
 
+# Magnetic hydrogen: a staggered high-order radial Dirac discretization.
+import math
+import numpy as np
+from scipy import sparse
+from scipy.integrate import quad
+from scipy.special import (
+    eval_genlaguerre,
+    eval_legendre,
+    gammaincc,
+    gammaln,
+    roots_jacobi,
+    roots_legendre,
+)
+from scipy.sparse.linalg import splu
+
+
+def _spinor_mesh(radius, charge, nr_max, kappa, order, refine, box_scale=1.0):
+    """Resolve the core surface, the Coulomb turning point, and its evanescent tail."""
+    principal_scale = nr_max + max(abs(kappa), math.sqrt(charge * radius)) + 8
+    box = box_scale * max(4 * radius + 90, 3.4 * principal_scale**2 / charge)
+    interior_elements = max(6, math.ceil(2.1 * math.sqrt(charge * radius) / order))
+    interior = np.linspace(0, radius, refine * interior_elements + 1)
+    # Coulomb wavelengths scale as sqrt(r) for radial excitations. Geometric
+    # growth caps relative element size for small radii in the electronic test.
+    edges = list(interior)
+    while edges[-1] < box:
+        r = edges[-1]
+        step = min(0.48 * r, 0.56 * order * math.sqrt(r / charge)) / refine
+        edges.append(min(r + step, box))
+    return np.array(edges)
+
+
+class _HydrogenRadial:
+    """Eliminate the small component in the spectral gap, where its block is invertible."""
+
+    def __init__(
+        self, profile, radius, charge, kappa, nr_max, order=7, refine=1, box_scale=1.0
+    ):
+        edges = _spinor_mesh(radius, charge, nr_max, kappa, order, refine, box_scale)
+        self.box = float(edges[-1])
+        lob = np.r_[-1.0, roots_jacobi(order - 1, 1.0, 1.0)[0], 1.0]
+        lw = 2 / (order * (order + 1) * eval_legendre(order, lob) ** 2)
+        gauss, gw = roots_legendre(order)
+        # Barycentric Lagrange interpolation and its exact polynomial derivative.
+        bary = np.array(
+            [1 / np.prod(lob[j] - np.delete(lob, j)) for j in range(order + 1)]
+        )
+        invdiff = 1 / (gauss[:, None] - lob)
+        raw = invdiff * bary
+        interp = raw / raw.sum(axis=1)[:, None]
+        derivative = interp * ((interp * invdiff).sum(axis=1)[:, None] - invdiff)
+        half = np.diff(edges) / 2
+        center = (edges[1:] + edges[:-1]) / 2
+        rl = center[:, None] + half[:, None] * lob
+        rs = center[:, None] + half[:, None] * gauss
+        self.rs = rs.ravel()
+        n_small = len(self.rs)
+        self.rl = np.r_[rl[:, :-1].ravel(), edges[-1]][1:-1]
+        il = np.arange(len(half))[:, None] * order + np.arange(order + 1)
+        wl = np.bincount(il.ravel(), (half[:, None] * lw).ravel())
+        wl_ext = np.bincount(
+            il.ravel(), ((edges[:-1] >= radius)[:, None] * half[:, None] * lw).ravel()
+        )
+        self.ext_l = (wl_ext / wl)[1:-1]
+        self.ext_s = self.rs > radius
+        ws = half[:, None] * gw
+        deriv = (
+            derivative[None, :, :] / half[:, None, None]
+            + kappa * interp[None, :, :] / rs[:, :, None]
+        )
+        deriv *= np.sqrt(ws)[:, :, None] / np.sqrt(wl[il])[:, None, :]
+        i = np.broadcast_to(np.arange(n_small).reshape(-1, order, 1), deriv.shape)
+        j = np.broadcast_to(il[:, None, :], deriv.shape)
+        self.D = sparse.csr_matrix(
+            (deriv.ravel(), (i.ravel(), j.ravel())), shape=(n_small, n_small + 1)
+        )[:, 1:-1]
+
+        def potential(r):
+            inside = (
+                1.5 - 0.5 * (r / radius) ** 2 if profile == "ball" else np.ones_like(r)
+            )
+            return -charge * np.where(r < radius, inside / radius, 1 / r)
+
+        self.vl = potential(self.rl)
+        self.vs = potential(self.rs)
+        self._index = np.arange(len(self.rl))
+
+    def schur(self, eps):
+        den = 1 + eps - self.vs
+        kinetic = self.D.T @ self.D.multiply((1 / den)[:, None])
+        return (kinetic + sparse.diags(1 + self.vl - eps)).tocsc()
+
+    def count(self, eps):
+        # With symmetric ordering and no permutations, LU has the same pivot
+        # signs as LDL^T. Sylvester inertia counts levels strictly below eps.
+        fact = splu(
+            self.schur(eps),
+            permc_spec="NATURAL",
+            diag_pivot_thresh=0.0,
+            options={"SymmetricMode": True},
+        )
+        if not (
+            np.array_equal(fact.perm_r, self._index)
+            and np.array_equal(fact.perm_c, self._index)
+        ):
+            raise ArithmeticError("Uncontrolled permutation in radial inertia")
+        return int(np.count_nonzero(fact.U.diagonal() < 0))
+
+    def state(self, nr, radius):
+        lo, hi = -1.0, 1.0
+        if self.count(lo) > nr or self.count(hi) <= nr:
+            raise ValueError("Requested branch is outside the discrete spectral gap")
+        for _ in range(44):
+            mid = 0.5 * (lo + hi)
+            if self.count(mid) > nr:
+                hi = mid
+            else:
+                lo = mid
+        eps = 0.5 * (lo + hi)
+        S = self.schur(eps)
+        # Offset inverse iteration stays nonsingular for exactly representable
+        # roots. Reconstruct both normalized components and test both equations.
+        fac = splu(S + sparse.eye(len(self.rl), format="csc") * 1.0e-10)
+        g = np.sin(np.arange(len(self.rl)) * 1.63041 + 0.23)
+        for _ in range(3):
+            g = fac.solve(g)
+            g /= np.linalg.norm(g)
+        f = (self.D @ g) / (1 + eps - self.vs)
+        norm = np.hypot(np.linalg.norm(g), np.linalg.norm(f))
+        g, f = g / norm, f / norm
+        gl, fs = g * g, f * f
+        residual = np.linalg.norm((1 + self.vl - eps) * g + self.D.T @ f)
+        if residual > 3.0e-8:
+            raise ArithmeticError(f"Radial residual {residual:g} at node {nr}")
+        rmean = gl @ self.rl + fs @ self.rs
+        rrms = math.sqrt(gl @ (self.rl**2) + fs @ (self.rs**2))
+        return {
+            "eps_over_m1": eps,
+            "mean_r_over_R": float(rmean / radius),
+            "rms_r_over_R": float(rrms / radius),
+            "P_exterior": float(np.clip(gl @ self.ext_l + fs @ self.ext_s, 0.0, 1.0)),
+            "dirac_residual_m1": float(residual),
+        }
+
+
+def _ho_comparison(nr, kappa, radius, charge):
+    """Order omega² Foldy-Wouthuysen expansion; boundary shift uses the NR density."""
+    ell = kappa if kappa > 0 else -kappa - 1
+    osc = 2 * nr + ell + 1.5
+    omega = math.sqrt(charge / radius**3)
+    v0 = -1.5 * charge / radius
+    ell_dot_sigma = -kappa - 1
+    p4 = omega**2 * (osc**2 + (nr + 1) * (nr + ell + 1.5) + nr * (nr + ell + 0.5))
+    mv = -p4 / 8
+    darwin = 3 * omega**2 / 8
+    so = omega**2 * ell_dot_sigma / 4
+    sr = omega * radius**2
+    logpref = gammaln(nr + 1) - gammaln(nr + ell + 1.5)
+
+    def tail(x):
+        r = math.sqrt(x / omega)
+        rho = math.exp(logpref + (ell + 0.5) * math.log(x) - x)
+        return (
+            rho
+            * eval_genlaguerre(nr, ell + 0.5, x) ** 2
+            * (-charge / r - v0 - 0.5 * omega * x)
+        )
+
+    bound_shift = quad(tail, sr, np.inf, epsabs=1e-50, epsrel=3e-11)[0]
+    return {
+        "eps_nonrel": 1 + v0 + osc * omega,
+        "omega_over_m1": omega,
+        "mass_velocity_m1": mv,
+        "darwin_m1": darwin,
+        "spin_orbit_m1": so,
+        "first_order_surface_m1": bound_shift,
+        "eps_FW_plus_surface": 1 + v0 + osc * omega + mv + darwin + so + bound_shift,
+    }
+
+
+def _shoot_ground_state(profile, radius, charge, eps_guess):
+    """Independent two-sided spinor ODE and quadrature with a hard split at R."""
+    from scipy.integrate import solve_ivp
+    from scipy.optimize import brentq
+
+    match = (
+        radius
+        if profile == "shell"
+        else radius
+        * math.sqrt(max(0.01, min(1.0, 3 - 2 * (1 - eps_guess) * radius / charge)))
+    )
+    origin = min(1.0e-7, 1.0e-7 * radius)
+    end = max(radius, charge / (1 - eps_guess)) + 45 / math.sqrt(1 - eps_guess**2)
+
+    def halves(eps, dense=False):
+        def rhs(r, y):
+            v = (
+                -charge / r
+                if r >= radius
+                else -charge
+                / radius
+                * (1.5 - 0.5 * (r / radius) ** 2 if profile == "ball" else 1.0)
+            )
+            g, f = y
+            return [g / r + (1 + eps - v) * f, -f / r + (1 - eps + v) * g]
+
+        v0 = -charge * (1.5 if profile == "ball" else 1.0) / radius
+        opts = dict(method="DOP853", rtol=4.0e-12, atol=1.0e-13, dense_output=dense)
+        left = solve_ivp(
+            rhs, (origin, match), [1.0, -(eps - 1 - v0) * origin / 3], **opts
+        )
+        right = solve_ivp(
+            rhs, (end, match), [1.0, -math.sqrt((1 - eps) / (1 + eps))], **opts
+        )
+        if not (left.success and right.success):
+            raise ArithmeticError("Two-sided radial integration failed")
+        return left, right
+
+    def determinant(e):
+        l, r = (s.y[:, -1] for s in halves(e))
+        l, r = l / np.linalg.norm(l), r / np.linalg.norm(r)
+        return l[0] * r[1] - l[1] * r[0]
+
+    eps = brentq(determinant, eps_guess - 5e-5, eps_guess + 5e-5, xtol=2e-14)
+    left, right = halves(eps, True)
+
+    def prob(sol, a, b):
+        scale = np.linalg.norm(sol.y[:, -1])
+
+        def density(x):
+            p, q = sol.sol(x) / scale
+            return p * p + q * q
+
+        return (
+            quad(density, a, b, epsabs=1.0e-60, epsrel=4.0e-10, limit=160)[0]
+            if a < b
+            else 0.0
+        )
+
+    interior = prob(left, origin, match) + prob(right, match, radius)
+    exterior = prob(right, radius, end)
+    return {"eps_over_m1": eps, "P_exterior": exterior / (interior + exterior)}
+
+
+def _hydrogen_observables(family, charge, mass, order, refine):
+    """Add cavity comparisons and find the first exterior-majority s orbital."""
+    from scipy.optimize import brentq
+    from scipy.special import spherical_jn
+
+    radius, profile, levels = family["R_m1"], family["profile"], family["levels"]
+    if profile == "ball":
+        for state in levels:
+            if "oscillator" in state:
+                # Exact inverse denominator multiplying sigma.p in the Schur equation.
+                state["oscillator"]["m_eff_at_origin_over_m1"] = (
+                    1 + state["eps_over_m1"] + 1.5 * charge / radius
+                ) / 2
+    else:
+        # The kappa-pair has identical hard-wall upper radial zeros; its
+        # splitting in the actual spectrum comes from matching at the surface.
+        for state in levels:
+            if state["N_osc"] > 5:
+                continue
+            ell = state["ell"]
+            a, count = 1.0e-4, 0
+            while count <= state["n_r"]:
+                b = a + 0.65
+                if spherical_jn(ell, a) * spherical_jn(ell, b) < 0:
+                    root = brentq(lambda x: spherical_jn(ell, x), a, b)
+                    count += 1
+                a = b
+            wall = -charge / radius + math.sqrt(1 + (root / radius) ** 2)
+            state["hard_wall_cavity"] = {
+                "upper_bessel_zero": root,
+                "eps_over_m1": wall,
+                "finite_minus_hard_wall_GeV": mass * (state["eps_over_m1"] - wall),
+            }
+
+    s_orbitals = {r["n_r"]: r for r in levels if r["kappa"] == -1}
+    first_sample = min(nr for nr, r in s_orbitals.items() if r["P_exterior"] > 0.5)
+    for nr in range(first_sample + 1):
+        if nr in s_orbitals:
+            continue
+        solver = _HydrogenRadial(profile, radius, charge, -1, nr, order, refine)
+        state = solver.state(nr, radius)
+        eps = state["eps_over_m1"]
+        row = {
+            "n_prin": nr + 1,
+            "n_r": nr,
+            "kappa": -1,
+            "ell": 0,
+            "j": 0.5,
+            "N_osc": 2 * nr,
+            "E_bind_GeV": mass * (1 - eps),
+            "nu_coulomb": charge * eps / math.sqrt(1 - eps * eps),
+            "binding_over_nonrel_n_prin": (1 - eps) * 2 * (nr + 1) ** 2 / charge**2,
+            **state,
+        }
+        levels.append(row)
+        s_orbitals[nr] = row
+    family["s_series_first_crossings"] = []
+    for fraction in [0.1, 0.5]:
+        nr = min(n for n, r in s_orbitals.items() if r["P_exterior"] > fraction)
+        family["s_series_first_crossings"].append(
+            {
+                "fraction": fraction,
+                "first_n_r": nr,
+                "P_exterior": s_orbitals[nr]["P_exterior"],
+                "previous_P_exterior": s_orbitals[nr - 1]["P_exterior"] if nr else None,
+            }
+        )
+    # Refine every level in the requested low-energy catalogue. Use one mesh
+    # for each angular channel so all radial branches have the same box.
+    checks = family["mesh_refinement"]
+    checked = {(row["kappa"], row["n_r"]) for row in checks}
+    low = [row for row in levels if row["N_osc"] <= 5]
+    for kappa in sorted({row["kappa"] for row in low}):
+        orbitals = [row for row in low if row["kappa"] == kappa]
+        solver = _HydrogenRadial(
+            profile,
+            radius,
+            charge,
+            kappa,
+            max(row["n_r"] for row in orbitals),
+            order + 1,
+            refine + 1,
+            1.18,
+        )
+        for row in orbitals:
+            nr = row["n_r"]
+            if (kappa, nr) in checked:
+                continue
+            fine = solver.state(nr, radius)
+            checks.append(
+                {
+                    "kappa": kappa,
+                    "n_r": nr,
+                    **{
+                        "delta_" + key: fine[key] - row[key]
+                        for key in (
+                            "eps_over_m1",
+                            "P_exterior",
+                            "mean_r_over_R",
+                            "rms_r_over_R",
+                        )
+                    },
+                }
+            )
+    return family
+
+
+def _hydrogen_family(profile, radius, charge, mass, order, refine):
+    levels, comparisons, split = [], [], []
+    radial = list(range(0, 19)) + [20, 24, 32, 48, 64, 96, 128, 256]
+    for kappa in [
+        -1,
+        1,
+        -2,
+        2,
+        -3,
+        3,
+        -4,
+        4,
+        -5,
+        5,
+        -6,
+        -36,
+        -48,
+        -64,
+        -96,
+        -256,
+        -512,
+    ]:
+        ell = kappa if kappa > 0 else -kappa - 1
+        nodes = (
+            radial
+            if kappa == -1
+            else list(range((5 - ell) // 2 + 1))
+            if ell <= 5
+            else [0]
+        )
+        solver = _HydrogenRadial(
+            profile, radius, charge, kappa, max(nodes), order, refine
+        )
+        for nr in nodes:
+            state = solver.state(nr, radius)
+            n = nr + ell + 1
+            eps = state["eps_over_m1"]
+            row = {
+                "n_prin": n,
+                "n_r": nr,
+                "kappa": kappa,
+                "ell": ell,
+                "j": abs(kappa) - 0.5,
+                "N_osc": 2 * nr + ell,
+                "E_bind_GeV": mass * (1 - eps),
+                **state,
+            }
+            if row["N_osc"] <= 5 and profile == "ball":
+                row["oscillator"] = _ho_comparison(nr, kappa, radius, charge)
+            if row["N_osc"] > 5:
+                # Coulomb principal variable (= n-quantum defect in this convention).
+                row["nu_coulomb"] = charge * eps / math.sqrt(1 - eps * eps)
+                row["binding_over_nonrel_n_prin"] = (
+                    (1 - eps) * 2 * n * n / (charge * charge)
+                )
+            if kappa < -charge and nr == 0:
+                # Point-Coulomb circular spinor P,Q ~ r^gamma exp(-charge*r/n).
+                gamma = math.sqrt(kappa * kappa - charge * charge)
+                lam = charge / n
+                point = gamma / n
+                row["circular_point_limit"] = {
+                    "eps_over_m1": point,
+                    "delta_eps_finite_minus_point": eps - point,
+                    "P_exterior": float(gammaincc(2 * gamma + 1, 2 * lam * radius)),
+                    "mean_r_over_R": (2 * gamma + 1) / (2 * lam * radius),
+                }
+            levels.append(row)
+    for plus in (a for a in levels if a["kappa"] > 0):
+        minus = next(
+            a
+            for a in levels
+            if a["kappa"] == -plus["ell"] - 1 and a["n_r"] == plus["n_r"]
+        )
+        delta = plus["eps_over_m1"] - minus["eps_over_m1"]
+        split.append(
+            {
+                "n_r": plus["n_r"],
+                "ell": plus["ell"],
+                "plus_minus_GeV": mass * delta,
+                "FW_interior_GeV": -mass
+                * (2 * plus["ell"] + 1)
+                * charge
+                / (4 * radius**3)
+                if profile == "ball"
+                else None,
+            }
+        )
+    # Independent discretization at changed order, node spacing AND box extent.
+    for kappa, nr in [(-1, 0), (1, 1), (-1, 16), (-1, 256), (-512, 0)]:
+        solver = _HydrogenRadial(
+            profile, radius, charge, kappa, nr, order + 1, refine + 1, 1.18
+        )
+        fine = solver.state(nr, radius)
+        base = next(a for a in levels if a["kappa"] == kappa and a["n_r"] == nr)
+        comparisons.append(
+            {
+                "kappa": kappa,
+                "n_r": nr,
+                **{
+                    "delta_" + k: fine[k] - base[k]
+                    for k in [
+                        "eps_over_m1",
+                        "P_exterior",
+                        "mean_r_over_R",
+                        "rms_r_over_R",
+                    ]
+                },
+            }
+        )
+    shooting = _shoot_ground_state(profile, radius, charge, levels[0]["eps_over_m1"])
+    return _hydrogen_observables(
+        {
+            "ground_state_shooting": shooting,
+            "profile": profile,
+            "R_m1": radius,
+            "levels": levels,
+            "spin_orbit_splittings": split,
+            "mesh_refinement": comparisons,
+        },
+        charge,
+        mass,
+        order,
+        refine,
+    )
+
+
+def _circular_tail_limits(charge, mass, radii):
+    """Residual-norm bounds on finite-core spectral points near the exact Coulomb sequence.
+
+    The point circular spinor is used as a trial vector in its fixed kappa
+    channel. A gap spectral point is within ||(H-E) psi|| of the trial energy.
+    """
+    limits = []
+    for n in (512, 2048, 8192, 65536):
+        gamma = math.sqrt(n * n - charge * charge)
+        lam = charge / n
+        gap = (charge / n) ** 2 / (1 + gamma / n)
+        for radius in radii:
+            # |Vfinite - Vpoint| <= charge/r inside R for both profiles.
+            # The truncated inverse-square moment is a lower gamma CDF.
+            # P(a,x) <= x**a/Gamma(a+1) yields a log bound without underflow.
+            a, x = 2 * gamma - 1, 2 * lam * radius
+            log_cdf_upper = min(0.0, a * math.log(x) - gammaln(a + 1))
+            log_residual = math.log(2 * lam * charge) + 0.5 * (
+                log_cdf_upper - math.log(2 * gamma * (2 * gamma - 1))
+            )
+            if log_residual >= math.log(gap):
+                raise ArithmeticError("Residual interval touches the continuum")
+            limits.append(
+                {
+                    "n_prin": n,
+                    "n_r": 0,
+                    "kappa": -n,
+                    "R_m1": radius,
+                    "applies_to": ["ball", "shell"],
+                    "point_eps_over_m1": 1 - gap,
+                    "point_E_bind_GeV": mass * gap,
+                    "point_mean_r_over_R": (2 * gamma + 1) / (2 * lam * radius),
+                    "point_rms_r_over_R": math.sqrt((2 * gamma + 1) * (2 * gamma + 2))
+                    / (2 * lam * radius),
+                    "log10_finite_core_spectral_distance_upper_m1": log_residual
+                    / math.log(10.0),
+                }
+            )
+    return limits
+
+
+def hydrogen_spectrum(order=7, refine=1):
+    """Complete oscillator cutoff plus selected Coulomb radial and circular series."""
+    charge = 34.2589998
+    mass = 1500.0
+    published = [(160, -0.296), (170, -0.664), (175, -0.883), (177, -0.978)]
+    benchmark = []
+    for z, target in published:
+        model = _HydrogenRadial("shell", 0.031, z / 137.035999084, -1, 0, 8, 2)
+        eps = model.state(0, 0.031)["eps_over_m1"]
+        benchmark.append(
+            {"Z": z, "published": target, "computed": eps, "difference": eps - target}
+        )
+    families = [
+        _hydrogen_family(profile, radius, charge, mass, order, refine)
+        for profile, radii in [
+            ("ball", [30.0, 60.0, 100.0, 137.036]),
+            ("shell", [18.0, 36.0, 137.036]),
+        ]
+        for radius in radii
+    ]
+    return {
+        "alpha_g": charge,
+        "m1_GeV": mass,
+        "large_component_polynomial_degree": order,
+        "mesh_refine": refine,
+        "circular_tail_spectral_bounds": _circular_tail_limits(
+            charge, mass, sorted({f["R_m1"] for f in families})
+        ),
+        "godunov_table_I_shell_mR_0p031": benchmark,
+        "families": families,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--section", choices=["bare", "magnetic-integrals"], default="bare")
+    parser.add_argument("--section", choices=["bare", "hydrogen", "magnetic-integrals"], default="bare")
     parser.add_argument("--cells", type=int, default=160, help="elements per radial region")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if args.section == "magnetic-integrals":
+    if args.section == "hydrogen":
+        data = {"hydrogen": hydrogen_spectrum()}
+    elif args.section == "magnetic-integrals":
         data = {"magnetic_integral_benchmarks": verify_magnetic_integrals()}
     else:
         data = {"bare_1s": bare_table(args.cells), "bare_benchmarks": bare_benchmarks()}
