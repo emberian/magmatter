@@ -49,6 +49,20 @@ def _mag_molecule(profile, radius, separation, basis_level):
             for l in range(2 * max_l + 1)])}
         z = [-separation / 2, separation / 2]
         labels = ["H", "H"]
+        if profile == "ball" and basis_level >= 3:
+            from scipy.optimize import brentq
+            # Inside one ball the other core shifts the classical minimum to
+            # x*(d-x)^2=1 (x and d in units of R). Equal inner/outer sites
+            # resolve that displaced oscillator without a long angular series.
+            shift = brentq(lambda x: x * (separation - x) ** 2 - 1,
+                           0, min(1., separation / 3))
+            for sign in (-1, 1):
+                z.extend([-separation / 2 + sign * shift, separation / 2 - sign * shift])
+                labels.extend(["X-H", "X-H"])
+            basis["X-H"] = _gaussians([width * np.array([.5, 1., 2.5]),
+                                        width * np.array([.65, 1.6]), [width]])
+            auxiliaries["X-H"] = _gaussians([
+                width * np.geomspace(.4, 6, 6 if l < 2 else 4) for l in range(5)])
         if profile == "shell" and basis_level >= 1:
             # Surface polarization is expensive to represent solely by angular
             # momentum around the nucleus. Add identical inner/outer axial sites.
@@ -179,7 +193,7 @@ _MAG_PROFILES = (("ball", 30), ("ball", 60), ("shell", 18), ("shell", 36),
 _MAG_SEPARATIONS = (2, 2.1, 2.25, 2.5, 3, 4, 6, 8)
 
 
-def magnetic_diatomic_curves(point_solver=None, current_solver=None):
+def magnetic_diatomic_curves(point_solver=None, current_solver=None, split_solver=None):
     """All bare-core diatomic curves, counterpoise references and current checks.
 
     The optional callables can read completed individual calculations. The
@@ -187,17 +201,31 @@ def magnetic_diatomic_curves(point_solver=None, current_solver=None):
     """
     point_solver = point_solver or magnetic_diatomic_point
     current_solver = current_solver or magnetic_breit_check
-    curves = {}
+    if split_solver is None:
+        def split_solver(profile, radius, separation):
+            return magnetic_diatomic_point(profile, radius, separation, triplet_fine_structure=True)
+    curves, extended = {}, {}
     for profile, radius in _MAG_PROFILES:
-        curve = [point_solver(profile, radius, d, 1) for d in _MAG_SEPARATIONS]
-        curves[f"{profile}_R{radius}"] = {"curve": curve}
+        name = f"{profile}_R{radius}"
+        curves[name] = {"curve": [point_solver(profile, radius, d, 1) for d in _MAG_SEPARATIONS]}
+        extended[name] = {"curve": [point_solver(profile, radius, d, 2) for d in _MAG_SEPARATIONS]}
     return dict(mass_light_GeV=1500., mass_heavy_GeV=10000., alpha=34.259,
+                energy_reference="Ghost-basis A+A for the neutral, A+bare core for the ion",
+                symmetry_labels={"U_singlet_GeV": "0g+", "U_triplet_GeV": "0u-",
+                                 "U_lowest_1u_GeV": "1u"},
                 electronic_four_component=[point_solver("point", 137.035999, d, 1)
                                            for d in [1.401, 1.997]],
-                profiles=curves,
+                profiles=curves, extended_basis_profiles=extended,
+                enriched_coulomb_fit=[point_solver("shell", 36, 2, level, refine_auxiliary=True)
+                                      for level in [1,2]],
+                triplet_sublevels=[split_solver(p,r,d) for p,r,d in [
+                    ("shell",36,2), ("ball",60,2), ("shell",137,2),
+                    ("ball",137,2), ("ball",30,4), ("point",137.035999,1.401)]],
                 contact_basis_checks=[point_solver(p,r,d,2) for p,r,d in [
                     ("ball",60,2), ("ball",137,2), ("ball",30,4), ("shell",137,2)]],
-                shell_R36_basis_variation=[point_solver("shell",36,2,level) for level in [0,1,2,3]],
+                ball_displaced_oscillator_checks=[point_solver("ball", r, d, 3)
+                                                  for r,d in [(60,2), (137,2), (30,4)]],
+                shell_R36_basis_variation=[point_solver("shell",36,2,level) for level in [0,1,2,3,4,5]],
                 shell_R36_refined_near_contact=[point_solver("shell",36,d,2)
                                                 for d in [2,2.1,2.25]],
                 current_checks=[current_solver(p,r,d) for p,r,d in [
@@ -405,30 +433,61 @@ def _mag_reflect(matrix, sectors, channels, parity, edge):
     return reduced / (norm[:,None] * norm)
 
 
-def _mag_ci(channels, factors, parity, repulsion):
-    """Determinants with one positive and one negative m_j, total Omega=0."""
-    sectors = [(a, (-a[0], a[1] * parity)) for a in channels if a[0] > 0]
-    sizes = [len(channels[a].energy) * len(channels[b].energy) for a, b in sectors]
-    edge = np.cumsum([0] + sizes)
+def _mag_ci(channels, factors, parity, repulsion, omega=0):
+    """Two-electron symmetry sector in the positive-branch spinor basis."""
+    if omega == 0:
+        sectors = [(a, (-a[0], a[1] * parity)) for a in channels if a[0] > 0]
+    elif omega == 1 and parity == -1:
+        sectors = [(a, b) for a in channels for b in channels
+                   if a < b and a[0] + b[0] == 2 and a[1] * b[1] == -1]
+    else:
+        raise ValueError("Available sectors are 0g+, 0u- and 1u")
+    # Work directly in mirror-adapted determinants. In 0g+ the orbital
+    # index pair is triangular. In 0u- reflection interchanges the two
+    # inversion assignments, so we need just one assignment for each m.
+    if omega == 0 and parity == -1:
+        sectors = [(a, b) for a, b in sectors if a[1] == 1]
+    representatives = []
+    for a, b in sectors:
+        na, nb = len(channels[a].energy), len(channels[b].energy)
+        if omega == 0 and parity == 1:
+            i, j = np.triu_indices(na)
+            norm = np.sqrt(2. * (1. + (i == j)))
+        else:
+            i, j = np.indices((na, nb)).reshape(2, -1)
+            norm = np.full(len(i), np.sqrt(2.))
+        representatives.append((i, j, norm))
+    edge = np.cumsum([0] + [len(i) for i,j,norm in representatives])
     matrix = np.zeros((edge[-1], edge[-1]))
-    for i, (a, b) in enumerate(sectors):
-        for j, (c, d) in enumerate(sectors[:i+1]):
-            shape = (len(channels[a].energy), len(channels[b].energy),
-                     len(channels[c].energy), len(channels[d].energy))
-            block = np.zeros(shape)
-            if (a,c) in factors:
-                block += np.einsum("ikP,jlP->ijkl", factors[a,c], factors[b,d],
-                                   optimize=True).real
-            if (a,d) in factors:
-                block -= np.einsum("ilP,jkP->ijkl", factors[a,d], factors[b,c],
-                                   optimize=True).real
-            x, y = slice(edge[i], edge[i+1]), slice(edge[j], edge[j+1])
-            matrix[x,y] = repulsion * block.reshape(sizes[i], sizes[j])
-            if i != j:
+
+    def coulomb_block(a, b, c, d):
+        shape = tuple(len(channels[key].energy) for key in (a, b, c, d))
+        block = np.zeros(shape)
+        if (a,c) in factors:
+            block += np.einsum("ikP,jlP->ijkl", factors[a,c], factors[b,d], optimize=True)
+        if (a,d) in factors:
+            block -= np.einsum("ilP,jkP->ijkl", factors[a,d], factors[b,c], optimize=True)
+        return block
+
+    for si, (a,b) in enumerate(sectors):
+        i, j, nbra = representatives[si]
+        x = slice(edge[si], edge[si+1])
+        for sj, (c,d) in enumerate(sectors[:si+1]):
+            k, l, nket = representatives[sj]
+            block = coulomb_block(a,b,c,d)
+            h = block[i[:,None], j[:,None], k, l]
+            if omega == 0:
+                mirrored = ((-d[0], d[1]), (-c[0], c[1]))
+                if mirrored != (c,d):
+                    block = coulomb_block(a, b, *mirrored)
+                h += parity * block[i[:,None], j[:,None], l, k]
+                h *= 2. / (nbra[:,None] * nket)
+            y = slice(edge[sj], edge[sj+1])
+            matrix[x,y] = repulsion * h
+            if si != sj:
                 matrix[y,x] = matrix[x,y].T
-        diagonal = (channels[a].energy[:,None] + channels[b].energy[None,:]).ravel()
-        matrix[np.arange(edge[i],edge[i+1]), np.arange(edge[i],edge[i+1])] += diagonal
-    matrix = _mag_reflect(matrix, sectors, channels, parity, edge)
+        diag = np.arange(edge[si], edge[si+1])
+        matrix[diag,diag] += channels[a].energy[i] + channels[b].energy[j]
     if len(matrix) < 350:
         lowest = eigh(matrix, subset_by_index=[0,0], eigvals_only=True)[0]
     else:
@@ -440,18 +499,41 @@ def _mag_ci(channels, factors, parity, repulsion):
 
 
 def magnetic_diatomic_point(profile, radius, separation, basis_level=1,
-                            return_spinors=False):
+                            return_spinors=False, triplet_fine_structure=False, core_quadrature=(32, 36),
+                            refine_auxiliary=False):
     """Counterpoise-corrected U(d) relative to one or two separated atoms.
 
     radius is m1*R (point H uses 1/alpha_e). separation is d/R. A dived
     bare ground branch has no ion or neutral BO energy in this prescription.
     """
+    if profile not in {"ball", "shell", "point"} or radius <= 0 or separation <= 0:
+        raise ValueError("Choose a positive length and a ball, shell, or point core")
+    if profile != "point" and separation < 2:
+        raise ValueError("The separated-core repulsion requires d/R >= 2")
+    if basis_level not in range(6):
+        raise ValueError("Supported Gaussian basis levels are 0 through 5")
     alpha = 1 / 137.035999 if profile == "point" else 34.259
     mass = .00051099895 if profile == "point" else 1500.
     mol, aux = _mag_molecule(profile, radius, separation, basis_level)
+    if refine_auxiliary:
+        if profile == "point":
+            raise ValueError("Auxiliary refinement uses the finite-core even-tempered families")
+        enlarged = {}
+        for label, primitives in aux.items():
+            max_l = max(shell[0] for shell in primitives)
+            shells = []
+            for l in range(max_l + 1):
+                exps = np.sort([shell[1][0] for shell in primitives if shell[0] == l])
+                midway = np.sqrt(exps[1:] * exps[:-1])
+                shells.append(np.sort(np.r_[exps, midway]))
+            # RKB small components can raise the angular order of a transition
+            # density by two relative to its large-component counterpart.
+            high_l = np.geomspace(shells[-1][0], shells[-1][-1], 5)
+            enlarged[label] = _gaussians(shells + [high_l, high_l])
+        aux = enlarged
     m, orbpar = _mag_spin_labels(mol)
     s, p2 = (mol.intor(name).real for name in ("int1e_ovlp_spinor", "int1e_spsp_spinor"))
-    a, b = (_mag_core(mol, pos, profile, m) for pos in mol.atom_coords()[:2])
+    a, b = (_mag_core(mol, pos, profile, m, *core_quadrature) for pos in mol.atom_coords()[:2])
     scale = alpha / radius
     atom = _mag_project(mol, (s,p2,scale*a[0],scale*a[1],1/radius), m, orbpar, False)
     ref = float(min(np.min(v.energy) for v in atom.values()))
@@ -472,6 +554,10 @@ def magnetic_diatomic_point(profile, radius, separation, basis_level=1,
         e, dim = _mag_ci(ch, factors, parity, scale)
         row["U_" + key + "_GeV"] = (e - 2 * ref + scale / separation) * mass
         row["determinants_Omega0_" + ("g" if parity == 1 else "u")] = dim
+    if triplet_fine_structure:
+        e, dim = _mag_ci(ch, factors, -1, scale, omega=1)
+        row["U_lowest_1u_GeV"] = (e - 2 * ref + scale / separation) * mass
+        row["determinants_Omega1_u"] = dim
     return row
 
 
@@ -626,7 +712,26 @@ def ionic_gap_references():
                              atom_eps_over_m1=atom, electronic_energies_over_m1=levels,
                              U_ion_GeV=(levels[-1] - atom + alpha/d)*1500.,
                              last_refinement_change_GeV=(levels[-1]-levels[-2])*1500.))
+            if (profile, radius, x) == ("shell", 36., 2.):
+                data[-1]["contact_refinement"] = ionic_shell_contact_refinement(
+                    atom, levels[-1], alpha)
     return dict(refinements=[1.8, 3.0, 4.4], points=data)
+
+
+def ionic_shell_contact_refinement(atom, seed, alpha=137.035999/4):
+    """Resolve the surface cusp of the hollow core at contact."""
+    from supercritical_molecules import _axial_residual
+    from scipy.optimize import brentq
+
+    output = []
+    for resolution in (6.2, 8.4):
+        def residual(energy):
+            return _axial_residual(72., 36., alpha, "shell",
+                                   refinement=resolution, energy=energy)
+        seed = brentq(residual, seed-.002, seed+.002, xtol=3e-12)
+        output.append(dict(refinement=resolution, eps_over_m1=seed,
+                           U_ion_GeV=1500.*(seed-atom+alpha/72)))
+    return output
 # Neutral-cell Dirac band estimates, in units of the magtron mass.
 import math
 import numpy as np
@@ -1044,7 +1149,20 @@ def _cs_atom(radius, shape, quality):
     return obs, blocks
 
 
-def _cs_contracted_energy(radius, shape, distance, quality, limits):
+def _cs_two_particle_singlet(h, eri):
+    """Ground pair energy in the complete symmetric spatial tensor space."""
+    n=len(h)
+    v=ao2mo.restore(1,eri,n).transpose(0,2,1,3).reshape(n*n,n*n)
+    unprojected=v + np.kron(np.eye(n),h) + np.kron(h,np.eye(n))
+    i,j=np.triu_indices(n)
+    ij,ji=i*n+j,j*n+i
+    norm=np.sqrt(1.+(i==j))
+    sym=(unprojected[np.ix_(ij,ij)] + unprojected[np.ix_(ij,ji)])/(norm[:,None]*norm)
+    return linalg.eigh(sym,subset_by_index=[0,0],eigvals_only=True)[0]
+
+
+@lru_cache(maxsize=128)
+def _cs_contracted_energy(radius, shape, distance, quality, limits, reference_only=False):
     obs, blocks = _cs_atom(radius, shape, quality)
     primitive = _cs_basis(radius, quality)
     basis = []
@@ -1070,6 +1188,9 @@ def _cs_contracted_energy(radius, shape, distance, quality, limits):
     n = len(sym)
     h = c.T @ h @ c
     eri = ao2mo.kernel(mol,c)*_CS_G
+    ref = _cs_two_particle_singlet(c.T @ (t+centers[0]) @ c,eri)
+    if distance is None or reference_only:
+        return ref, n, ref, 0.
     cisolver=fci.direct_spin0_symm.FCISolver(mol)
     cisolver.orbsym=np.array(sym)
     cisolver.wfnsym=0
@@ -1077,38 +1198,42 @@ def _cs_contracted_energy(radius, shape, distance, quality, limits):
     cisolver.max_space=36
     cisolver.pspace_size=300
     cisolver.conv_tol=2e-11
-    en, ci = cisolver.kernel(h,eri,n,(mol.natm,mol.natm),tol=2e-11)
+    ndet=n*(n-1)//2
+    guess=np.random.default_rng(382104).normal(size=(ndet,ndet))
+    guess+=guess.T.copy()
+    # A full-support seed reaches states orthogonal to a closed-shell
+    # determinant. Atom-only Davidson can otherwise lock on an excited Ag root.
+    guess/=np.linalg.norm(guess)
+    en, ci = cisolver.kernel(h,eri,n,(2,2),ci0=guess,tol=2e-11)
     if not cisolver.converged:
         raise ArithmeticError('charge-two singlet dimer failed to converge')
     ss = fci.spin_op.spin_square0(ci, n, (mol.natm,mol.natm))[0]
     if ss > 1e-6:
         # Even spin-adaptation can also contain S=2 for four fermions.
         fci.addons.fix_spin_(cisolver, shift=0.5, ss=0)
-        en, ci = cisolver.kernel(h,eri,n,(mol.natm,mol.natm),tol=2e-11)
+        en, ci = cisolver.kernel(h,eri,n,(2,2),ci0=guess,tol=2e-11)
         ss = fci.spin_op.spin_square0(ci, n, (mol.natm,mol.natm))[0]
         if ss>1e-6 or not cisolver.converged:
             raise ArithmeticError('unable to isolate charge-two singlet')
-    if distance is None:
-        return en, n, en, ss
-    single = c.T @ (t+centers[0]) @ c
-    atom_in_dimer = fci.direct_spin0.FCI()
-    atom_in_dimer.max_cycle=300
-    atom_in_dimer.max_space=36
-    ref, _ = atom_in_dimer.kernel(single,eri,n,(1,1),tol=2e-12)
-    if not atom_in_dimer.converged:
-        raise ArithmeticError('charge-two ghost counterpoise atom failed to converge')
     return en + 4*_CS_G/distance, n, ref, ss
 
 
 def closed_shell_atom_response(radius=137, shape='ball', quality=2):
     """Correlated, spin-independent two-body polarizability and Casimir–Polder C6."""
+    if radius <= 0 or shape not in ('ball','shell') or quality not in (0,1,2):
+        raise ValueError('invalid radius, core shape or basis quality')
     return dict(_cs_atom(radius,shape,quality)[0])
 
 
 def closed_shell_pair_curve(radius=137, shape='ball', quality=1, rank=0,
                             spacings=(2,2.1,2.25,2.5,3,4,6,8)):
     """Four fermions in a symmetric finite-core Coulomb natural-orbital basis."""
-    limits = ([2,1,1], [2,2,1], [2,1,1,1], [2,2,2,1])[rank]
+    if not 0 <= rank <= 3 or quality not in (0,1,2) or radius <= 0 or shape not in ('ball','shell'):
+        raise ValueError('invalid core or Gaussian basis')
+    spacings = tuple(spacings)
+    if any(not np.isfinite(x) or x < 2 for x in spacings):
+        raise ValueError('rigid dimer requires finite spacings at or beyond contact')
+    limits = ((2,1,1), (2,2,1), (2,1,1,1), (2,2,2,1))[rank]
     eat, na, _, _ = _cs_contracted_energy(radius, shape, None, quality, limits)
     curve = []
     for r in spacings:
@@ -1211,6 +1336,8 @@ def _cs_dipole_transition(ch_g, ch_p):
 
 def closed_shell_radial_response(radius,shape,lmax=10,intervals=48,box=2.,lanczos_steps=110):
     """Static dipole response and nonretarded C6 in correlated L=0,1 sectors."""
+    if radius <= 0 or shape not in ('ball','shell') or lmax < 1 or intervals < 8 or box <= 1. or lanczos_steps < 4:
+        raise ValueError('invalid spherical core, radial box, or angular grid')
     r, ch_g, H0 = _cs_radial_operator(radius,shape,intervals,lmax,0,box)
     # The spin-singlet 1S ground state is even under exchange.
     trial=np.zeros((len(r),len(r),len(ch_g)))
@@ -1233,13 +1360,13 @@ def closed_shell_radial_response(radius,shape,lmax=10,intervals=48,box=2.,lanczo
         if e.min()<=0: raise ArithmeticError('negative dipole-active gap')
         return (2*_CS_G*np.sum(w/e)/radius**3,
                 6*_CS_G**2*_CS_MASS*np.sum(w[:,None]*w[None,:]/(e[:,None]+e[None,:]))/radius**6,
-                float(w@e))
-    a,c6,fsum=spectrum(lanczos_steps)
-    a2,c62,_=spectrum(lanczos_steps//2)
+                float(w@e), _CS_MASS*np.sum(w/e)/np.sum(w/e**2))
+    a,c6,fsum,bright=spectrum(lanczos_steps)
+    a2,c62,_,_=spectrum(lanczos_steps//2)
     return dict(radius=radius,profile=shape,Z_m=2,mass_atom_GeV=20_000+_CS_MASS*(2+en),
                 alpha_R3=a,C6_GeV_R6=c6,alpha_R3_half_iterations=a2,C6_GeV_R6_half_iterations=c62,
-                energy_without_rest_over_m1=en,energy_residual=resid,energy_weighted_z_strength=fsum,
-                probability_outside_one_core=np.sum(gs[r>radius,:,:]**2),radial_intervals=intervals,
+                energy_without_rest_over_m1=en,energy_residual=resid,energy_weighted_z_strength=fsum, bright_gap_GeV=bright,
+                probability_radial_nodes_strictly_outside_one_core=np.sum(gs[r>radius,:,:]**2),radial_intervals=intervals,
                 box_over_R=box,lmax=lmax,lanczos_steps=lanczos_steps)
 
 def _cs_collect_profiles(atom_grids, dimer_grids):
@@ -1251,9 +1378,10 @@ def _cs_collect_profiles(atom_grids, dimer_grids):
             continue
         coarse=dims['spd']
         profiles[profile+'_R137_Z2'] = {
-            **{k:atom[-1][k] for k in ('radius','Z_m','profile','mass_atom_GeV','alpha_R3','C6_GeV_R6')},
+            **{k:atom[-1][k] for k in ('radius','Z_m','profile','mass_atom_GeV','alpha_R3','C6_GeV_R6','bright_gap_GeV') if k in atom[-1]},
             'curve':coarse['curve'], 'radial_multiplets_by_l':coarse['active_radial_multiplets_by_l'],
             'dimer_basis_checks':{k:v['curve'] for k,v in dims.items() if k!='spd'},
+            'atom_response_method':'Coupled L=0,1 spherical harmonics; direct radial Salpeter kinetic and the interacting dipole spectral measure.',
             'two_body_curve_method':'Antisymmetric four-fermion 1Ag finite-orbital-space FCI; ghost counterpoise. Shape dependence and independent atomic C6 quantify truncation.',
         }
     return {
@@ -1576,7 +1704,7 @@ def crystal_reference_curve(rows, atom):
     p=CubicSpline(np.log(x),residual,bc_type='natural')
     def pair(dist):
         dist=np.asarray(dist)
-        out=two_level(dist)
+        out=np.array(two_level(dist),copy=True)
         width=max(.5,x[-1]*.25)
         inside=dist < x[-1]+width
         loc=dist[inside]
@@ -1656,7 +1784,7 @@ def crystal_elastic_geometries(lattice,mesh=6,step=.0015):
     return geom
 
 
-def crystal_acoustic(curv,lattice,mass,n_dir=300):
+def crystal_acoustic(curv,lattice,mass,n_dir=300,fastest=False):
     # Christoffel matrix of rank-one affine distortions, including prestress.
     # Fibonacci sphere directions supplement the symmetry axes for positive mode checks.
     z=1.-2.*(np.arange(n_dir)+.5)/n_dir
@@ -1685,12 +1813,13 @@ def crystal_acoustic(curv,lattice,mass,n_dir=300):
     m=modes.min()
     if m <= 0:
         return dict(min_acoustic_c2=float(m), v_D_over_c=None)
-    return dict(min_acoustic_c2=float(m),v_D_over_c=float((modes[5:]**-1.5).mean()**(-1/3)),
+    extra={'fastest_sampled_c_over_c':float(np.sqrt(modes.max()))} if fastest else {}
+    return dict(**extra,min_acoustic_c2=float(m),v_D_over_c=float((modes[5:]**-1.5).mean()**(-1/3)),
                 c_L_x_over_c=float(np.sqrt(curv['xx']/mass)),
                 c_L_z_over_c=float(np.sqrt(curv.get('zz',curv['xx'])/mass)))
 
 
-def crystal_point(x, geometry, lattice, pair, atom, model, step):
+def crystal_point(x, geometry, lattice, pair, atom, model, step, fastest=False):
     center=geometry['center']
     V=center['volume']*x**3
     radial=atom['radius']
@@ -1717,7 +1846,7 @@ def crystal_point(x, geometry, lattice, pair, atom, model, step):
             out.update(status='strain_crosses_dipole_instability', E_GeV=None)
             return out
         curv[k]=(side[0]['static_GeV']+side[1]['static_GeV']-2*central)/step**2
-    a=crystal_acoustic(curv,lattice,atom['nuclear_mass_GeV'])
+    a=crystal_acoustic(curv,lattice,atom['nuclear_mass_GeV'],fastest=fastest)
     out.update(a)
     if a['v_D_over_c'] is None:
         out.update(status='unstable_acoustic_mode', E_GeV=None)
@@ -1761,7 +1890,9 @@ def crystal_minimum(points, energy, start, stop):
         candidates.append(dict(**s,cohesive_energy_GeV=-s['E_GeV'],B0_GeV_fm3=B,B0_Pa=B*1.602176634e35,
                                c_bulk_over_c=np.sqrt(B/energy_density),
                                energy_mass_density_g_cm3=energy_density*1.78266192e15,
-                               B_relative_two_step_change=abs(k2-coarse)/k2))
+                               B_relative_two_step_change=abs(k2-coarse)/k2,
+                               causal_bulk_and_sampled_longitudinal=bool(B/energy_density<1 and
+                                   max(s['c_L_x_over_c'],s['c_L_z_over_c'])<1)))
     return sorted(candidates,key=lambda s:s['E_GeV'])
 
 def crystal_profile_eos(profile, atom, rows, geometries, mesh=6, step=.0015):
@@ -1772,6 +1903,8 @@ def crystal_profile_eos(profile, atom, rows, geometries, mesh=6, step=.0015):
     charge=atom.get('nuclear_charge',1)
     wallscale=34.258999771*1500*charge**2/atom['radius']
     result=dict(atom=atom,pair_input=source,lattices={})
+    if profile.startswith('ball_R'):
+        result['hard_core_upper_spin_scattering']=crystal_radial_scattering(upper_pair,atom,start)
     for lattice,geometry in geometries.items():
         g=geometry['center']
         alpha=atom['alpha_R3']
@@ -1781,7 +1914,8 @@ def crystal_profile_eos(profile, atom, rows, geometries, mesh=6, step=.0015):
                   d_H_over_R=d_H,d_MBD_soft_over_R=xmin,
                   atomic_mass_density_at_H_g_cm3=atom['mass_atom_GeV']*1.78266192e15 /
                   (g['volume']*(d_H*atom['radius']*.1973269804/1500)**3),
-                  d_H_closure_upper_over_R=(4*np.pi*atom.get('alpha_closure_upper_R3',alpha)/(3*g['volume']))**(1/3),
+                  d_H_closure_upper_over_R=((4*np.pi*atom['alpha_closure_upper_R3']/(3*g['volume']))**(1/3)
+                                           if 'alpha_closure_upper_R3' in atom else None),
                   CM_at_contact=4*np.pi*alpha/(3*g['volume']*8),models=[])
         result['lattices'][lattice]=item
         item['hard_core_nuclear_packet_pair_energy']=crystal_hard_core_packets(upper_pair,atom,g,start)
@@ -1803,6 +1937,10 @@ def crystal_profile_eos(profile, atom, rows, geometries, mesh=6, step=.0015):
             sampled=[energy(x) for x in scan]
             mins=crystal_minimum(sampled,energy,start,stop)
             for m in mins:
+                fast=crystal_point(m['d_over_R'],geometry,lattice,pair,atom,model,step,fastest=True)
+                m['fastest_sampled_c_over_c']=fast['fastest_sampled_c_over_c']
+                m['passes_sampled_causality_check']=bool(max(m['c_bulk_over_c'],m['fastest_sampled_c_over_c'])<1)
+                m['finite_q_pair_and_wall_phonons']=crystal_pair_phonons(lattice,m['d_over_R'],atom,pair,model)
                 if 'lowest_sampled_dimer_per_atom_GeV' in source:
                     m['E_minus_lowest_sampled_free_dimer_per_atom_GeV']=m['E_GeV']-source['lowest_sampled_dimer_per_atom_GeV']
                 # Integral of 3 Debye acoustic branches, per atom, in natural units.
@@ -1825,7 +1963,8 @@ def crystal_profile_eos(profile, atom, rows, geometries, mesh=6, step=.0015):
             item['models'].append(model)
     return result
 
-def crystal_results(magnetic_profiles, closed_shell_profiles=None, mesh=6, atoms=None, geometries=None):
+def crystal_results(magnetic_profiles, closed_shell_profiles=None, mesh=6, atoms=None, geometries=None,
+                    neutral_reference_profiles=None, extended_pair_profiles=None):
     """Construct zero-temperature equations of state from the supplied molecular curves.
 
     The optional precomputed atom responses and geometries implement the same calculation.
@@ -1833,6 +1972,7 @@ def crystal_results(magnetic_profiles, closed_shell_profiles=None, mesh=6, atoms
     """
     if geometries is None:
         geometries={l:crystal_elastic_geometries(l,mesh) for l in ('fcc','hcp','bcc')}
+    neutral_reference_profiles=neutral_reference_profiles or {}
     result={}
     for key, spec in [('shell_R18',('shell',18)),('shell_R36',('shell',36)),
                       ('ball_R60',('ball',60)),('shell_R137',('shell',137)),('ball_R137',('ball',137))]:
@@ -1840,15 +1980,29 @@ def crystal_results(magnetic_profiles, closed_shell_profiles=None, mesh=6, atoms
         atom = (atoms[key].copy() if atoms is not None else crystal_atom_response(profile,radius))
         atom.update(radius=radius,nuclear_charge=1,nuclear_mass_GeV=10000.,
                     mass_atom_GeV=10000.+1500*atom['eps_1s'])
-        rows=magnetic_profiles.get(key,{}).get('curve',[])
+        declared=neutral_reference_profiles.get(key,magnetic_profiles.get(key,{}))
+        rows=declared.get('curve',[])
         result[key]=crystal_profile_eos(key,atom,rows,geometries,mesh)
+        if key in neutral_reference_profiles:
+            result[key]['pair_input']['reference_projector']=declared.get('reference_projector','neutral spectator reference f=0.5')
     for key,p in (closed_shell_profiles or {}).items():
-        atom=p['atom'].copy()
+        info=p.get('atom',p)
+        atom={k:info[k] for k in ('radius','alpha_R3','C6_GeV_R6','mass_atom_GeV','bright_gap_GeV')
+              if k in info}
         atom['nuclear_charge']=2
         atom['nuclear_mass_GeV']=20000.
         result[key]=crystal_profile_eos(key,atom,p['curve'],geometries,mesh)
+    extended={}
+    for key,declared in (extended_pair_profiles or {}).items():
+        atom=result[key]['atom']
+        extended[key]=crystal_profile_eos(key,atom,declared['curve'],geometries,mesh)
+        extended[key]['pair_input']['basis_level']=declared.get('basis_level',2)
+        extended[key]['pair_input']['n_positive_spinors']=declared.get('n_positive_spinors',316)
+    coarse_mesh=max(2,mesh-2)
+    coarse={l:{'center':crystal_geometry(l,np.eye(3),coarse_mesh)} for l in geometries}
     return dict(temperature_K=0,mesh_per_direction=mesh,neighbor_cut_in_nearest_distances=16,
-                elastic_difference_step=.0015,profiles=result)
+                elastic_difference_step=.0015,lattice_sum_checks=crystal_mesh_checks(geometries,mesh,coarse),
+                profiles=result,extended_basis_profiles=extended)
 
 
 def crystal_mesh_checks(geometries,mesh,reference):
@@ -1919,7 +2073,7 @@ def crystal_hard_core_packets(pair,atom,g,start):
         return kin+.5*np.dot(z,avg),kin
     results=[]
     for frac in (.75,1.):
-        xs=np.geomspace(.12,22.,35)+start
+        xs=np.geomspace(.012,22.,57)+start
         energies=np.array([value(x,frac)[0] for x in xs])
         minima=[]
         for i in range(1,len(xs)-1):
@@ -1945,14 +2099,15 @@ def crystal_polarized_packets(atom, g):
     alpha=atom['alpha_R3']
     lines=atom.get('lines',[])
     delta=(alpha/sum(z['alpha_R3']/z['gap_GeV'] for z in lines)
-           if lines else atom['effective_gap_GeV'])
+           if lines else atom.get('bright_gap_GeV',atom['effective_gap_GeV']))
     X0=4*np.pi*alpha/(3*g['volume'])
     K=2*np.pi**2*(1500./atom['radius'])**2/atom['nuclear_mass_GeV']
     def energy(x):
         X=X0/x**3
         return K/(x-2.)**2 - (delta*(X-1.)**2/(4.*X) if X>1. else 0.)
     limit=X0**(1/3)
-    out=dict(bright_gap_GeV=delta,polarization_onset_over_R=limit,minimum_negative_upper_bound=None)
+    out=dict(bright_gap_GeV=delta,polarization_onset_over_R=limit,minimum_negative_upper_bound=None,
+             response_model=('resolved dipole strengths' if lines or 'bright_gap_GeV' in atom else 'calibrated single pole'))
     if limit<=2:
         return out
     r=minimize_scalar(energy,bounds=(2.+1.e-6,limit),method='bounded')
@@ -1968,7 +2123,7 @@ def crystal_polarized_packets(atom, g):
                     d_fm=fm,volume_fm3=volume,trial_cohesive_energy_GeV=-r.fun,
                     trial_B0_GeV_fm3=B,trial_B0_Pa=B*1.602176634e35,
                     trial_energy_mass_density_g_cm3=mass_density*1.78266192e15,
-                    trial_c_bulk_over_c=np.sqrt(B/mass_density),
+                    trial_c_bulk_over_c=np.sqrt(B/mass_density),trial_bulk_speed_below_c=bool(B<mass_density),
                     confinement_GeV=K/(x-2.)**2,dipole_over_saturated=np.sqrt(1.-1./X**2),
                     packet_radius_over_R=(x-2.)/2)
     return out
@@ -1986,6 +2141,86 @@ def crystal_spin_upper_pair(rows,atom):
             data.append(dict(row,U_singlet_GeV=en,U_triplet_GeV=en))
         channels.append(crystal_reference_curve(data,atom)[0])
     return lambda r:np.maximum(channels[0](r),channels[1](r))
+def crystal_radial_scattering(upper_pair,atom,start):
+    """Nuclear zero-energy hard-core scattering in the upper spin potential."""
+    factor=atom['nuclear_mass_GeV']*(atom['radius']/1500.)**2
+    def ode(x,y):
+        return y[1],factor*float(upper_pair(x))*y[0]
+    def node(x,y):
+        return y[0]
+    sol=solve_ivp(ode,(start,200.),(0.,1.),method='DOP853',rtol=2.e-9,atol=1.e-11,
+                  max_step=1.,dense_output=True,events=node)
+    if not sol.success:
+        raise ArithmeticError(sol.message)
+    out={}
+    for outer in (100,200):
+        u,up=sol.sol(outer)
+        a=outer-u/up
+        out[str(outer)]=dict(scattering_length_over_R=float(a),
+                    radial_nodes=int(np.sum((sol.t_events[0]>start+1.e-8)&(sol.t_events[0]<outer))),
+                    log_derivative_surface_flux_over_4pi_RN=float(outer*a/(outer-a)))
+    return out
+
+from functools import lru_cache as crystal_cache
+
+
+@crystal_cache(maxsize=6)
+def crystal_neighbor_phases(lattice,mesh=6,cut=8):
+    """Shell-resolved Bloch Hessian for central forces in an ideal lattice."""
+    cell,basis=crystal_cell(lattice)
+    G=2*np.pi*np.linalg.inv(cell).T
+    grid=np.array(list(crystal_product((np.arange(mesh)+.5)/mesh-.5,repeat=3))) @ G
+    special=np.array(list(crystal_product((0.,.5),repeat=3))) @ G
+    qs=np.vstack((special,grid))
+    L=crystal_integer_points(math.ceil((cut+2)/np.linalg.svd(cell,compute_uv=False)[-1]))@cell
+    out={}
+    for i,a in enumerate(basis):
+        for j,b in enumerate(basis):
+            rr=L+b-a
+            norm=np.linalg.norm(rr,axis=1)
+            use=(norm<cut+1.e-8)&(norm>1.e-8)
+            rr=rr[use];norm=norm[use]
+            unit=rr/norm[:,None]
+            uij=unit[:,:,None]*unit[:,None,:]
+            lengths,inverse=np.unique(np.round(norm,11),return_inverse=True)
+            t0=[];t2=[]
+            for k,radius in enumerate(lengths):
+                subset=inverse==k
+                phase=np.exp(1j*qs@rr[subset].T)
+                t0.append(phase.sum(axis=1))
+                t2.append((phase@uij[subset].reshape(-1,9)).reshape(-1,3,3))
+            out[i,j]=(lengths,np.array(t0),np.array(t2))
+    return out,len(basis),len(special),len(qs)
+
+
+def crystal_pair_phonons(lattice,x,atom,pair,model):
+    """Full BZ acoustic and optical modes of the pair + wall force terms.
+
+    The Debye EOS additionally differentiates the electronic many-body energy
+    in the long-wavelength limit. This separate spectrum checks finite q for
+    the central-force part and includes both optical and acoustic hcp branches.
+    """
+    phase,n,nextra,nq=crystal_neighbor_phases(lattice)
+    D=np.zeros((nq,3*n,3*n),complex)
+    def pot(r):
+        return pair(r)+crystal_wall(r,model['contact_wall_GeV'],model['wall_efold_R'])
+    for (i,j),(length,t0,t2) in phase.items():
+        r=length*x
+        h=.00015*r
+        l,c,u=pot(r-h),pot(r),pot(r+h)
+        tr=(u-l)/(2*h*r)
+        long=(u+l-2*c)/h**2
+        hf=np.einsum('s,sq->q',tr,t0)[:,None,None]*np.eye(3)
+        hf+=np.einsum('s,sqij->qij',long-tr,t2)
+        D[:,3*i:3*i+3,3*i:3*i+3]+=hf[0]
+        D[:,3*i:3*i+3,3*j:3*j+3]-=hf
+    modes=np.linalg.eigvalsh(D)*(1500./atom['radius'])**2/atom['nuclear_mass_GeV']
+    # Only the three translational zero modes at Gamma are excluded.
+    optical=modes[0,np.argsort(abs(modes[0]))[3:]]
+    least=min(modes[1:].min(),optical.min(initial=np.inf))
+    return dict(mesh=6,neighbor_cut=8,min_sampled_omega2_GeV2=float(least),
+                pair_wall_ZPE_GeV=(float(np.sqrt(modes[nextra:]).sum(axis=1).mean()/(2*n)) if least>=0 else None),
+                Gamma_optical_omega2_GeV2=optical.tolist())
 
 
 def nuclear_motion_results(magnetic, screened):
@@ -2001,21 +2236,26 @@ def nuclear_motion_results(magnetic, screened):
         alternative[f"{name}_R{radius}"] = {
             "hard_wall_levels": nuclear_dimer_levels(rows, radius),
             "hard_wall_Birman_Schwinger": hard_wall_binding_trace(rows, radius)}
-    return {"bare_ground_state_projection": bare, "spectator_half_charge": alternative}
+    finer = {name: nuclear_dimer_levels(profile["curve"], float(name.split("_R")[1]))
+             for name, profile in magnetic.get("extended_basis_profiles", {}).items()}
+    return {"bare_ground_state_projection": bare, "spectator_half_charge": alternative,
+            "extended_bare_ground_state_projection": finer}
 
 
 def crystal_interaction_inputs(magnetic, screened, closed):
     """Select the physical sheets used by the lattice models."""
-    pairs = dict(magnetic["profiles"])
-    pairs["shell_R18"] = {"curve": [r for r in screened if r["profile"] == "shell"
-        and r["R"] == 18 and r["spectator_fraction"] == .5 and r["basis_level"] == 1]}
+    spectator = {"shell_R18": {"curve": [r for r in screened if r["profile"] == "shell"
+        and r["R"] == 18 and r["spectator_fraction"] == .5 and r["basis_level"] == 1],
+        "reference_projector": "neutral spectator reference f=0.5"}}
     two_charge = {}
     for name, profile in closed["profiles"].items():
-        atom = {key: profile[key] for key in ("radius", "alpha_R3", "C6_GeV_R6", "mass_atom_GeV")}
-        if "bright_gap_GeV" in profile:
-            atom["bright_gap_GeV"] = profile["bright_gap_GeV"]
+        key = name.removesuffix("_Z2")
+        # Use the common grid on which both correlated atoms have their
+        # energy, dynamic polarizability and bright-state energy evaluated.
+        atom = next(row for row in closed["radial_atom_grids"][key]
+                    if row["lmax"] == 13 and row["radial_intervals"] == 64)
         two_charge[name] = {"atom": atom, "curve": profile["curve"]}
-    return pairs, two_charge
+    return magnetic["profiles"], two_charge, spectator
 
 
 def shell_solid_results(section=None, inputs=None):
@@ -2043,9 +2283,12 @@ def shell_solid_results(section=None, inputs=None):
             value = nuclear_motion_results(calculate("magnetic_diatomics"),
                                           calculate("screened_neutral_diatomics"))
         elif name == "crystal_eos":
-            pairs, closed = crystal_interaction_inputs(calculate("magnetic_diatomics"),
+            pairs, closed, spectator = crystal_interaction_inputs(calculate("magnetic_diatomics"),
                             calculate("screened_neutral_diatomics"), calculate("closed_shell"))
-            value = crystal_results(pairs, closed)
+            finer = {key: value for key, value in calculate("magnetic_diatomics")
+                     .get("extended_basis_profiles", {}).items() if key in ("shell_R36", "shell_R137")}
+            value = crystal_results(pairs, closed, neutral_reference_profiles=spectator,
+                                    extended_pair_profiles=finer)
         else:
             raise ValueError(f"Unknown calculation {name}")
         available[name] = value
@@ -2077,7 +2320,7 @@ if __name__ == "__main__":
     dest = args.output
     if dest is None and args.section is None:
         dest = Path(__file__).resolve().parents[1] / "results" / "shell_core_solid_results.json"
-    serialized = json.dumps(values, indent=2, allow_nan=False) + "\n"
+    serialized = json.dumps(values, indent=2, allow_nan=False, default=lambda x: x.tolist()) + "\n"
     if dest:
         dest.write_text(serialized)
     else:
