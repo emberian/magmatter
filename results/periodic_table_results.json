@@ -1,0 +1,2766 @@
+{
+  "bare_1s": {
+    "ball_drop_R30": {
+      "1": {
+        "radius": 30.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.6596353518582987,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.42734712140796927,
+        "trial_radius_over_R": 0.25,
+        "mesh_energy_change": -2.4943821017586743e-06
+      },
+      "2": {
+        "radius": 37.79763149684619,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 2.7191386160949165,
+        "threshold_form_lower_bound": -0.7191386160949165,
+        "threshold_form_trial_upper_bound": -0.620975129659156,
+        "trial_radius_over_R": 0.25,
+        "mesh_energy_change": null
+      },
+      "3": {
+        "radius": 43.26748710922225,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 3.563079563895921,
+        "threshold_form_lower_bound": -1.5630795638959212,
+        "threshold_form_trial_upper_bound": -1.4646710810244454,
+        "trial_radius_over_R": 0.25,
+        "mesh_energy_change": null
+      },
+      "4": {
+        "radius": 47.62203155904598,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 4.3163634996364255,
+        "threshold_form_lower_bound": -2.3163634996364255,
+        "threshold_form_trial_upper_bound": -2.229016945361544,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "5": {
+        "radius": 51.299278400300906,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 5.008696155431552,
+        "threshold_form_lower_bound": -3.0086961554315517,
+        "threshold_form_trial_upper_bound": -2.934436563583822,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "6": {
+        "radius": 54.51361778496419,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 5.656036247974778,
+        "threshold_form_lower_bound": -3.656036247974778,
+        "threshold_form_trial_upper_bound": -3.588800906698807,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "7": {
+        "radius": 57.38793548317167,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 6.268207679390793,
+        "threshold_form_lower_bound": -4.268207679390793,
+        "threshold_form_trial_upper_bound": -4.2048024167726945,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "8": {
+        "radius": 60.0,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 6.85179996,
+        "threshold_form_lower_bound": -4.85179996,
+        "threshold_form_trial_upper_bound": -4.790371613370814,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "9": {
+        "radius": 62.40251469155712,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 7.411504161106738,
+        "threshold_form_lower_bound": -5.411504161106738,
+        "threshold_form_trial_upper_bound": -5.350901849447454,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "10": {
+        "radius": 64.63304070095651,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 7.950809546121121,
+        "threshold_form_lower_bound": -5.950809546121121,
+        "threshold_form_trial_upper_bound": -5.8902817577771325,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "11": {
+        "radius": 66.71940271707946,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 8.472400436451988,
+        "threshold_form_lower_bound": -6.472400436451988,
+        "threshold_form_trial_upper_bound": -6.411437432631112,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "12": {
+        "radius": 68.68285455319992,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 8.97839789000543,
+        "threshold_form_lower_bound": -6.97839789000543,
+        "threshold_form_trial_upper_bound": -6.916643660379867,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "13": {
+        "radius": 70.54004063162272,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 9.470514761803477,
+        "threshold_form_lower_bound": -7.470514761803477,
+        "threshold_form_trial_upper_bound": -7.4077149766473145,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "14": {
+        "radius": 72.3042679252569,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 9.95015946422009,
+        "threshold_form_lower_bound": -7.950159464220089,
+        "threshold_form_trial_upper_bound": -7.886129258667908,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "15": {
+        "radius": 73.98636222991409,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 10.418507847495437,
+        "threshold_form_lower_bound": -8.418507847495437,
+        "threshold_form_trial_upper_bound": -8.353111106456044,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "16": {
+        "radius": 75.59526299369239,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 10.876554464379666,
+        "threshold_form_lower_bound": -8.876554464379666,
+        "threshold_form_trial_upper_bound": -8.809690067988223,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "17": {
+        "radius": 77.13844771974705,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 11.325150048052647,
+        "threshold_form_lower_bound": -9.325150048052647,
+        "threshold_form_trial_upper_bound": -9.256742485287472,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "18": {
+        "radius": 78.62224182626689,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 11.765029502007524,
+        "threshold_form_lower_bound": -9.765029502007524,
+        "threshold_form_trial_upper_bound": -9.695022312195395,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "19": {
+        "radius": 80.05204946165834,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 12.196833196227498,
+        "threshold_form_lower_bound": -10.196833196227498,
+        "threshold_form_trial_upper_bound": -10.125184291356552,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "20": {
+        "radius": 81.43252849784719,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 12.621123437511471,
+        "threshold_form_lower_bound": -10.621123437511471,
+        "threshold_form_trial_upper_bound": -10.547801705361051,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "21": {
+        "radius": 82.7677252914336,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 13.038397393430504,
+        "threshold_form_lower_bound": -11.038397393430504,
+        "threshold_form_trial_upper_bound": -10.963380191305186,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "22": {
+        "radius": 84.0611799196616,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 13.44909736551972,
+        "threshold_form_lower_bound": -11.44909736551972,
+        "threshold_form_trial_upper_bound": -11.372368644836559,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "23": {
+        "radius": 85.31600939554696,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 13.853619050795531,
+        "threshold_form_lower_bound": -11.853619050795531,
+        "threshold_form_trial_upper_bound": -11.775167935993755,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "24": {
+        "radius": 86.5349742184445,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 14.252318255583685,
+        "threshold_form_lower_bound": -12.252318255583685,
+        "threshold_form_trial_upper_bound": -12.172137955130033,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "25": {
+        "radius": 87.72053214638598,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 14.645516403800443,
+        "threshold_form_lower_bound": -12.645516403800443,
+        "threshold_form_trial_upper_bound": -12.56360336722963,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "26": {
+        "radius": 88.87488205222111,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 15.033505095567198,
+        "threshold_form_lower_bound": -13.033505095567198,
+        "threshold_form_trial_upper_bound": -12.949858355032571,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "27": {
+        "radius": 90.0,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 15.41654991,
+        "threshold_form_lower_bound": -13.41654991,
+        "threshold_form_trial_upper_bound": -13.331170561736442,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "28": {
+        "radius": 91.09766915626987,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 15.794893600754305,
+        "threshold_form_lower_bound": -13.794893600754305,
+        "threshold_form_trial_upper_bound": -13.70778439371354,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "29": {
+        "radius": 92.16950477057541,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 16.16875879944794,
+        "threshold_form_lower_bound": -14.16875879944794,
+        "threshold_form_trial_upper_bound": -14.079923806790887,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "30": {
+        "radius": 93.21697517861575,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 16.5383503170532,
+        "threshold_form_lower_bound": -14.538350317053201,
+        "threshold_form_trial_upper_bound": -14.447794672246905,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "31": {
+        "radius": 94.24141957174179,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 16.903857114411217,
+        "threshold_form_lower_bound": -14.903857114411217,
+        "threshold_form_trial_upper_bound": -14.811586798093373,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "32": {
+        "radius": 95.24406311809196,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 17.265453998545702,
+        "threshold_form_lower_bound": -15.265453998545702,
+        "threshold_form_trial_upper_bound": -15.171475665571135,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "33": {
+        "radius": 96.22602989987479,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 17.623303090281674,
+        "threshold_form_lower_bound": -15.623303090281674,
+        "threshold_form_trial_upper_bound": -15.527623928783798,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "34": {
+        "radius": 97.18835403832449,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 17.977555099976477,
+        "threshold_form_lower_bound": -15.977555099976477,
+        "threshold_form_trial_upper_bound": -15.880182716093188,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "35": {
+        "radius": 98.1319893056577,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 18.32835044134078,
+        "threshold_form_lower_bound": -16.32835044134078,
+        "threshold_form_trial_upper_bound": -16.229292764630422,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "36": {
+        "radius": 99.05781746683878,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 18.675820207923646,
+        "threshold_form_lower_bound": -16.675820207923646,
+        "threshold_form_trial_upper_bound": -16.575085413548166,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "37": {
+        "radius": 99.96665554937859,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 19.020087032528707,
+        "threshold_form_lower_bound": -17.020087032528707,
+        "threshold_form_trial_upper_bound": -16.917683477090478,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "38": {
+        "radius": 100.8592622039689,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 19.361265846372184,
+        "threshold_form_lower_bound": -17.361265846372184,
+        "threshold_form_trial_upper_bound": -17.25720201491867,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "39": {
+        "radius": 101.736343290425,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 19.699464552001665,
+        "threshold_form_lower_bound": -17.699464552001665,
+        "threshold_form_trial_upper_bound": -17.593749014202274,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "40": {
+        "radius": 102.59855680060181,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 20.034784621726207,
+        "threshold_form_lower_bound": -18.034784621726207,
+        "threshold_form_trial_upper_bound": -17.927425995610662,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "41": {
+        "radius": 103.4465172114819,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 20.367321631454057,
+        "threshold_form_lower_bound": -18.367321631454057,
+        "threshold_form_trial_upper_bound": -18.258328553406123,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "42": {
+        "radius": 104.28079934659348,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 20.697165738311007,
+        "threshold_form_lower_bound": -18.697165738311007,
+        "threshold_form_trial_upper_bound": -18.586546838253373,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "50": {
+        "radius": 110.52094495921159,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 23.248308146010345,
+        "threshold_form_lower_bound": -21.248308146010345,
+        "threshold_form_trial_upper_bound": -21.12498723220939,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "70": {
+        "radius": 123.63855899425668,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 29.094442771426174,
+        "threshold_form_lower_bound": -27.094442771426174,
+        "threshold_form_trial_upper_bound": -26.941481539296408,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "82": {
+        "radius": 130.33444457305833,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 32.33110778354484,
+        "threshold_form_lower_bound": -30.331107783544837,
+        "threshold_form_trial_upper_bound": -30.161560462077727,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      }
+    },
+    "ball_linear_R30": {
+      "1": {
+        "radius": 30.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.6596353518582987,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.42734712140796927,
+        "trial_radius_over_R": 0.25,
+        "mesh_energy_change": -2.4943821017586743e-06
+      },
+      "2": {
+        "radius": 60.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.6862630299023635,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.34888913144574235,
+        "trial_radius_over_R": 0.25,
+        "mesh_energy_change": -2.4655377046656213e-06
+      },
+      "3": {
+        "radius": 90.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.6951518655034192,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.3343598740453299,
+        "trial_radius_over_R": 0.25,
+        "mesh_energy_change": -2.455610001561581e-06
+      },
+      "4": {
+        "radius": 120.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.6995987313823093,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.3217135130354362,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.4503348186044605e-06
+      },
+      "5": {
+        "radius": 150.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7022676369975329,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.3124464331739292,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.446911139486474e-06
+      },
+      "6": {
+        "radius": 180.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7040472355724319,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.3074124638664439,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.444412302793353e-06
+      },
+      "7": {
+        "radius": 210.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7053185383458072,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.30437713914486186,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.4424424509561504e-06
+      },
+      "8": {
+        "radius": 240.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7062721035155732,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.3024070966572966,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.4408044509982574e-06
+      },
+      "9": {
+        "radius": 270.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7070138175516263,
+        "center_depth": 1.7129499899999998,
+        "threshold_form_lower_bound": 0.2870500100000002,
+        "threshold_form_trial_upper_bound": 0.30105644201355863,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.43938870880811e-06
+      },
+      "10": {
+        "radius": 300.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7076072217085425,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.3000903266919198,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.4381293997066678e-06
+      },
+      "11": {
+        "radius": 330.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7080927559816814,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.2993755106144482,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.436984686937649e-06
+      },
+      "12": {
+        "radius": 360.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7084973828571606,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.2988318343650485,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.435926830912649e-06
+      },
+      "13": {
+        "radius": 390.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7088397700859446,
+        "center_depth": 1.7129499899999998,
+        "threshold_form_lower_bound": 0.2870500100000002,
+        "threshold_form_trial_upper_bound": 0.29840872640146904,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.434936504869256e-06
+      },
+      "14": {
+        "radius": 420.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7091332526206884,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.29807300318465296,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.4339996116395923e-06
+      },
+      "15": {
+        "radius": 450.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7093876099525573,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.29780215882488104,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.433106260468776e-06
+      },
+      "16": {
+        "radius": 480.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7096101770391101,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.29758049256276164,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.4322487206518417e-06
+      },
+      "17": {
+        "radius": 510.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7098065631906252,
+        "center_depth": 1.7129499899999998,
+        "threshold_form_lower_bound": 0.2870500100000002,
+        "threshold_form_trial_upper_bound": 0.2973967809882294,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.4314210804732284e-06
+      },
+      "18": {
+        "radius": 540.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7099811313578925,
+        "center_depth": 1.7129499899999998,
+        "threshold_form_lower_bound": 0.2870500100000002,
+        "threshold_form_trial_upper_bound": 0.29724282890182735,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.430618792459427e-06
+      },
+      "19": {
+        "radius": 570.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7101373260829291,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.29711253925719733,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.429838332318468e-06
+      },
+      "20": {
+        "radius": 600.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7102779030759052,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.29700130007141745,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.4290765168188955e-06
+      },
+      "21": {
+        "radius": 630.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.710405093205452,
+        "center_depth": 1.7129499899999998,
+        "threshold_form_lower_bound": 0.2870500100000002,
+        "threshold_form_trial_upper_bound": 0.29690557059942935,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.428331413284468e-06
+      },
+      "22": {
+        "radius": 660.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7105207217683187,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.2968225960520496,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.4276006342915935e-06
+      },
+      "23": {
+        "radius": 690.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7106262966494228,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.296750207170318,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.426882929285057e-06
+      },
+      "24": {
+        "radius": 720.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7107230744424555,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.29668667698969964,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.42617670664913e-06
+      },
+      "25": {
+        "radius": 750.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7108121107041256,
+        "center_depth": 1.7129499899999998,
+        "threshold_form_lower_bound": 0.2870500100000002,
+        "threshold_form_trial_upper_bound": 0.2966306168769574,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.425480829515436e-06
+      },
+      "26": {
+        "radius": 780.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7108942986117768,
+        "center_depth": 1.7129499899999998,
+        "threshold_form_lower_bound": 0.2870500100000002,
+        "threshold_form_trial_upper_bound": 0.29658089999880494,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.424794388389273e-06
+      },
+      "27": {
+        "radius": 810.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7109703990309413,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.2965366042515065,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.4241167011496145e-06
+      },
+      "28": {
+        "radius": 840.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7110410641407157,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.2964969691946008,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.423446744614921e-06
+      },
+      "29": {
+        "radius": 870.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7111068561712841,
+        "center_depth": 1.7129499899999998,
+        "threshold_form_lower_bound": 0.2870500100000002,
+        "threshold_form_trial_upper_bound": 0.29646136319482574,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.4227840640378417e-06
+      },
+      "30": {
+        "radius": 900.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7111682623946649,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.2964292581046578,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.4221282046710257e-06
+      },
+      "31": {
+        "radius": 930.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7112257072131456,
+        "center_depth": 1.7129499899999998,
+        "threshold_form_lower_bound": 0.2870500100000002,
+        "threshold_form_trial_upper_bound": 0.29640020956357804,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.4214785980802844e-06
+      },
+      "32": {
+        "radius": 960.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7112795619827352,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.29637384153912794,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.420834675831429e-06
+      },
+      "33": {
+        "radius": 990.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7113301530494596,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.2963498340960498,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.4201962105507846e-06
+      },
+      "34": {
+        "radius": 1020.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7113777683683224,
+        "center_depth": 1.7129499899999998,
+        "threshold_form_lower_bound": 0.2870500100000002,
+        "threshold_form_trial_upper_bound": 0.29632791364549504,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.419562974864675e-06
+      },
+      "35": {
+        "radius": 1050.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7114226629872178,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.2963078451157945,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.41893451402575e-06
+      },
+      "36": {
+        "radius": 1080.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7114650636170268,
+        "center_depth": 1.7129499899999998,
+        "threshold_form_lower_bound": 0.2870500100000002,
+        "threshold_form_trial_upper_bound": 0.29628942562389454,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.418310486973496e-06
+      },
+      "37": {
+        "radius": 1110.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7115051724610453,
+        "center_depth": 1.7129499899999998,
+        "threshold_form_lower_bound": 0.2870500100000002,
+        "threshold_form_trial_upper_bound": 0.2962724793275008,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.4176908937079133e-06
+      },
+      "38": {
+        "radius": 1140.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7115431704391426,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.29625685321273687,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.4170753931684885e-06
+      },
+      "39": {
+        "radius": 1170.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7115792199162456,
+        "center_depth": 1.7129499899999998,
+        "threshold_form_lower_bound": 0.2870500100000002,
+        "threshold_form_trial_upper_bound": 0.29624241362794124,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.4164637579815462e-06
+      },
+      "40": {
+        "radius": 1200.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7116134670218912,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.2962290434162919,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.415855760773411e-06
+      },
+      "41": {
+        "radius": 1230.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7116460436296279,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.29621663953188476,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.415251287857245e-06
+      },
+      "42": {
+        "radius": 1260.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7116770690545877,
+        "center_depth": 1.7129499899999998,
+        "threshold_form_lower_bound": 0.2870500100000002,
+        "threshold_form_trial_upper_bound": 0.296205111048295,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.4146503392330487e-06
+      },
+      "50": {
+        "radius": 1500.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7118805978904561,
+        "center_depth": 1.7129499899999998,
+        "threshold_form_lower_bound": 0.2870500100000002,
+        "threshold_form_trial_upper_bound": 0.29613637261767706,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.409949843240611e-06
+      },
+      "70": {
+        "radius": 2100.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7121858979432432,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.29605567967738616,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.398833998995542e-06
+      },
+      "82": {
+        "radius": 2460.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7122975952133288,
+        "center_depth": 1.71294999,
+        "threshold_form_lower_bound": 0.28705000999999997,
+        "threshold_form_trial_upper_bound": 0.29603287828140873,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.3924905008243513e-06
+      }
+    },
+    "shell_drop_R18": {
+      "1": {
+        "radius": 18.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.8913502417238419,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.1127271184384753,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -4.871695864494541e-07
+      },
+      "2": {
+        "radius": 22.678578898107716,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 3.0212651289943517,
+        "threshold_form_lower_bound": -1.0212651289943517,
+        "threshold_form_trial_upper_bound": -1.0149135861312186,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "3": {
+        "radius": 25.96049226553335,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 3.9589772932176897,
+        "threshold_form_lower_bound": -1.9589772932176897,
+        "threshold_form_trial_upper_bound": -1.9552782373735775,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "4": {
+        "radius": 28.57321893542759,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 4.795959444040472,
+        "threshold_form_lower_bound": -2.795959444040472,
+        "threshold_form_trial_upper_bound": -2.7934388325848323,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "5": {
+        "radius": 30.77956704018054,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 5.565217950479502,
+        "threshold_form_lower_bound": -3.565217950479502,
+        "threshold_form_trial_upper_bound": -3.563346007761682,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "6": {
+        "radius": 32.70817067097851,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 6.284484719971976,
+        "threshold_form_lower_bound": -4.284484719971976,
+        "threshold_form_trial_upper_bound": -4.283016748687418,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "7": {
+        "radius": 34.432761289903,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 6.964675199323103,
+        "threshold_form_lower_bound": -4.964675199323103,
+        "threshold_form_trial_upper_bound": -4.96347995917099,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "8": {
+        "radius": 36.0,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 7.613111066666666,
+        "threshold_form_lower_bound": -5.613111066666666,
+        "threshold_form_trial_upper_bound": -5.612110761347594,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "9": {
+        "radius": 37.441508814934274,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 8.23500462345193,
+        "threshold_form_lower_bound": -6.23500462345193,
+        "threshold_form_trial_upper_bound": -6.234149696093941,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "10": {
+        "radius": 38.77982442057391,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 8.834232829023467,
+        "threshold_form_lower_bound": -6.834232829023467,
+        "threshold_form_trial_upper_bound": -6.833489948063594,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "11": {
+        "radius": 40.03164163024768,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 9.413778262724431,
+        "threshold_form_lower_bound": -7.413778262724431,
+        "threshold_form_trial_upper_bound": -7.413124034945512,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "12": {
+        "radius": 41.20971273191995,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 9.975997655561589,
+        "threshold_form_lower_bound": -7.975997655561589,
+        "threshold_form_trial_upper_bound": -7.975415090771246,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "13": {
+        "radius": 42.32402437897363,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 10.52279417978164,
+        "threshold_form_lower_bound": -8.52279417978164,
+        "threshold_form_trial_upper_bound": -8.522270585665277,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "14": {
+        "radius": 43.38256075515413,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 11.055732738022323,
+        "threshold_form_lower_bound": -9.055732738022323,
+        "threshold_form_trial_upper_bound": -9.05525840665362,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "15": {
+        "radius": 44.39181733794846,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 11.576119830550486,
+        "threshold_form_lower_bound": -9.576119830550486,
+        "threshold_form_trial_upper_bound": -9.575687186354372,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "16": {
+        "radius": 45.35715779621543,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 12.085060515977407,
+        "threshold_form_lower_bound": -10.085060515977407,
+        "threshold_form_trial_upper_bound": -10.08466354454846,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "17": {
+        "radius": 46.28306863184823,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 12.58350005339183,
+        "threshold_form_lower_bound": -10.58350005339183,
+        "threshold_form_trial_upper_bound": -10.583133907640569,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "18": {
+        "radius": 47.17334509576013,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 13.072255002230582,
+        "threshold_form_lower_bound": -11.072255002230582,
+        "threshold_form_trial_upper_bound": -11.071915724083725,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "19": {
+        "radius": 48.03122967699501,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 13.552036884697218,
+        "threshold_form_lower_bound": -11.552036884697218,
+        "threshold_form_trial_upper_bound": -11.551721204194488,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "20": {
+        "radius": 48.85951709870832,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 14.023470486123855,
+        "threshold_form_lower_bound": -12.023470486123855,
+        "threshold_form_trial_upper_bound": -12.023175673619559,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "21": {
+        "radius": 49.66063517486017,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 14.487108214922781,
+        "threshold_form_lower_bound": -12.487108214922781,
+        "threshold_form_trial_upper_bound": -12.486831970511107,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "22": {
+        "radius": 50.43670795179696,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 14.943441517244134,
+        "threshold_form_lower_bound": -12.943441517244134,
+        "threshold_form_trial_upper_bound": -12.943181886778014,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "23": {
+        "radius": 51.18960563732818,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 15.39291005643948,
+        "threshold_form_lower_bound": -13.39291005643948,
+        "threshold_form_trial_upper_bound": -13.392665366876036,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "24": {
+        "radius": 51.9209845310667,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 15.835909172870759,
+        "threshold_form_lower_bound": -13.835909172870759,
+        "threshold_form_trial_upper_bound": -13.835677981880501,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "25": {
+        "radius": 52.63231928783159,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 16.272796004222712,
+        "threshold_form_lower_bound": -14.272796004222712,
+        "threshold_form_trial_upper_bound": -14.272577060474239,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "26": {
+        "radius": 53.32492923133266,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 16.703894550630224,
+        "threshold_form_lower_bound": -14.703894550630224,
+        "threshold_form_trial_upper_bound": -14.703686762167445,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "27": {
+        "radius": 54.0,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 17.1294999,
+        "threshold_form_lower_bound": -15.129499899999999,
+        "threshold_form_trial_upper_bound": -15.129302308825862,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "28": {
+        "radius": 54.65860149376192,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 17.549881778615894,
+        "threshold_form_lower_bound": -15.549881778615894,
+        "threshold_form_trial_upper_bound": -15.549693540087478,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "29": {
+        "radius": 55.301702862345245,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 17.965287554942154,
+        "threshold_form_lower_bound": -15.965287554942154,
+        "threshold_form_trial_upper_bound": -15.965107920932661,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "30": {
+        "radius": 55.93018510716946,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 18.375944796725776,
+        "threshold_form_lower_bound": -16.375944796725776,
+        "threshold_form_trial_upper_bound": -16.375773101762768,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "31": {
+        "radius": 56.54485174304507,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 18.782063460456907,
+        "threshold_form_lower_bound": -16.782063460456907,
+        "threshold_form_trial_upper_bound": -16.781899110232143,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "32": {
+        "radius": 57.14643787085518,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 19.183837776161887,
+        "threshold_form_lower_bound": -17.183837776161887,
+        "threshold_form_trial_upper_bound": -17.18368023794591,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "33": {
+        "radius": 57.73561793992487,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 19.58144787809075,
+        "threshold_form_lower_bound": -17.58144787809075,
+        "threshold_form_trial_upper_bound": -17.58129667268858,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "34": {
+        "radius": 58.313012422994696,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 19.975061222196086,
+        "threshold_form_lower_bound": -17.975061222196086,
+        "threshold_form_trial_upper_bound": -17.974915917158405,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "35": {
+        "radius": 58.87919358339462,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 20.36483382371198,
+        "threshold_form_lower_bound": -18.36483382371198,
+        "threshold_form_trial_upper_bound": -18.36469402757573,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "36": {
+        "radius": 59.43469048010327,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 20.750911342137385,
+        "threshold_form_lower_bound": -18.750911342137385,
+        "threshold_form_trial_upper_bound": -18.750776699515576,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "37": {
+        "radius": 59.979993329627156,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 21.13343003614301,
+        "threshold_form_lower_bound": -19.13343003614301,
+        "threshold_form_trial_upper_bound": -19.133300223519015,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "38": {
+        "radius": 60.51555732238133,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 21.512517607080206,
+        "threshold_form_lower_bound": -19.512517607080206,
+        "threshold_form_trial_upper_bound": -19.512392329189677,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "39": {
+        "radius": 61.041805974255,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 21.88829394666852,
+        "threshold_form_lower_bound": -19.88829394666852,
+        "threshold_form_trial_upper_bound": -19.88817293337393,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "40": {
+        "radius": 61.55913408036108,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 22.260871801918007,
+        "threshold_form_lower_bound": -20.260871801918007,
+        "threshold_form_trial_upper_bound": -20.260754805498145,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "41": {
+        "radius": 62.06791032688915,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 22.630357368282287,
+        "threshold_form_lower_bound": -20.630357368282287,
+        "threshold_form_trial_upper_bound": -20.63024416107284,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "42": {
+        "radius": 62.56847960795609,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 22.996850820345564,
+        "threshold_form_lower_bound": -20.996850820345564,
+        "threshold_form_trial_upper_bound": -20.99674119267814,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "50": {
+        "radius": 66.31256697552695,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 25.83145349556705,
+        "threshold_form_lower_bound": -23.83145349556705,
+        "threshold_form_trial_upper_bound": -23.831366607682888,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "70": {
+        "radius": 74.18313539655401,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 32.32715863491797,
+        "threshold_form_lower_bound": -30.32715863491797,
+        "threshold_form_trial_upper_bound": -30.327103156784535,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      },
+      "82": {
+        "radius": 78.200666743835,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 35.9234530928276,
+        "threshold_form_lower_bound": -33.9234530928276,
+        "threshold_form_trial_upper_bound": -33.92340816651676,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": null
+      }
+    },
+    "shell_linear_R18": {
+      "1": {
+        "radius": 18.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.8913502417238419,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.1127271184384753,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -4.871695864494541e-07
+      },
+      "2": {
+        "radius": 36.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9000189809452763,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.10072345460961897,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -1.7758327430783538e-07
+      },
+      "3": {
+        "radius": 54.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9017760983628591,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.0985005539005715,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -9.960126590158325e-08
+      },
+      "4": {
+        "radius": 72.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9024156041594438,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09772253865240488,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -6.630500593018951e-08
+      },
+      "5": {
+        "radius": 90.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9027185060768375,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09736242873753918,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -4.84399151901016e-08
+      },
+      "6": {
+        "radius": 108.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9028856281803996,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09716681347514301,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -3.751881649805e-08
+      },
+      "7": {
+        "radius": 126.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9029875511777732,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09704886364160172,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -3.025093064934481e-08
+      },
+      "8": {
+        "radius": 144.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9030542851525638,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09697230966310136,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -2.511626462364802e-08
+      },
+      "9": {
+        "radius": 162.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9031003588107183,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09691982450747107,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -2.132367171725491e-08
+      },
+      "10": {
+        "radius": 180.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9031335046734625,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09688228218438494,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -1.842442998167826e-08
+      },
+      "11": {
+        "radius": 198.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9031581471148797,
+        "center_depth": 1.9032777666666667,
+        "threshold_form_lower_bound": 0.0967222333333333,
+        "threshold_form_trial_upper_bound": 0.09685450511106174,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -1.614671418792568e-08
+      },
+      "12": {
+        "radius": 216.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9031769667598724,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09683337836878589,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -1.431681084795855e-08
+      },
+      "13": {
+        "radius": 234.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9031916649312848,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09681693679549412,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -1.2819441508327145e-08
+      },
+      "14": {
+        "radius": 252.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032033637554946,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09680389091040056,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -1.1574798008950893e-08
+      },
+      "15": {
+        "radius": 270.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.903212827715663,
+        "center_depth": 1.9032777666666667,
+        "threshold_form_lower_bound": 0.0967222333333333,
+        "threshold_form_trial_upper_bound": 0.09679336615602281,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -1.0526264304644428e-08
+      },
+      "16": {
+        "radius": 288.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032205922563321,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09678475241577549,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -9.632572073314805e-09
+      },
+      "17": {
+        "radius": 306.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032270414832624,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09677761355861082,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -8.863480616128072e-09
+      },
+      "18": {
+        "radius": 324.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032324567543242,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.0967716311268679,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -8.195343070838135e-09
+      },
+      "19": {
+        "radius": 342.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032370479926044,
+        "center_depth": 1.9032777666666667,
+        "threshold_form_lower_bound": 0.0967222333333333,
+        "threshold_form_trial_upper_bound": 0.09676656819512039,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -7.610537977598142e-09
+      },
+      "20": {
+        "radius": 360.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032409744024221,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09676224554609637,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -7.094968168530613e-09
+      },
+      "21": {
+        "radius": 378.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032443584996486,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09675852558980776,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -6.637606020376552e-09
+      },
+      "22": {
+        "radius": 396.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032472958118092,
+        "center_depth": 1.9032777666666667,
+        "threshold_form_lower_bound": 0.0967222333333333,
+        "threshold_form_trial_upper_bound": 0.09675530127776541,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -6.22947027295595e-09
+      },
+      "23": {
+        "radius": 414.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032498617132774,
+        "center_depth": 1.9032777666666667,
+        "threshold_form_lower_bound": 0.0967222333333333,
+        "threshold_form_trial_upper_bound": 0.09675248831462846,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -5.863512342330068e-09
+      },
+      "24": {
+        "radius": 432.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032521163214255,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09675001959219662,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -5.533593139261939e-09
+      },
+      "25": {
+        "radius": 450.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032541080595706,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09674784114950175,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -5.2351651902426966e-09
+      },
+      "26": {
+        "radius": 468.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032558762842768,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09674590919887367,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -4.963908395438921e-09
+      },
+      "27": {
+        "radius": 486.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.903257453250319,
+        "center_depth": 1.9032777666666667,
+        "threshold_form_lower_bound": 0.0967222333333333,
+        "threshold_form_trial_upper_bound": 0.09674418790823747,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -4.716639523394406e-09
+      },
+      "28": {
+        "radius": 504.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.903258865594637,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09674264772760029,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -4.490289029490668e-09
+      },
+      "29": {
+        "radius": 522.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032601354716121,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09674126411229327,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -4.282583176973276e-09
+      },
+      "30": {
+        "radius": 540.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032612814287972,
+        "center_depth": 1.9032777666666667,
+        "threshold_form_lower_bound": 0.0967222333333333,
+        "threshold_form_trial_upper_bound": 0.09674001653900567,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -4.091248229087796e-09
+      },
+      "31": {
+        "radius": 558.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032623190894924,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09673888774031077,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -3.914692570106126e-09
+      },
+      "32": {
+        "radius": 576.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032632616894603,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09673786310394401,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -3.751324584300164e-09
+      },
+      "33": {
+        "radius": 594.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032641205015466,
+        "center_depth": 1.9032777666666667,
+        "threshold_form_lower_bound": 0.0967222333333333,
+        "threshold_form_trial_upper_bound": 0.09673693019752534,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -3.59978002961725e-09
+      },
+      "34": {
+        "radius": 612.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032649051752628,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09673607838965284,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -3.458808350842446e-09
+      },
+      "35": {
+        "radius": 630.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032656240095207,
+        "center_depth": 1.9032777666666667,
+        "threshold_form_lower_bound": 0.0967222333333333,
+        "threshold_form_trial_upper_bound": 0.09673529854566403,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -3.327727426949423e-09
+      },
+      "36": {
+        "radius": 648.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032662841729575,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09673458278171712,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -3.2051730158855207e-09
+      },
+      "37": {
+        "radius": 666.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032668918843569,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09673392426474706,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -3.09046299662441e-09
+      },
+      "38": {
+        "radius": 684.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032674525596462,
+        "center_depth": 1.9032777666666667,
+        "threshold_form_lower_bound": 0.0967222333333333,
+        "threshold_form_trial_upper_bound": 0.09673331704878008,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -2.9832563086529262e-09
+      },
+      "39": {
+        "radius": 702.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.903267970932859,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09673275594024025,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -2.8825297704315744e-09
+      },
+      "40": {
+        "radius": 720.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032684511569755,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09673223638652423,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -2.7878286346094683e-09
+      },
+      "41": {
+        "radius": 738.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032688968874822,
+        "center_depth": 1.9032777666666667,
+        "threshold_form_lower_bound": 0.0967222333333333,
+        "threshold_form_trial_upper_bound": 0.0967317543833661,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -2.6986981538357213e-09
+      },
+      "42": {
+        "radius": 756.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032693113519485,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09673130639745207,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -2.614683580759447e-09
+      },
+      "50": {
+        "radius": 900.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032717868016675,
+        "center_depth": 1.9032777666666665,
+        "threshold_form_lower_bound": 0.09672223333333352,
+        "threshold_form_trial_upper_bound": 0.09672863528737558,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -2.086494532704819e-09
+      },
+      "70": {
+        "radius": 1260.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032747041639482,
+        "center_depth": 1.9032777666666667,
+        "threshold_form_lower_bound": 0.0967222333333333,
+        "threshold_form_trial_upper_bound": 0.09672549963641598,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -1.3808403309667483e-09
+      },
+      "82": {
+        "radius": 1476.0,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9032755315457166,
+        "center_depth": 1.9032777666666667,
+        "threshold_form_lower_bound": 0.0967222333333333,
+        "threshold_form_trial_upper_bound": 0.0967246135958415,
+        "trial_radius_over_R": 1.0,
+        "mesh_energy_change": -1.1549445844138972e-09
+      }
+    },
+    "ball_soliton_drop": {
+      "1": {
+        "radius": 137.036,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6304719483132999,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6557139265757836,
+        "trial_radius_over_R": 0.25,
+        "mesh_energy_change": -5.349447746993974e-07
+      },
+      "2": {
+        "radius": 172.65454099339385,
+        "subcritical": true,
+        "eps_1s_over_m": 0.4101966598846616,
+        "center_depth": 0.5952753910129271,
+        "threshold_form_lower_bound": 1.4047246089870729,
+        "threshold_form_trial_upper_bound": 1.4262146159419813,
+        "trial_radius_over_R": 0.25,
+        "mesh_energy_change": -8.488689218211221e-07
+      },
+      "3": {
+        "radius": 197.640112116646,
+        "subcritical": true,
+        "eps_1s_over_m": 0.22544070967393282,
+        "center_depth": 0.7800314290907324,
+        "threshold_form_lower_bound": 1.2199685709092676,
+        "threshold_form_trial_upper_bound": 1.2415122126249063,
+        "trial_radius_over_R": 0.25,
+        "mesh_energy_change": -1.1120043836854165e-06
+      },
+      "4": {
+        "radius": 217.53109055751418,
+        "subcritical": true,
+        "eps_1s_over_m": 0.06053143527918792,
+        "center_depth": 0.9449407819047021,
+        "threshold_form_lower_bound": 1.0550592180952978,
+        "threshold_form_trial_upper_bound": 1.0741811760351565,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -1.3467454209603602e-06
+      },
+      "5": {
+        "radius": 234.32826382878784,
+        "subcritical": true,
+        "eps_1s_over_m": -0.09103435617811328,
+        "center_depth": 1.0965066454285481,
+        "threshold_form_lower_bound": 0.9034933545714519,
+        "threshold_form_trial_upper_bound": 0.9197503071637039,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -1.5623872968717478e-06
+      },
+      "6": {
+        "radius": 249.01093755934508,
+        "subcritical": true,
+        "eps_1s_over_m": -0.23275035447983328,
+        "center_depth": 1.2382227111068869,
+        "threshold_form_lower_bound": 0.7617772888931131,
+        "threshold_form_trial_upper_bound": 0.7764964885069309,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -1.7639249563217163e-06
+      },
+      "7": {
+        "radius": 262.1404375623971,
+        "subcritical": true,
+        "eps_1s_over_m": -0.366767212909906,
+        "center_depth": 1.3722396332476412,
+        "threshold_form_lower_bound": 0.6277603667523588,
+        "threshold_form_trial_upper_bound": 0.6416410833417437,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -1.95443340089696e-06
+      },
+      "8": {
+        "radius": 274.072,
+        "subcritical": true,
+        "eps_1s_over_m": -0.4945275101743505,
+        "center_depth": 1.499999991243177,
+        "threshold_form_lower_bound": 0.500000008756823,
+        "threshold_form_trial_upper_bound": 0.5134479377599726,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.135976387762639e-06
+      },
+      "9": {
+        "radius": 285.04636677574075,
+        "subcritical": true,
+        "eps_1s_over_m": -0.6170582178143036,
+        "center_depth": 1.6225307571236907,
+        "threshold_form_lower_bound": 0.37746924287630934,
+        "threshold_form_trial_upper_bound": 0.3907363358283693,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.310022864548955e-06
+      },
+      "10": {
+        "radius": 295.23511218320925,
+        "subcritical": true,
+        "eps_1s_over_m": -0.7351232070205356,
+        "center_depth": 1.7405958024433987,
+        "threshold_form_lower_bound": 0.25940419755660127,
+        "threshold_form_trial_upper_bound": 0.2726549758215802,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.4776661575742764e-06
+      },
+      "11": {
+        "radius": 304.76533569125667,
+        "subcritical": true,
+        "eps_1s_over_m": -0.8493101307009852,
+        "center_depth": 1.8547827803902601,
+        "threshold_form_lower_bound": 0.14521721960973988,
+        "threshold_form_trial_upper_bound": 0.15856327549743568,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.639746867316717e-06
+      },
+      "12": {
+        "radius": 313.7341218850768,
+        "subcritical": true,
+        "eps_1s_over_m": -0.9600833318524451,
+        "center_depth": 1.9655560341819882,
+        "threshold_form_lower_bound": 0.03444396581801179,
+        "threshold_form_trial_upper_bound": 0.04796323731431142,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -2.79692994809011e-06
+      },
+      "13": {
+        "radius": 322.2175002665017,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 2.0732905430259514,
+        "threshold_form_lower_bound": -0.0732905430259514,
+        "threshold_form_trial_upper_bound": -0.059542377911055724,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "14": {
+        "radius": 330.2762553135168,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 2.1782946373697616,
+        "threshold_form_lower_bound": -0.1782946373697616,
+        "threshold_form_trial_upper_bound": -0.1642771079135206,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "15": {
+        "radius": 337.95983781795024,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 2.280825735024834,
+        "threshold_form_lower_bound": -0.280825735024834,
+        "threshold_form_trial_upper_bound": -0.2665090428331336,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "16": {
+        "radius": 345.3090819867877,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 2.3811015640517086,
+        "threshold_form_lower_bound": -0.3811015640517086,
+        "threshold_form_trial_upper_bound": -0.3664635719055335,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "17": {
+        "radius": 352.3581440574419,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 2.47930836744782,
+        "threshold_form_lower_bound": -0.4793083674478198,
+        "threshold_form_trial_upper_bound": -0.46433254443083655,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "18": {
+        "radius": 359.13591769681034,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 2.5756070307089063,
+        "threshold_form_lower_bound": -0.5756070307089063,
+        "threshold_form_trial_upper_bound": -0.5602810164180347,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "19": {
+        "radius": 365.6670883342604,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 2.6701377440002987,
+        "threshold_form_lower_bound": -0.6701377440002987,
+        "threshold_form_trial_upper_bound": -0.654452324503755,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "20": {
+        "radius": 371.97293250769957,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 2.7630236078500845,
+        "threshold_form_lower_bound": -0.7630236078500845,
+        "threshold_form_trial_upper_bound": -0.7469719720426135,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "21": {
+        "radius": 378.0719334345632,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 2.854373462469096,
+        "threshold_form_lower_bound": -0.8543734624690962,
+        "threshold_form_trial_upper_bound": -0.837950653398782,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "22": {
+        "radius": 383.9802617156916,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 2.9442841367640002,
+        "threshold_form_lower_bound": -0.9442841367640002,
+        "threshold_form_trial_upper_bound": -0.9274866410658273,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "23": {
+        "radius": 389.7121554509391,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 3.0328422569533986,
+        "threshold_form_lower_bound": -1.0328422569533986,
+        "threshold_form_trial_upper_bound": -1.0156676937433426,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "24": {
+        "radius": 395.280224233292,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 3.1201257163629297,
+        "threshold_form_lower_bound": -1.1201257163629297,
+        "threshold_form_trial_upper_bound": -1.1025725988346198,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "25": {
+        "radius": 400.6956947737383,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 3.2062048813013613,
+        "threshold_form_lower_bound": -1.2062048813013613,
+        "threshold_form_trial_upper_bound": -1.188272432184893,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "26": {
+        "radius": 405.9686112302724,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 3.291143589035115,
+        "threshold_form_lower_bound": -1.2911435890351148,
+        "threshold_form_trial_upper_bound": -1.2728315964489418,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "27": {
+        "radius": 411.108,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 3.374999980297148,
+        "threshold_form_lower_bound": -1.3749999802971482,
+        "threshold_form_trial_upper_bound": -1.356308684229642,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "28": {
+        "radius": 416.12200634995327,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 3.457827198857448,
+        "threshold_form_lower_bound": -1.4578271988574478,
+        "threshold_form_trial_upper_bound": -1.438757201110703,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "29": {
+        "radius": 421.01800852468574,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 3.539673983357936,
+        "threshold_form_lower_bound": -1.539673983357936,
+        "threshold_form_trial_upper_bound": -1.5202261756306852,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "30": {
+        "radius": 425.80271368589297,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 3.6205851711345627,
+        "threshold_form_lower_bound": -1.6205851711345627,
+        "threshold_form_trial_upper_bound": -1.600760677248366,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "31": {
+        "radius": 430.4822390811069,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 3.7006021296034364,
+        "threshold_form_lower_bound": -1.7006021296034364,
+        "threshold_form_trial_upper_bound": -1.6804022588429406,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "32": {
+        "radius": 435.06218111502835,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 3.7797631276188084,
+        "threshold_form_lower_bound": -1.7797631276188084,
+        "threshold_form_trial_upper_bound": -1.759189336868662,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "33": {
+        "radius": 439.547674445308,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 3.858103656765012,
+        "threshold_form_lower_bound": -1.858103656765012,
+        "threshold_form_trial_upper_bound": -1.8371575196555212,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "34": {
+        "radius": 443.94344279986115,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 3.9356567106402283,
+        "threshold_form_lower_bound": -1.9356567106402283,
+        "threshold_form_trial_upper_bound": -1.9143398923114774,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "35": {
+        "radius": 448.2538428830036,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 4.012453028694821,
+        "threshold_form_lower_bound": -2.0124530286948206,
+        "threshold_form_trial_upper_bound": -1.9907672650902877,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "36": {
+        "radius": 452.482902479524,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 4.088521310004008,
+        "threshold_form_lower_bound": -2.0885213100040083,
+        "threshold_form_trial_upper_bound": -2.0664683908348533,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "37": {
+        "radius": 456.6343536621548,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 4.163888401411755,
+        "threshold_form_lower_bound": -2.1638884014117554,
+        "threshold_form_trial_upper_bound": -2.1414701561101777,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "38": {
+        "radius": 460.7116618461027,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 4.238579463726069,
+        "threshold_form_lower_bound": -2.2385794637260688,
+        "threshold_form_trial_upper_bound": -2.215797749843545,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "39": {
+        "radius": 464.71805130488934,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 4.312618119034779,
+        "threshold_form_lower_bound": -2.312618119034779,
+        "threshold_form_trial_upper_bound": -2.289474812648269,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "40": {
+        "radius": 468.6565276575757,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 4.386026581714193,
+        "threshold_form_lower_bound": -2.3860265817141926,
+        "threshold_form_trial_upper_bound": -2.362523569487725,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "41": {
+        "radius": 472.5298977530878,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 4.458825775297161,
+        "threshold_form_lower_bound": -2.4588257752971607,
+        "threshold_form_trial_upper_bound": -2.434964947912838,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "42": {
+        "radius": 476.3407873086595,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 4.531035437033555,
+        "threshold_form_lower_bound": -2.5310354370335553,
+        "threshold_form_trial_upper_bound": -2.50681868375902,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "50": {
+        "radius": 504.844940447684,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 5.089533001403357,
+        "threshold_form_lower_bound": -3.089533001403357,
+        "threshold_form_trial_upper_bound": -3.062535515968663,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "70": {
+        "radius": 564.7644523445653,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 6.369372158723147,
+        "threshold_form_lower_bound": -4.369372158723147,
+        "threshold_form_trial_upper_bound": -4.335885797738492,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      },
+      "82": {
+        "radius": 595.3503648837874,
+        "subcritical": false,
+        "eps_1s_over_m": null,
+        "center_depth": 7.077944726249637,
+        "threshold_form_lower_bound": -5.077944726249637,
+        "threshold_form_trial_upper_bound": -5.040827329040047,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": null
+      }
+    },
+    "ball_soliton_linear": {
+      "1": {
+        "radius": 137.036,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6304719483132999,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6557139265757836,
+        "trial_radius_over_R": 0.25,
+        "mesh_energy_change": -5.349447746993974e-07
+      },
+      "2": {
+        "radius": 274.072,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6277363757122316,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6385378582516439,
+        "trial_radius_over_R": 0.25,
+        "mesh_energy_change": -5.340116331353784e-07
+      },
+      "3": {
+        "radius": 411.108,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6268243797789523,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6353571048582847,
+        "trial_radius_over_R": 0.25,
+        "mesh_energy_change": -5.334931074685301e-07
+      },
+      "4": {
+        "radius": 548.144,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6263683558319713,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6325885562265616,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.330816748028155e-07
+      },
+      "5": {
+        "radius": 685.1800000000001,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6260947331422244,
+        "center_depth": 0.3749999978107942,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6305598017690088,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.327153758116765e-07
+      },
+      "6": {
+        "radius": 822.216,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6259123145441094,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.629457762310585,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.323735194906476e-07
+      },
+      "7": {
+        "radius": 959.252,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6257820138422971,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6287932672753573,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.320470108927111e-07
+      },
+      "8": {
+        "radius": 1096.288,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6256842873826258,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6283619844399932,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.317308477970073e-07
+      },
+      "9": {
+        "radius": 1233.324,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6256082773592766,
+        "center_depth": 0.3749999978107942,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6280662983479288,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.314227564667817e-07
+      },
+      "10": {
+        "radius": 1370.3600000000001,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6255474689898506,
+        "center_depth": 0.3749999978107942,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6278547958256049,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.311209179126308e-07
+      },
+      "11": {
+        "radius": 1507.396,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6254977164547313,
+        "center_depth": 0.3749999978107943,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.627698307878466,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.308241952661774e-07
+      },
+      "12": {
+        "radius": 1644.432,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6254562558478369,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.627579285960999,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.305319064063951e-07
+      },
+      "13": {
+        "radius": 1781.468,
+        "subcritical": true,
+        "eps_1s_over_m": 0.625421173680877,
+        "center_depth": 0.3749999978107942,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.627486658922065,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.302434828990954e-07
+      },
+      "14": {
+        "radius": 1918.504,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6253911031674875,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6274131622021921,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.299584699969273e-07
+      },
+      "15": {
+        "radius": 2055.54,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6253650419923247,
+        "center_depth": 0.3749999978107943,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6273538687990488,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.296765266393777e-07
+      },
+      "16": {
+        "radius": 2192.576,
+        "subcritical": true,
+        "eps_1s_over_m": 0.625342238415044,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6273053414933512,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.293974254527711e-07
+      },
+      "17": {
+        "radius": 2329.612,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6253221175733756,
+        "center_depth": 0.3749999978107942,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6272651232497073,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.291209390634322e-07
+      },
+      "18": {
+        "radius": 2466.648,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6253042323500608,
+        "center_depth": 0.3749999978107942,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.627231419970335,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.288469537845231e-07
+      },
+      "19": {
+        "radius": 2603.684,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6252882297572455,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.627202896886336,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.285752422423684e-07
+      },
+      "20": {
+        "radius": 2740.7200000000003,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6252738274035323,
+        "center_depth": 0.3749999978107942,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.627178544339754,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.283058044369682e-07
+      },
+      "21": {
+        "radius": 2877.756,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6252607966857227,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.627157587188643,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.280382993078092e-07
+      },
+      "22": {
+        "radius": 3014.792,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6252489505646395,
+        "center_depth": 0.3749999978107943,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6271394223529692,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.277728405417292e-07
+      },
+      "23": {
+        "radius": 3151.828,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6252381345290701,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6271235749373125,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.275093144518905e-07
+      },
+      "24": {
+        "radius": 3288.864,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6252282198196895,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6271096668736025,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.272474936646177e-07
+      },
+      "25": {
+        "radius": 3425.9,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6252190982781372,
+        "center_depth": 0.3749999978107942,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.627097394161452,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.26987605553586e-07
+      },
+      "26": {
+        "radius": 3562.936,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6252106783861677,
+        "center_depth": 0.3749999978107942,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.627086510113869,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.267291953714448e-07
+      },
+      "27": {
+        "radius": 3699.972,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6252028821830322,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6270768128633732,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.264726041787071e-07
+      },
+      "28": {
+        "radius": 3837.008,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6251956428457675,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6270681359339008,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.262174909148598e-07
+      },
+      "29": {
+        "radius": 3974.044,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6251889027678885,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6270603410479347,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.259638555799029e-07
+      },
+      "30": {
+        "radius": 4111.08,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6251826120238206,
+        "center_depth": 0.3749999978107943,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.627053312583115,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.257118118606741e-07
+      },
+      "31": {
+        "radius": 4248.116,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6251767271300537,
+        "center_depth": 0.3749999978107942,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6270469532597809,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.254611323834979e-07
+      },
+      "32": {
+        "radius": 4385.152,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6251712100383315,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6270411807566905,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.252118171483744e-07
+      },
+      "33": {
+        "radius": 4522.188,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6251660273123321,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6270359250334328,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.249639798421413e-07
+      },
+      "34": {
+        "radius": 4659.224,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6251611494494114,
+        "center_depth": 0.3749999978107942,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6270311261957795,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.247175067779608e-07
+      },
+      "35": {
+        "radius": 4796.26,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6251565503185361,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6270267327817058,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.24472397955833e-07
+      },
+      "36": {
+        "radius": 4933.296,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6251522066924622,
+        "center_depth": 0.3749999978107942,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6270227003759365,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.242283123152447e-07
+      },
+      "37": {
+        "radius": 5070.332,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6251480978543782,
+        "center_depth": 0.3749999978107942,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6270189904829755,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.239857046035468e-07
+      },
+      "38": {
+        "radius": 5207.368,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6251442052687821,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6270155696049369,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.23744233760226e-07
+      },
+      "39": {
+        "radius": 5344.404,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6251405123007885,
+        "center_depth": 0.3749999978107942,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6270124084827216,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.235040134721203e-07
+      },
+      "40": {
+        "radius": 5481.4400000000005,
+        "subcritical": true,
+        "eps_1s_over_m": 0.625137003979205,
+        "center_depth": 0.3749999978107942,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6270094814682914,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.232649300523917e-07
+      },
+      "41": {
+        "radius": 5618.476,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6251336667933742,
+        "center_depth": 0.3749999978107943,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.627006766002777,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.230269835010404e-07
+      },
+      "42": {
+        "radius": 5755.512,
+        "subcritical": true,
+        "eps_1s_over_m": 0.62513048851946,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6270042421805135,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.227901738180663e-07
+      },
+      "50": {
+        "radius": 6851.8,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6251096389956388,
+        "center_depth": 0.3749999978107942,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6269891939237158,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.209341225054231e-07
+      },
+      "70": {
+        "radius": 9592.52,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6250783645002116,
+        "center_depth": 0.37499999781079424,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6269715285787794,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.165522907191189e-07
+      },
+      "82": {
+        "radius": 11236.952,
+        "subcritical": true,
+        "eps_1s_over_m": 0.6250669225109391,
+        "center_depth": 0.3749999978107943,
+        "threshold_form_lower_bound": 1.6250000021892057,
+        "threshold_form_trial_upper_bound": 1.6269665368840471,
+        "trial_radius_over_R": 0.125,
+        "mesh_energy_change": -5.140731218489236e-07
+      }
+    }
+  },
+  "bare_benchmarks": {
+    "godunov_table_I": [
+      {
+        "Z": 160,
+        "published": -0.296,
+        "eps": [
+          -0.2956577120440329,
+          -0.29586665696496084,
+          -0.29591890537511745
+        ],
+        "abs_difference_finest": 8.109462488253838e-05
+      },
+      {
+        "Z": 170,
+        "published": -0.664,
+        "eps": [
+          -0.6635305630541666,
+          -0.6638204463920943,
+          -0.6638929340547861
+        ],
+        "abs_difference_finest": 0.00010706594521392443
+      },
+      {
+        "Z": 175,
+        "published": -0.883,
+        "eps": [
+          -0.8826511544689879,
+          -0.8829874016296912,
+          -0.883071482644084
+        ],
+        "abs_difference_finest": 7.148264408396443e-05
+      },
+      {
+        "Z": 177,
+        "published": -0.978,
+        "eps": [
+          -0.97709918599395,
+          -0.977454825515963,
+          -0.9775437555509257
+        ],
+        "abs_difference_finest": 0.0004562444490743278
+      }
+    ],
+    "mR": 0.031,
+    "cells_per_region": [
+      400,
+      800,
+      1600
+    ]
+  }
+}
