@@ -10,6 +10,7 @@ from collections import Counter
 from functools import lru_cache
 from math import ceil, factorial, pi, sqrt
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import numpy as np
 from scipy import sparse
@@ -43,6 +44,21 @@ CORE_FAMILIES = {
     "ball_soliton_linear": ("ball", 137.036, 1.0),
 }
 TABLE_Z = (*range(1, 43), 50, 70, 82)
+
+
+def write_json(path, data):
+    """Replace one scientific result only after the full strict JSON is ready."""
+    path = Path(path)
+    content = json.dumps(data, indent=2, allow_nan=False) + "\n"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = NamedTemporaryFile(mode="w", dir=path.parent, delete=False)
+    staging = Path(temporary.name)
+    try:
+        with temporary:
+            temporary.write(content)
+        staging.replace(path)
+    finally:
+        staging.unlink(missing_ok=True)
 
 
 class GroundStateElements:
@@ -1150,6 +1166,10 @@ class RadialDHF:
     """Staggered-grid radial Dirac operator. P at vertices, Q at cell centers."""
 
     def __init__(self, Z, R, profile, alpha, grid, mesh="standard"):
+        if Z < 1 or R <= 0 or alpha <= 0 or grid < 24:
+            raise ValueError("DHF requires positive charge, radius, coupling and at least 24 cells")
+        if mesh not in ("standard", "surface"):
+            raise ValueError(f"unknown DHF radial mesh {mesh!r}")
         self.Z, self.R, self.alpha, self.profile = Z, R, alpha, profile
         # For very small physical cores resolve the compact orbitals and the
         # valence tail on an exponential mesh; a core boundary can be off-grid
@@ -3440,8 +3460,8 @@ def main():
     )
     args = parser.parse_args()
     if args.output is None:
-        if args.section != "all":
-            parser.error("give --output for a section calculation")
+        if args.section != "all" or args.Z is not None:
+            parser.error("give --output for a partial table")
         args.output = (
             Path(__file__).resolve().parents[1]
             / "results"
@@ -3515,7 +3535,7 @@ def main():
                 for z in charges
             ]
         }
-    args.output.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
+    write_json(args.output, data)
 
 
 if __name__ == "__main__":
