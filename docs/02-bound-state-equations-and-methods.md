@@ -167,7 +167,7 @@ Attacks **Equations II and III** (Finite-Core Dirac, No-Pair Salpeter–Breit, F
 - **Costs**: $O(N_{\text{steps}} N_{\text{brent}})$ scalar ODE evaluations per Dirac level; $O(N_p^2 N_z)$ kernel contractions plus $O((N_{\text{ch}} N_p)^3)$ dense eigensolve per $(J, P)$ Salpeter channel.
 - **Failure modes**:
   1. *Spurious intruder states*: Naive unpaired upper/lower spline bases violate kinetic balance; the two-family DKB basis or Prüfer phase integration avoids these in the $(-m_1, +m_1)$ gap.
-  2. *Unprojected two-body continuum mixing*: Unprojected $h_1(\vec{p}) + h_2(-\vec{p}) + V_{12}$ mixes $(++)$ bound states into the $(+-)$ / $(-+)$ continuum spanning $(-\infty, +\infty)$ at high momentum (Brown–Ravenhall dissolution); Casimir projection is mandatory.
+  2. *Unprojected continuum mixing*: In multiparticle or external-field Dirac Hamiltonians with independent constituent momenta, $(+-)$ and $(-+)$ mixed-energy states span $(-\infty, +\infty)$ (Brown–Ravenhall dissolution); even at fixed center-of-mass momentum $\vec{p}_1 = -\vec{p}_2$, unprojected 16-component operators mix positive-energy states into lower/mixed continua, so Casimir projection is required for a bounded-below Hermitian reduction.
   3. *Instantaneous single-photon truncation*: Misses retardation, crossed two-photon boxes, and dynamical self-energy/vacuum-polarization loops.
 
 ---
