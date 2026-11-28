@@ -139,6 +139,48 @@ def depth_bounds(coupling, radius, profile):
             "threshold_form_trial_upper_bound": upper, "trial_radius_over_R": fraction}
 
 
+def shell_threshold_arb(coupling):
+    """Enclose a zero of the shell threshold matching determinant with Arb.
+
+    For the large couplings used here the first crossing has 0 < kR < pi.
+    The two signs are evaluated on decimal endpoints in multiprecision balls.
+    """
+    from flint import acb, arb, ctx
+
+    if coupling <= math.pi:
+        raise ValueError("this bracket is for a large-coupling shell")
+    with ctx.workprec(max(256, int(8*coupling)+160)):
+        a = arb(str(coupling))
+        nu = 2*acb(1-a*a).sqrt()
+
+        def sign(r):
+            r = arb(repr(r))
+            t = (a*(a-2*r)).sqrt()
+            x = (8*a*r).sqrt()
+            bessel = acb(x).bessel_k(nu)
+            # K'_nu(x) = -K_(nu-1)(x)-nu*K_nu(x)/x.
+            derivative = -acb(x).bessel_k(nu-1)-nu*bessel/x
+            det = (bessel * t.cos() - (x/2)*derivative*(t.sin()/t)).real
+            if det > 0:
+                return 1
+            if det < 0:
+                return -1
+            raise ArithmeticError("threshold determinant sign unresolved")
+
+        lo = (coupling**2-(math.pi-1.e-8)**2)/(2*coupling)
+        hi = coupling/2 - 1.e-10/coupling
+        if (sign(lo),sign(hi)) != (-1,1):
+            raise ArithmeticError("shell matching endpoints have unexpected signs")
+        while hi-lo > 3.e-11:
+            mid = (lo+hi)/2
+            if sign(mid) < 0:
+                lo = mid
+            else:
+                hi = mid
+        return {"coupling":coupling, "R_negative_det":repr(lo), "R_positive_det":repr(hi),
+                "precision_bits":ctx.prec}
+
+
 def bare_benchmarks():
     rows = []
     for z, published in ((160,-0.296), (170,-0.664), (175,-0.883), (177,-0.978)):
@@ -146,7 +188,8 @@ def bare_benchmarks():
                     for n in (400, 800, 1600)]
         rows.append({"Z": z, "published": published, "eps": energies,
                      "abs_difference_finest": abs(energies[-1] - published)})
-    return {"godunov_table_I": rows, "mR": 0.031, "cells_per_region": [400,800,1600]}
+    return {"godunov_table_I": rows, "mR": 0.031, "cells_per_region": [400,800,1600],
+            "shell_threshold_arb": [shell_threshold_arb(MAGNETIC_ALPHA*z) for z in (1,2,4,9)]}
 
 
 def bare_table(cells=160):

@@ -2761,6 +2761,32 @@
       400,
       800,
       1600
+    ],
+    "shell_threshold_arb": [
+      {
+        "coupling": 34.2589998,
+        "R_negative_det": "17.016434368044237",
+        "R_positive_det": "17.01643436806101",
+        "precision_bits": 434
+      },
+      {
+        "coupling": 68.5179996,
+        "R_negative_det": "34.197405232469606",
+        "R_positive_det": "34.197405232486375",
+        "precision_bits": 708
+      },
+      {
+        "coupling": 137.0359992,
+        "R_negative_det": "68.48542116319305",
+        "R_positive_det": "68.48542116320982",
+        "precision_bits": 1256
+      },
+      {
+        "coupling": 308.33099819999995,
+        "R_negative_det": "154.15041205816152",
+        "R_positive_det": "154.15041205819134",
+        "precision_bits": 2626
+      }
     ]
   },
   "magnetic_integral_benchmarks": {
