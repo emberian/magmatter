@@ -106,6 +106,8 @@ The maximum changes under refinement of all 147 low levels are $1.94\times10^{-1
 
 At $R=30$ the ball 1s has $P_{\rm ext}=6.13396345\times10^{-13}$ by shooting and $6.13396347\times10^{-13}$ by spectral elements. The table in §2.3 of the Wave 1 synthesis gives $2.17\times10^{-11}$ for this entry. At $R=30,60,100$ the measured $2p_{1/2}-2p_{3/2}$ splittings are $-1.33777,-0.174311,-0.038123$ GeV. The oscillator expansion predicts $-1.42746,-0.178432,-0.038541$ GeV. Its worst level errors through oscillator shell five are 1.495, 0.0718 and 0.00739 GeV, respectively.
 
+The sign matters for the proposed nuclear magic numbers. At $R=30$ the $4f_{5/2}$ level lies **2.970 GeV below** $4f_{7/2}$. The attractive time-like vector ball lowers the $j=\ell-1/2$ partner. The nuclear shell model that explains the closure at 28 lowers the aligned $j=\ell+1/2$ partner instead. Any 28, 50 or 82 closure in the neutral calculations therefore needs its own energetic evidence. [M. Goeppert Mayer, *Nuclear Configurations in the Spin-Orbit Coupling Model*](https://doi.org/10.1103/PhysRev.78.16)
+
 The Rydberg sequence continues beyond the numerical cutoff. For the circular trial state let $n=|\kappa|$, $\gamma=\sqrt{n^2-A^2}$ and $\lambda=A/n$. The point-Coulomb radial probability has density proportional to $r^{2\gamma}e^{-2\lambda r}$. The bounded core differs from the point potential by at most $A/r$ on $r<R$ and agrees outside. The spectral theorem then bounds the distance of the point eigenvalue to the finite-core spectrum by the residual norm
 
 $$
