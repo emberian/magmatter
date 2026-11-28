@@ -13,7 +13,7 @@ from scipy.optimize import brentq
 
 from dirac_salpeter import ALPHA_E, HBAR_C_GEV_M, prufer_mismatch
 from periodic_table import (GroundStateElements, MAGNETIC_ALPHA, bare_ground,
-                            bare_threshold_eigenvalue)
+                            bare_threshold_eigenvalue, depth_bounds)
 
 R2014 = 1500 * 1.5e-19 / HBAR_C_GEV_M
 ALPHAS = (ALPHA_E, .1, .3, 1., 3., 10., MAGNETIC_ALPHA, 4*MAGNETIC_ALPHA, 9*MAGNETIC_ALPHA)
@@ -273,37 +273,64 @@ def neutral_dhf_point(point, grid, radial_solver=None):
                 neutral_grid=grid, neutral_trials=sol.get("attempts_by_status",{}))
     if sol["status"] != "converged":
         return data
-    data["spectroscopic_1s_status"] = sol.get("spectroscopic_1s_status","untracked")
-    data["neutral_subshells"] = [[v["nr"],v["kappa"],v["q"]] for v in sol["configuration"]]
     prob = sol["homo_p_out"]
-    gap = sol["neutral_1s"] + 1 if sol["neutral_1s"] is not None else None
+    energy = sol.get("neutral_1s")
     if not 0 <= prob <= 1:
         raise ArithmeticError("invalid exterior probability")
-    if gap is None or gap <= 0 or data["spectroscopic_1s_status"] == "untracked":
-        data.update(neutral_status="unresolved_1s", P_HOMO=prob,
-                    C3=(prob>.5 if abs(prob-.5)>.08 else None))
-        return data
-    # A threshold assignment that changes sign under refinement stays unresolved.
-    if abs(prob - .5) <= .08 or gap < .08:
-        fine = solve(grid + 24)
+    p_shift = e_shift = None
+    if abs(prob - .5) <= .08 or (energy is not None and energy+1 < .08):
+        fine = solve(grid+24)
         data.update(refined_neutral_grid=grid+24, refinement_status=fine["status"])
-        if fine["status"] != "converged" or fine.get("neutral_1s") is None:
-            data["neutral_status"] = "refinement_unresolved"
+        if fine["status"] != "converged":
+            data.update(neutral_status="refinement_unresolved",coarse_P_HOMO=prob,
+                        coarse_neutral_eps1s=energy)
             return data
-        shift = fine["homo_p_out"] - prob
-        gap_shift = fine["neutral_1s"] - sol["neutral_1s"]
-        sol, prob = fine, fine["homo_p_out"]
-        data["spectroscopic_1s_status"] = sol["spectroscopic_1s_status"]
-        data.update(P_HOMO_mesh_change=shift, eps1s_mesh_change=gap_shift)
-        if abs(prob - .5) <= abs(shift) or sol["neutral_1s"] + 1 <= abs(gap_shift):
-            data.update(neutral_status="boundary_mesh_sensitive", P_HOMO=prob,
-                        neutral_eps1s=sol["neutral_1s"])
-            return data
-    data.update(C1_neutral=True, neutral_eps1s=sol["neutral_1s"], P_HOMO=prob,
-                C3=prob>.5, neutral_status="AOC_converged",
-                neutral_subshells=[[s["nr"],s["kappa"],s["q"]] for s in sol["configuration"]],
+        p_shift = fine["homo_p_out"]-prob
+        if energy is not None and fine.get("neutral_1s") is not None:
+            e_shift = fine["neutral_1s"]-energy
+        sol, prob, energy = fine, fine["homo_p_out"], fine.get("neutral_1s")
+        data.update(P_HOMO_mesh_change=p_shift,eps1s_mesh_change=e_shift)
+    label = sol.get("spectroscopic_1s_status","untracked")
+    c1 = energy is not None and label != "untracked" and energy+1 > abs(e_shift or 0.)
+    c3 = (prob>.5 if p_shift is None or abs(prob-.5) > abs(p_shift) else None)
+    status = "boundary_mesh_sensitive" if c3 is None else "AOC_converged" if c1 else "unresolved_1s"
+    data.update(C1_neutral=True if c1 else None, neutral_eps1s=energy, P_HOMO=prob,
+                C3=c3, neutral_status=status,
+                spectroscopic_1s_status=label,orbital_stability_check=sol.get("stability_verified"),
+                virial_mismatch_over_m1=sol.get("virial_mismatch"),
+                neutral_subshells=[[o["nr"],o["kappa"],o["q"]] for o in sol["configuration"]],
                 SCF_residual=sol["residual"])
     return data
+
+
+def neutral_spill_radius(alpha,z,profile,lo,hi,configuration,grids=(48,64)):
+    """Follow a specified subshell configuration through P_HOMO=1/2, then relax competitors."""
+    from functools import cache
+    from periodic_table import radial_atom
+    cfg = {(nr,k):q for nr,k,q in configuration}
+    levels = []
+    for n in grids:
+        @cache
+        def evaluate(radius):
+            sol = radial_atom(z,z,radius,profile,alpha=alpha,grid=n,config=cfg,include_transverse=False)
+            if sol["status"] != "converged" or sol.get("homo_p_out") is None:
+                raise ArithmeticError(f"fixed configuration failed near spill crossing at R={radius:g}")
+            return sol["homo_p_out"]-.5
+        a,b = evaluate(lo),evaluate(hi)
+        if a*b > 0:
+            levels.append(dict(grid=n,status="unbracketed",P_at_ends=[a+.5,b+.5]))
+            continue
+        root = brentq(evaluate,lo,hi,xtol=.005)
+        competing = radial_atom(z,z,root,profile,alpha=alpha,grid=n,search_depth=1,
+                                keep_alternatives=2,include_transverse=False)
+        lower = sorted([[o["nr"],o["kappa"],o["q"]] for o in competing.get("configuration",[])])
+        levels.append(dict(grid=n,fixed_R_half=root,P_at_ends=[a+.5,b+.5],
+                           lowest_tested_configuration=lower,
+                           P_HOMO_after_configuration_search=competing.get("homo_p_out"),
+                           competing_search_status=competing["status"],
+                           same_configuration=(lower==sorted(configuration))))
+    return dict(alpha=alpha,Z=z,profile=profile,bracket=[lo,hi],
+                followed_configuration=configuration,levels=levels)
 
 
 def grid_key(row):
@@ -1695,6 +1722,38 @@ def same_atomic_point(a,b):
             math.isclose(a["R"],b["R"],rel_tol=1e-8))
 
 
+def attach_periodic_slices(data, periodic):
+    """Use computed neutral paths at the minimal Dirac coupling, including off-grid R."""
+    slices = []
+    targets = {grid_key(row):row for row in data["atomic"]}
+    for name,family in periodic.get("periodic",{}).get("families",{}).items():
+        profile = name.split("_")[0]
+        for raw in family["rows"]:
+            z,r = raw["Z"],raw["R"]
+            if z == 1 or z not in CHARGES or not min(RADII)<=r<=max(RADII):
+                continue
+            neutral = raw["neutral"]
+            converged = neutral["status"]=="converged"
+            bare = periodic["bare_1s"][name][str(z)]
+            eps = neutral.get("neutral_1s") if converged else None
+            probability = neutral.get("homo_p_out") if converged else None
+            row = dict(alpha=MAGNETIC_ALPHA,Z=z,profile=profile,R=r,family=name,
+                       neutral_grid=raw["grid_cells"],neutral_status="periodic_"+neutral["status"],
+                       C1_bare=bare["subcritical"],bare_eps1s=bare["eps_1s_over_m"],
+                       C1_neutral=eps>-1 if eps is not None else None,
+                       neutral_eps1s=eps,P_HOMO=probability,C3=probability>.5 if probability is not None else None,
+                       C2_exterior_bound=molecular_spectral_bound(z*MAGNETIC_ALPHA,r,profile,bare["subcritical"]))
+            slices.append(row)
+            target = next((v for k,v in targets.items() if k[1] == z and same_atomic_point(v,row)),None)
+            if target is not None:
+                target["periodic_comparison"] = dict(family=name,P_HOMO=probability,neutral_eps1s=eps,
+                                                       grid=raw["grid_cells"])
+                if target["neutral_status"] == "uncomputed" and converged:
+                    for key in ("C1_neutral","neutral_eps1s","P_HOMO","C3","neutral_grid","neutral_status"):
+                        target[key] = row[key]
+    data["periodic_neutral_slices"] = slices
+
+
 def neutral_spill_brackets(rows):
     """Give only crossings bounded by adjacent, resolved sampled radii."""
     from collections import defaultdict
@@ -1715,6 +1774,22 @@ def neutral_spill_brackets(rows):
 
 def summarize_map(data):
     from collections import Counter
+    for row in data["atomic"]:
+        g = row["Z"]*row["alpha"]
+        limits = depth_bounds(g,row["R"],row["profile"])
+        lower,upper = limits["threshold_form_lower_bound"],limits["threshold_form_trial_upper_bound"]
+        if g <= 1:
+            proof = "point_Coulomb_comparison"
+        elif lower > 0:
+            proof = "positive_global_threshold_form_bound"
+        elif upper < 0:
+            proof = "negative_compact_trial_threshold_form"
+        else:
+            proof = "numerical_radial_gap_test"
+        if (upper < 0 and row["C1_bare"]) or ((lower > 0 or g <= 1) and not row["C1_bare"]):
+            raise ArithmeticError("analytical threshold test contradicts finite-element classification")
+        row.update(bare_threshold_form_bounds=[lower,upper],C1_method=proof)
+    data["bare_C1_method_counts"] = dict(Counter(r["C1_method"] for r in data["atomic"]))
     counts = Counter(r["neutral_status"] for r in data["atomic"])
     data["neutral_status_counts"] = dict(counts)
     data["neutral_spill_brackets"] = neutral_spill_brackets(data["atomic"])
@@ -1805,7 +1880,8 @@ def lookup_point(data,alpha,z,radius,profile,eta=0.,mS_R=0.,mass_ratio=100.,stat
     if min(alpha,radius,mass_ratio) <= 0 or not all(math.isfinite(x) for x in (alpha,radius,mass_ratio)):
         raise ValueError("alpha, radius and mass ratio must be finite and positive")
     point = dict(alpha=alpha,Z=z,R=radius,profile=profile)
-    atom = next((r for r in data["atomic"] if same_atomic_point(r,point)),None)
+    atom = next((r for r in data["atomic"]+data.get("periodic_neutral_slices",[])
+                 if same_atomic_point(r,point)),None)
     out = dict(atom=atom,scalar_nuclear=scalar_force(eta,mS_R),mass_ratio=mass_ratio,
                molecular_results=[],interpolated_scalar_candidates=[],C2=None,C4=None)
     mol = data.get("molecular",{})
@@ -1910,12 +1986,14 @@ def phase_point(alpha, z, radius, profile, eta=0., mS_R=0., mass_ratio=100.,
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cells", type=int, default=96, help="coarse Schur cells each side of the core")
-    parser.add_argument("--neutral-grid", type=int, default=48, help="radial DHF grid size")
+    parser.add_argument("--neutral-grid", type=int, default=40, help="radial DHF grid size")
     parser.add_argument("--stage", choices=("point","lookup","bare","neutral","molecular","assemble","all"), default="all")
     parser.add_argument("--shard", nargs=2, metavar=("INDEX","COUNT"), default=(0,1), type=int)
     parser.add_argument("--bare-input", type=Path, help="previously calculated atomic and scalar map")
     parser.add_argument("--neutral-input", type=Path, nargs="*", default=[])
     parser.add_argument("--molecular-input",type=Path,help="two-magtron curves and gap contours")
+    parser.add_argument("--periodic-input",type=Path,help="matching periodic-table neutral occupations")
+    parser.add_argument("--spill-input",type=Path,help="precomputed multi-electron spill-radius continuation")
     parser.add_argument("--multi-input",type=Path,help="neutral many-magtron curves")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--stationary-x",type=float,help="in lookup mode solve for eta at this d/R and mS R")
@@ -1955,9 +2033,17 @@ def main():
     result = json.loads(args.bare_input.read_text()) if args.bare_input else bare_map(args.cells)
     for path in args.neutral_input:
         attach_neutrals(result,json.loads(path.read_text())["rows"])
+    periodic_path = args.periodic_input or (RESULTS/"periodic_table_results.json" if args.stage=="all" else None)
+    if periodic_path:
+        attach_periodic_slices(result,json.loads(periodic_path.read_text()))
     if args.stage == "all":
         missing = [grid_key(row) for row in result["atomic"] if row["neutral_status"]=="uncomputed"]
         attach_neutrals(result,(neutral_dhf_point(point,args.neutral_grid) for point in missing))
+    if args.spill_input:
+        result["neutral_shell_crossing"] = json.loads(args.spill_input.read_text())
+    elif args.stage == "all":
+        result["neutral_shell_crossing"] = neutral_spill_radius(
+            1.,14,"shell",18.,30.,[[0,-3,6],[0,-2,4],[0,-1,2],[0,1,2]])
     if args.molecular_input:
         result["molecular"] = json.loads(args.molecular_input.read_text())
     elif args.stage in ("all","molecular"):
