@@ -35,6 +35,7 @@ from scipy.special import (
 )
 
 MAGNETIC_ALPHA = 34.2589998
+HBAR_GEV_S = 6.582119569e-25
 CORE_FAMILIES = {
     "ball_drop_R30": ("ball", 30.0, 1 / 3),
     "ball_linear_R30": ("ball", 30.0, 1.0),
@@ -599,9 +600,21 @@ class _HydrogenRadial:
     """Eliminate the small component in the spectral gap, where its block is invertible."""
 
     def __init__(
-        self, profile, radius, charge, kappa, nr_max, order=7, refine=1, box_scale=1.0
+        self,
+        profile,
+        radius,
+        charge,
+        kappa,
+        nr_max,
+        order=7,
+        refine=1,
+        box_scale=1.0,
+        edges=None,
     ):
-        edges = _spinor_mesh(radius, charge, nr_max, kappa, order, refine, box_scale)
+        if edges is None:
+            edges = _spinor_mesh(
+                radius, charge, nr_max, kappa, order, refine, box_scale
+            )
         self.box = float(edges[-1])
         lob = np.r_[-1.0, roots_jacobi(order - 1, 1.0, 1.0)[0], 1.0]
         lw = 2 / (order * (order + 1) * eval_legendre(order, lob) ** 2)
@@ -629,6 +642,10 @@ class _HydrogenRadial:
         self.ext_l = (wl_ext / wl)[1:-1]
         self.ext_s = self.rs > radius
         ws = half[:, None] * gw
+        self._interp = interp
+        self._il = il
+        self._wl = wl
+        self._ws = ws.ravel()
         deriv = (
             derivative[None, :, :] / half[:, None, None]
             + kappa * interp[None, :, :] / rs[:, :, None]
@@ -671,11 +688,11 @@ class _HydrogenRadial:
             raise ArithmeticError("Uncontrolled permutation in radial inertia")
         return int(np.count_nonzero(fact.U.diagonal() < 0))
 
-    def state(self, nr, radius):
+    def state(self, nr, radius, return_spinor=False):
         lo, hi = -1.0, 1.0
         if self.count(lo) > nr or self.count(hi) <= nr:
             raise ValueError("Requested branch is outside the discrete spectral gap")
-        for _ in range(44):
+        for _ in range(48):
             mid = 0.5 * (lo + hi)
             if self.count(mid) > nr:
                 hi = mid
@@ -687,9 +704,12 @@ class _HydrogenRadial:
         # roots. Reconstruct both normalized components and test both equations.
         fac = splu(S + sparse.eye(len(self.rl), format="csc") * 1.0e-10)
         g = np.sin(np.arange(len(self.rl)) * 1.63041 + 0.23)
-        for _ in range(3):
+        for _ in range(4):
             g = fac.solve(g)
             g /= np.linalg.norm(g)
+        sig = np.flatnonzero(np.abs(g) > 1.0e-6 * np.max(np.abs(g)))
+        if len(sig) and g[sig[0]] < 0:
+            g = -g
         f = (self.D @ g) / (1 + eps - self.vs)
         norm = np.hypot(np.linalg.norm(g), np.linalg.norm(f))
         g, f = g / norm, f / norm
@@ -699,13 +719,19 @@ class _HydrogenRadial:
             raise ArithmeticError(f"Radial residual {residual:g} at node {nr}")
         rmean = gl @ self.rl + fs @ self.rs
         rrms = math.sqrt(gl @ (self.rl**2) + fs @ (self.rs**2))
-        return {
+        info = {
             "eps_over_m1": eps,
             "mean_r_over_R": float(rmean / radius),
             "rms_r_over_R": float(rrms / radius),
             "P_exterior": float(np.clip(gl @ self.ext_l + fs @ self.ext_s, 0.0, 1.0)),
             "dirac_residual_m1": float(residual),
         }
+        if not return_spinor:
+            return info
+        p_vert = np.r_[0.0, g / np.sqrt(self._wl[1:-1]), 0.0]
+        p_gauss = (self._interp @ p_vert[self._il].T).T.ravel()
+        q_gauss = f / np.sqrt(self._ws)
+        return info, self.rs, self._ws, p_gauss, q_gauss
 
 
 def _ho_comparison(nr, kappa, radius, charge):
@@ -1109,6 +1135,342 @@ def hydrogen_spectrum(order=7, refine=1):
         ),
         "godunov_table_I_shell_mR_0p031": benchmark,
         "families": families,
+    }
+
+
+# Relativistic one-magtron dual-E1 radiative transition rates and Larmor coalescence.
+
+
+def _e1_reduced_c1_squared(ka, kb):
+    """Exact <kappa_b || C^(1) || kappa_a>^2 without large-j factorial overflow."""
+    la = ka if ka > 0 else -ka - 1
+    lb = kb if kb > 0 else -kb - 1
+    if (la + lb + 1) % 2:
+        return 0.0
+    ja, jb = abs(ka) - 0.5, abs(kb) - 0.5
+    if abs(ja - jb) > 1 or ja + jb < 1:
+        return 0.0
+    if ja == jb + 1:
+        return (2 * jb + 1) * (2 * jb + 3) / (4 * (jb + 1))
+    if jb == ja + 1:
+        return (2 * ja + 1) * (2 * ja + 3) / (4 * (ja + 1))
+    return (2 * ja + 1) / (4 * ja * (ja + 1))
+
+
+def _dual_e1_transition(
+    profile,
+    radius,
+    charge,
+    mass_GeV,
+    nr_a,
+    kap_a,
+    nr_b,
+    kap_b,
+    order=9,
+    refine=2,
+):
+    """Exact retarded relativistic dual-E1 rate in Babushkin & Coulomb gauges vs LW."""
+    from scipy.special import spherical_jn
+
+    nr_max = max(nr_a, nr_b)
+    kap_max = max(abs(kap_a), abs(kap_b))
+    edges = _spinor_mesh(radius, charge, nr_max, kap_max, order, refine, box_scale=1.18)
+    info_a, r, w, pa, qa = _HydrogenRadial(
+        profile, radius, charge, kap_a, nr_max, order, refine, edges=edges
+    ).state(nr_a, radius, return_spinor=True)
+    info_b, _, _, pb, qb = _HydrogenRadial(
+        profile, radius, charge, kap_b, nr_max, order, refine, edges=edges
+    ).state(nr_b, radius, return_spinor=True)
+    ea, eb = info_a["eps_over_m1"], info_b["eps_over_m1"]
+    omega = ea - eb
+    if omega <= 0:
+        raise ValueError(f"non-positive transition frequency {omega:g}")
+    x = omega * r
+    j1 = spherical_jn(1, x)
+    dr_rj1 = x * spherical_jn(0, x) - j1
+    i_bab = float(
+        np.dot(w, dr_rj1 * (pb * pa + qb * qa) + x * j1 * (pb * qa - qb * pa))
+    )
+    i_coul = float(
+        np.dot(
+            w,
+            (2 * j1 / (omega * r)) * (pb * qa - qb * pa)
+            + ((kap_a - kap_b) / (omega * r)) * dr_rj1 * (pb * qa + qb * pa),
+        )
+    )
+    dipole_r = float(np.dot(w, r * (pb * pa + qb * qa)))
+    ang = _e1_reduced_c1_squared(kap_a, kap_b)
+    deg_a = 2 * abs(kap_a)
+    gamma_bab = 3 * charge * omega / deg_a * ang * i_bab**2
+    gamma_coul = 3 * charge * omega / deg_a * ang * i_coul**2
+    gamma_lw = 4 * charge * omega**3 / (3 * deg_a) * ang * dipole_r**2
+    rel_gauge = abs(gamma_bab - gamma_coul) / max(gamma_bab, 1.0e-300)
+    if rel_gauge > 1.0e-9:
+        raise ArithmeticError(
+            f"Babushkin/Coulomb E1 gauge mismatch {rel_gauge:g} at ({nr_a},{kap_a})->({nr_b},{kap_b})"
+        )
+    gamma_GeV = mass_GeV * gamma_bab
+    gamma_lw_GeV = mass_GeV * gamma_lw
+    return {
+        "initial": {"n_r": nr_a, "kappa": kap_a, **info_a},
+        "final": {"n_r": nr_b, "kappa": kap_b, **info_b},
+        "omega_over_m1": float(omega),
+        "omega_GeV": float(mass_GeV * omega),
+        "omega_times_R": float(omega * radius),
+        "omega_times_mean_r_initial": float(omega * info_a["mean_r_over_R"] * radius),
+        "dipole_matrix_element_over_m1_inv": dipole_r,
+        "retarded_babushkin_amplitude": i_bab,
+        "retarded_coulomb_amplitude": i_coul,
+        "relative_gauge_difference": float(rel_gauge),
+        "Gamma_LW_over_m1": float(gamma_lw),
+        "Gamma_LW_GeV": float(gamma_lw_GeV),
+        "tau_LW_s": float(HBAR_GEV_S / gamma_lw_GeV),
+        "Gamma_ret_over_m1": float(gamma_bab),
+        "Gamma_ret_GeV": float(gamma_GeV),
+        "tau_rad_s": float(HBAR_GEV_S / gamma_GeV),
+        "retardation_ratio_ret_over_LW": float(gamma_bab / gamma_lw),
+        "fractional_linewidth_Gamma_over_omega": float(gamma_bab / omega),
+    }
+
+
+def _point_coulomb_circular_e1(n_a, charge, mass_GeV):
+    """Exact analytical Dirac point-Coulomb circular transition n -> n - 1 (n - 1 > charge)."""
+    from scipy.integrate import quad
+    from scipy.special import spherical_jn
+
+    n_b = n_a - 1
+    if n_b <= charge:
+        return None
+    ga = math.sqrt(n_a * n_a - charge * charge)
+    gb = math.sqrt(n_b * n_b - charge * charge)
+    ea, eb = ga / n_a, gb / n_b
+    omega = ea - eb
+    la, lb = charge / n_a, charge / n_b
+    # Normalized circular Dirac spinors:
+    # P = sqrt((1+eps)/2) * N * r^gamma * e^(-lambda r), Q = -sqrt((1-eps)/2) * N * r^gamma * e^(-lambda r)
+    # where N^2 = (2*lambda)^(2*gamma+1) / Gamma(2*gamma+1).
+    log_na = 0.5 * ((2 * ga + 1) * math.log(2 * la) - gammaln(2 * ga + 1))
+    log_nb = 0.5 * ((2 * gb + 1) * math.log(2 * lb) - gammaln(2 * gb + 1))
+    ca_p, ca_q = math.sqrt(0.5 * (1 + ea)), -math.sqrt(0.5 * (1 - ea))
+    cb_p, cb_q = math.sqrt(0.5 * (1 + eb)), -math.sqrt(0.5 * (1 - eb))
+    c_same = cb_p * ca_p + cb_q * ca_q
+    c_skew = cb_p * ca_q - cb_q * ca_p
+    lam_sum = la + lb
+    gam_sum = ga + gb
+    # Analytical dipole integral: int r^(ga+gb+1) e^(-(la+lb)r) dr
+    log_overlap_r = (
+        log_na + log_nb + gammaln(gam_sum + 2) - (gam_sum + 2) * math.log(lam_sum)
+    )
+    dipole_r = c_same * math.exp(log_overlap_r)
+
+    def integrand(r):
+        if r <= 0:
+            return 0.0
+        log_rad = log_na + log_nb + gam_sum * math.log(r) - lam_sum * r
+        if log_rad < -740:
+            return 0.0
+        rad = math.exp(log_rad)
+        x = omega * r
+        j1 = float(spherical_jn(1, x))
+        dr_rj1 = x * float(spherical_jn(0, x)) - j1
+        return rad * (dr_rj1 * c_same + x * j1 * c_skew)
+
+    peak = gam_sum / lam_sum
+    spread = math.sqrt(gam_sum) / lam_sum
+    lo = max(0.0, peak - 14 * spread)
+    hi = peak + 18 * spread
+    i_bab = quad(integrand, lo, hi, epsabs=1e-15, epsrel=1e-12, limit=200)[0]
+    ang = _e1_reduced_c1_squared(-n_a, -n_b)
+    deg_a = 2 * n_a
+    gamma_ret = 3 * charge * omega / deg_a * ang * i_bab**2
+    gamma_lw = 4 * charge * omega**3 / (3 * deg_a) * ang * dipole_r**2
+    return {
+        "n_initial": n_a,
+        "n_final": n_b,
+        "eps_initial_over_m1": ea,
+        "eps_final_over_m1": eb,
+        "omega_over_m1": omega,
+        "omega_GeV": mass_GeV * omega,
+        "mean_r_initial_over_m1_inv": (2 * ga + 1) / (2 * la),
+        "Gamma_LW_over_m1": gamma_lw,
+        "Gamma_ret_over_m1": gamma_ret,
+        "Gamma_ret_GeV": mass_GeV * gamma_ret,
+        "tau_rad_s": HBAR_GEV_S / (mass_GeV * gamma_ret),
+        "retardation_ratio_ret_over_LW": gamma_ret / gamma_lw,
+        "fractional_linewidth_Gamma_over_omega": gamma_ret / omega,
+        "bohr_nr_asymptotic_Gamma_over_m1": (2.0 / 3.0) * charge**5 / (n_a**5),
+    }
+
+
+def classical_larmor_timescales(
+    r_over_m1,
+    R_core_over_m1,
+    alpha_g=MAGNETIC_ALPHA,
+    Z=1,
+    m1_GeV=1500.0,
+    mass_ratio=20.0 / 3.0,
+):
+    """Classical unequal-species magnetic-dipole Larmor timescales (in Compton & SI units).
+
+    For charges -g_D (mass m1) and +Z g_D (mass m2) on a circular orbit of separation r,
+    the CM magnetic dipole is d_m = -g_D * eta_dip * r with eta_dip = (m2 + Z m1)/(m1 + m2)
+    (identically 1 for Z = 1 at any mass ratio). Radiated power is
+    P_Larmor = (2/3) alpha_g eta_dip^2 (Z alpha_g / (mu r^2))^2.
+    """
+    out = {}
+    for label, mu_over_m1, eta_dip in (
+        ("clamped_nucleus", 1.0, 1.0),
+        (
+            "two_body_m2_over_m1_6p67",
+            mass_ratio / (1.0 + mass_ratio),
+            (mass_ratio + Z) / (1.0 + mass_ratio),
+        ),
+    ):
+        # Instantaneous orbital energy-decay time |E|/P_Larmor = 3 mu^2 r^3 / (4 Z alpha_g^2 eta_dip^2)
+        tau_energy_m1 = (
+            3.0 * (mu_over_m1**2) * (r_over_m1**3) / (4.0 * Z * (alpha_g**2) * (eta_dip**2))
+        )
+        # Integrated inspiral coalescence time int_{R_core}^r dr/(|dr/dt|) = mu^2 (r^3 - R_core^3) / (4 Z alpha_g^2 eta_dip^2)
+        tau_coal_origin_m1 = tau_energy_m1 / 3.0
+        tau_coal_core_m1 = (
+            (mu_over_m1**2)
+            * max(0.0, r_over_m1**3 - R_core_over_m1**3)
+            / (4.0 * Z * (alpha_g**2) * (eta_dip**2))
+        )
+        omega_orb_m1 = math.sqrt(Z * alpha_g / (mu_over_m1 * r_over_m1**3))
+        p_larmor_m12 = (
+            2.0
+            * alpha_g
+            * (eta_dip**2)
+            * ((Z * alpha_g) ** 2)
+            / (3.0 * (mu_over_m1**2) * (r_over_m1**4))
+        )
+        tau_single_quantum_m1 = omega_orb_m1 / p_larmor_m12
+        conv_s = HBAR_GEV_S / m1_GeV
+        out[label] = {
+            "mu_over_m1": mu_over_m1,
+            "dipole_factor_eta": eta_dip,
+            "omega_orb_GeV": m1_GeV * omega_orb_m1,
+            "tau_Larmor_energy_s": tau_energy_m1 * conv_s,
+            "tau_Larmor_energy_GeV_inv": tau_energy_m1 / m1_GeV,
+            "Gamma_Larmor_energy_GeV": m1_GeV / tau_energy_m1,
+            "tau_inspiral_to_origin_s": tau_coal_origin_m1 * conv_s,
+            "tau_inspiral_to_core_s": tau_coal_core_m1 * conv_s,
+            "tau_single_photon_correspondence_s": tau_single_quantum_m1 * conv_s,
+        }
+    return out
+
+
+def radiative_lifetimes(charge=MAGNETIC_ALPHA, mass_GeV=1500.0):
+    """Quantum relativistic dual-E1 lifetimes across all 7 cores and circular Rydberg orbits."""
+    for ka in (-4, -3, -2, -1, 1, 2, 3, 4):
+        for kb in (-4, -3, -2, -1, 1, 2, 3, 4):
+            ref = (
+                dict(_angular_exchange(kb, ka)).get(1, 0.0)
+                * (2 * abs(ka))
+                * (2 * abs(kb))
+            )
+            if abs(_e1_reduced_c1_squared(ka, kb) - ref) > 1.0e-14:
+                raise ArithmeticError("C^(1) reduced matrix element mismatch")
+
+    alpha_e = 1.0 / 137.035999084
+    me_GeV = 0.00051099895000
+    nr_exact = (2.0 / 3.0) ** 8 * alpha_e**5
+    h_bench = {}
+    for label, kap_a in (("2p3_2_to_1s1_2", -2), ("2p1_2_to_1s1_2", 1)):
+        tr = _dual_e1_transition("ball", 1.0e-4, alpha_e, me_GeV, 0, kap_a, 0, -1, 9, 2)
+        h_bench[label] = {
+            "Gamma_ret_over_me": tr["Gamma_ret_over_m1"],
+            "Gamma_LW_over_me": tr["Gamma_LW_over_m1"],
+            "nonrel_exact_Gamma_over_me": nr_exact,
+            "relative_shift_from_nonrel": (tr["Gamma_ret_over_m1"] - nr_exact) / nr_exact,
+            "rate_s_inv": HBAR_GEV_S**-1 * tr["Gamma_ret_GeV"],
+            "relative_gauge_difference": tr["relative_gauge_difference"],
+        }
+
+    cores = [
+        ("ball", 30.0),
+        ("ball", 60.0),
+        ("ball", 100.0),
+        ("ball", 137.036),
+        ("shell", 18.0),
+        ("shell", 36.0),
+        ("shell", 137.036),
+    ]
+    core_rows = []
+    for profile, radius in cores:
+        transitions = {}
+        for name, kap_a in (("2p3_2_to_1s1_2", -2), ("2p1_2_to_1s1_2", 1)):
+            coarse = _dual_e1_transition(
+                profile, radius, charge, mass_GeV, 0, kap_a, 0, -1, order=8, refine=1
+            )
+            fine = _dual_e1_transition(
+                profile, radius, charge, mass_GeV, 0, kap_a, 0, -1, order=9, refine=2
+            )
+            fine["mesh_relative_Gamma_change"] = abs(
+                fine["Gamma_ret_over_m1"] - coarse["Gamma_ret_over_m1"]
+            ) / fine["Gamma_ret_over_m1"]
+            transitions[name] = fine
+        core_rows.append(
+            {"profile": profile, "R_m1": radius, "transitions": transitions}
+        )
+
+    circular_point = {
+        str(n): _point_coulomb_circular_e1(n, charge, mass_GeV)
+        for n in (36, 50, 100, 164, 200)
+    }
+    circular_rows = []
+    for n in (36, 50, 100):
+        for profile, radius in cores:
+            coarse = _dual_e1_transition(
+                profile, radius, charge, mass_GeV, 0, -n, 0, -(n - 1), order=8, refine=1
+            )
+            fine = _dual_e1_transition(
+                profile, radius, charge, mass_GeV, 0, -n, 0, -(n - 1), order=9, refine=2
+            )
+            r_mean = fine["initial"]["mean_r_over_R"] * radius
+            larmor = classical_larmor_timescales(
+                r_mean, radius, alpha_g=charge, Z=1, m1_GeV=mass_GeV
+            )
+            circular_rows.append(
+                {
+                    "n_initial": n,
+                    "n_final": n - 1,
+                    "profile": profile,
+                    "R_m1": radius,
+                    "mean_r_initial_m1": r_mean,
+                    "mean_r_over_R": fine["initial"]["mean_r_over_R"],
+                    "P_exterior_initial": fine["initial"]["P_exterior"],
+                    "mesh_relative_Gamma_change": abs(
+                        fine["Gamma_ret_over_m1"] - coarse["Gamma_ret_over_m1"]
+                    )
+                    / fine["Gamma_ret_over_m1"],
+                    "quantum_dual_E1": fine,
+                    "classical_Larmor": larmor,
+                    "ratio_tau_Larmor_clamped_over_tau_rad": (
+                        larmor["clamped_nucleus"]["tau_Larmor_energy_s"]
+                        / fine["tau_rad_s"]
+                    ),
+                    "ratio_tau_single_photon_Larmor_over_tau_rad": (
+                        larmor["clamped_nucleus"]["tau_single_photon_correspondence_s"]
+                        / fine["tau_rad_s"]
+                    ),
+                }
+            )
+
+    return {
+        "alpha_g": charge,
+        "m1_GeV": mass_GeV,
+        "hbar_GeV_s": HBAR_GEV_S,
+        "conventions": {
+            "operator": "Exact relativistic electric-dipole (dual-E1, J=1) multipole operator in Babushkin (length) and Coulomb (velocity) gauges with full spherical Bessel j_1(omega*r) retardation, vs long-wavelength dipole r.",
+            "classical_Larmor": "tau_Larmor_energy = 3*mu^2*r^3/(4*Z*alpha_g^2*eta_dip^2) is the instantaneous |E|/P_Larmor decay timescale; integrated inspiral to the origin is tau_Larmor_energy/3, and tau_single_photon_correspondence = hbar*omega_orb/P_Larmor approaches tau_rad = hbar/Gamma_ret at n >> alpha_g.",
+            "overdamped_rydberg_regime": "Because Gamma_(n->n-1)/omega_(n->n-1) ~ (2/3)*alpha_g^3/n^2, circular Rydberg levels below n ~ sqrt((2/3)*alpha_g^3) ~= 164 have natural radiative width exceeding their level spacing.",
+        },
+        "ordinary_hydrogen_benchmark": h_bench,
+        "core_oscillator_2p_to_1s": core_rows,
+        "point_coulomb_circular_reference": circular_point,
+        "circular_rydberg_delta_n_minus_1": circular_rows,
     }
 
 
@@ -2203,8 +2565,8 @@ def _cavity_roots(ell, count):
 
 
 def _family_channels(n):
-    # Include angular momentum beyond that needed to fill a surface rotor.
-    lmax = max(3, ceil(sqrt(max(1, n) / 2)) + 1)
+    # Include angular momentum beyond that needed to fill a surface rotor or high-Z band.
+    lmax = max(3, ceil(sqrt(max(1, n) / 2)) + 3)
     return tuple(k for l in range(lmax + 1) for k in ((l, -l - 1) if l else (-1,)))
 
 
@@ -2320,6 +2682,7 @@ def _find_configuration(
     max_iter=100,
     include_transverse=True,
     warm=None,
+    include_standard_seeds=True,
 ):
     if n == 1 and atom.profile in ("ball", "shell"):
         if not bare_ground(atom.Z * atom.alpha, atom.R, atom.profile)["subcritical"]:
@@ -2328,7 +2691,7 @@ def _find_configuration(
                 "configuration": [],
                 "criterion": "bare 1s Schur complement at epsilon = -1",
             }, {}
-    channels = _family_channels(n)
+    channels = _family_channels(max(n, atom.Z))
     attempted = {}
     rejected_levels = {}
     solved = {}
@@ -2344,9 +2707,16 @@ def _find_configuration(
         attempted[key] = outcome["status"]
         if outcome["status"] == "occupied_outside_gap":
             levels = outcome["configuration"]
+            occ_map = _occupation_rows(levels)
+            vac_eps = [
+                e
+                for a, e in outcome.get("orbital_energies", {}).items()
+                if occ_map.get(a, 0) < 2 * abs(a[1])
+            ]
             rejected_levels[key] = {
                 "min_occupied_eps": min(a["eps"] for a in levels),
                 "max_occupied_eps": max(a["eps"] for a in levels),
+                "min_vacant_eps": float(min(vac_eps)) if vac_eps else None,
                 "spectroscopic_1s_status": outcome.get("spectroscopic_1s_status"),
                 "screened_1s_eps": outcome.get("neutral_1s"),
             }
@@ -2362,7 +2732,12 @@ def _find_configuration(
             )
         relax(config, warm)
     else:
-        for cfg in [*seeds, *_seed_configs(n, channels, atom.profile, atom.alpha)]:
+        std_seeds = (
+            _seed_configs(n, channels, atom.profile, atom.alpha)
+            if include_standard_seeds
+            else ()
+        )
+        for cfg in [*seeds, *std_seeds]:
             if sum(cfg.values()) == n:
                 relax(cfg, warm)
         for _ in range(search_depth if n > 1 else 0):
@@ -2537,6 +2912,311 @@ def _family_pair(
     }
 
 
+def _shell_band_seeds(n, s_occupancy):
+    """Keep an occupied s orbital and vary the lowest angular momentum of the outer layer."""
+    if n <= 0:
+        return [{}]
+    seeds = []
+    for ell0 in (1, 2, 3, 4, 6, 8):
+        cfg = {(0, -1): min(n, s_occupancy)}
+        left = n - cfg[0, -1]
+        ell = ell0
+        while left:
+            for k in (-ell - 1, ell):
+                q = min(left, 2 * abs(k))
+                if q:
+                    cfg[0, k] = q
+                    left -= q
+            ell += 1
+        seeds.append(cfg)
+    return seeds
+
+
+def _append_trials(best, other):
+    if not other.get("tested_configurations"):
+        return best
+    ledger = list(best.get("tested_configurations", []))
+    for item in other["tested_configurations"]:
+        new = dict(item)
+        if new["energy_above_lowest"] is not None and other.get("total") is not None:
+            new["energy_above_lowest"] += other["total"] - best["total"]
+        if new not in ledger:
+            ledger.append(new)
+    best = dict(best)
+    best["tested_configurations"] = ledger
+    best["attempts_by_status"] = dict(Counter(t["status"] for t in ledger))
+    return best
+
+
+def search_shell_angular_bands(row, alpha=MAGNETIC_ALPHA, grid=48):
+    """Compare surface configurations outside oscillator and cavity shell ordering."""
+    z = row["Z"]
+    if z < 3:
+        return row
+    mesh = row.get("mesh", "standard")
+    atom = RadialDHF(z, row["R"], "shell", alpha, grid, mesh=mesh)
+    out = dict(row)
+    for key, n in (("neutral", z), ("cation", z - 1)):
+        base = row[key]
+        if base["status"] == "converged" and z < 13:
+            continue
+        seeds = _shell_band_seeds(n, 2)
+        if base["status"] == "converged":
+            seeds.append(_occupation_rows(base["configuration"]))
+        new, u = _find_configuration(
+            atom,
+            n,
+            search_depth=1,
+            keep_alternatives=2,
+            seeds=seeds,
+            include_transverse=False,
+            include_standard_seeds=False,
+        )
+        if new["status"] != "converged" and base["status"] != "converged":
+            new, u = _find_configuration(
+                atom,
+                n,
+                search_depth=1,
+                keep_alternatives=2,
+                seeds=_shell_band_seeds(n, 1),
+                include_transverse=False,
+                include_standard_seeds=False,
+            )
+        if new["status"] == "converged" and (
+            base["status"] != "converged" or new["total"] < base["total"]
+        ):
+            occ = _occupation_rows(new["configuration"])
+            new["first_order_gaunt"], new["first_order_breit"] = atom.magnetic_shifts(
+                occ, u
+            )
+            out[key] = _append_trials(new, base)
+        elif base["status"] == "converged":
+            out[key] = _append_trials(base, new)
+        elif new.get("rejected_gap_candidates"):
+            out[key] = dict(base)
+            out[key]["rejected_gap_candidates"] = [
+                *base.get("rejected_gap_candidates", ()),
+                *new["rejected_gap_candidates"],
+            ]
+    a, b = out["neutral"], out["cation"]
+    if a["status"] == b["status"] == "converged":
+        ip = b["total_minus_rest"] - a["total_minus_rest"]
+        out["delta_scf_ip"] = ip
+        out["delta_scf_ip_with_first_order_breit"] = (
+            ip + b["first_order_breit"] - a["first_order_breit"]
+        )
+    return out
+
+
+def vacuum_discharge_sequence(
+    family, Z, grid=48, alpha=MAGNETIC_ALPHA, mass_GeV=1500.0
+):
+    """Fixed-R_N(Z) charge-state sequence N = 0..Z and spontaneous pair-discharge arrest."""
+    profile, base, power = CORE_FAMILIES[family]
+    radius = base * Z**power
+    mesh = "surface" if profile == "shell" and Z >= 6 else "standard"
+    atom = RadialDHF(Z, radius, profile, alpha, grid, mesh=mesh)
+    bounds = depth_bounds(Z * alpha, radius, profile)
+    bare_1s = bare_ground(Z * alpha, radius, profile, 320)
+    # Count converged bare kappa=-1 dived levels at eps = -1 beyond the outer turning point Z*alpha/2.
+    turn_scale = max(1.2, (Z * alpha) / max(1.0, 4 * radius + 90))
+    s_dived_coarse = _HydrogenRadial(
+        profile, radius, Z * alpha, -1, 8, order=7, refine=2, box_scale=turn_scale
+    ).count(-1.0)
+    s_dived_fine = _HydrogenRadial(
+        profile, radius, Z * alpha, -1, 8, order=9, refine=3, box_scale=1.2 * turn_scale
+    ).count(-1.0)
+
+    # Walk downward from screened neutrality N = Z -> 1 with hole-relaxation warm starts,
+    # then walk upward N = 1 -> Z so every N keeps the lowest gap-admissible energy found.
+    best_by_n = {}
+    orb_by_n = {}
+    warm_down = None
+    seed_down = ()
+    for n in range(Z, 0, -1):
+        extra = list(seed_down)
+        if profile == "shell" and n >= 3:
+            extra.extend(_shell_band_seeds(n, 2))
+            extra.extend(_shell_band_seeds(n, 1))
+        res, sp = _find_configuration(
+            atom,
+            n,
+            search_depth=2,
+            keep_alternatives=2,
+            seeds=extra,
+            include_transverse=True,
+            warm=warm_down,
+        )
+        best_by_n[n] = res
+        orb_by_n[n] = sp
+        if res["status"] == "converged":
+            warm_down = sp
+            cfg = _occupation_rows(res["configuration"])
+            homo = max(res["configuration"], key=lambda s: s["eps"])
+            nxt = cfg.copy()
+            nxt[(homo["nr"], homo["kappa"])] -= 1
+            seed_down = ({k: v for k, v in nxt.items() if v > 0},)
+        else:
+            seed_down = ()
+
+    warm_up = None
+    for n in range(1, Z + 1):
+        extra = []
+        if n - 1 in best_by_n and best_by_n[n - 1]["status"] == "converged":
+            prev = best_by_n[n - 1]
+            cfg = _occupation_rows(prev["configuration"])
+            for shell in prev.get("lowest_available_subshells", [])[:2]:
+                trial = cfg.copy()
+                a = tuple(shell)
+                trial[a] = trial.get(a, 0) + 1
+                extra.append(trial)
+        if extra:
+            res_u, sp_u = _find_configuration(
+                atom,
+                n,
+                search_depth=1,
+                keep_alternatives=2,
+                seeds=extra,
+                include_transverse=True,
+                warm=warm_up,
+            )
+            cur = best_by_n[n]
+            if res_u["status"] == "converged" and (
+                cur["status"] != "converged" or res_u["total"] < cur["total"]
+            ):
+                best_by_n[n] = res_u
+                orb_by_n[n] = sp_u
+        if best_by_n[n]["status"] == "converged":
+            warm_up = orb_by_n[n]
+
+    states = [
+        {
+            "N": 0,
+            "net_ion_charge_gD": Z,
+            "status": "bare_subcritical" if bare_1s["subcritical"] else "bare_supercritical",
+            "E_tot_over_m1": 0.0,
+            "E_tot_minus_rest_over_m1": 0.0,
+            "eps_1s_over_m1": bare_1s["eps_1s_over_m"],
+            "bare_s_wave_dived_nodes": s_dived_fine,
+            "bare_s_wave_mesh_change": s_dived_fine - s_dived_coarse,
+        }
+    ]
+    for n in range(1, Z + 1):
+        res = best_by_n[n]
+        row = {
+            "N": n,
+            "net_ion_charge_gD": Z - n,
+            "status": res["status"],
+        }
+        if res["status"] == "converged":
+            prev_conv = (
+                states[n - 1]
+                if states[n - 1]["status"] in ("converged", "bare_subcritical")
+                else None
+            )
+            e_tot = res["total"]
+            row.update(
+                E_tot_over_m1=e_tot,
+                E_tot_minus_rest_over_m1=res["total_minus_rest"],
+                first_order_breit_over_m1=res["first_order_breit"],
+                eps_1s_over_m1=res.get("neutral_1s"),
+                lowest_occupied_s_eps_over_m1=res.get("lowest_occupied_s_eps"),
+                eps_homo_over_m1=res["homo_eps"],
+                next_empty_subshell_eps_over_m1=res.get("next_empty_subshell_eps"),
+                homo_p_out=res["homo_p_out"],
+                n_ext=res["n_ext"],
+                subshells=[
+                    [s["nr"], s["kappa"], s["q"]] for s in res["configuration"]
+                ],
+            )
+            if prev_conv is not None and prev_conv.get("E_tot_over_m1") is not None:
+                de = prev_conv["E_tot_over_m1"] - e_tot
+                ip = de + 1.0
+                q_pair = de - 1.0
+                breit_prev = prev_conv.get("first_order_breit_over_m1", 0.0)
+                de_breit = de + breit_prev - res["first_order_breit"]
+                row.update(
+                    E_prev_minus_E_curr_over_m1=float(de),
+                    ionization_potential_I_over_m1=float(ip),
+                    ionization_potential_I_GeV=float(mass_GeV * ip),
+                    pair_discharge_Q_over_m1=float(q_pair),
+                    pair_discharge_Q_with_breit_over_m1=float(de_breit - 1.0),
+                    spontaneous_pair_emission_from_N_minus_1=bool(q_pair > 0.0),
+                )
+        else:
+            rej = res.get("rejected_gap_candidates", [])
+            row["rejected_summary"] = [
+                {
+                    "subshells": r["subshells"],
+                    "min_occupied_eps": r["min_occupied_eps"],
+                    "max_occupied_eps": r["max_occupied_eps"],
+                    "min_vacant_eps": r.get("min_vacant_eps"),
+                }
+                for r in rej[:3]
+            ]
+        states.append(row)
+
+    conv_ns = [s["N"] for s in states if s["N"] >= 1 and s["status"] == "converged"]
+    first_gap_n = min(conv_ns) if conv_ns else None
+    n_disch = first_gap_n
+    if n_disch is not None:
+        while n_disch < Z:
+            nxt = states[n_disch + 1]
+            if nxt["status"] == "converged" and nxt.get(
+                "spontaneous_pair_emission_from_N_minus_1"
+            ):
+                n_disch += 1
+            else:
+                break
+    next_step = (
+        states[n_disch + 1] if n_disch is not None and n_disch < Z else None
+    )
+    return {
+        "family": family,
+        "profile": profile,
+        "Z": Z,
+        "R_m1": radius,
+        "grid_cells": grid,
+        "mesh": mesh,
+        "bare_center_depth_over_m1": bounds["center_depth"],
+        "bare_1s_subcritical": bare_1s["subcritical"],
+        "bare_s_wave_dived_nodes": s_dived_fine,
+        "N_first_gap_subcritical": first_gap_n,
+        "N_disch": n_disch,
+        "arrested_before_neutrality": (
+            bool(n_disch < Z) if n_disch is not None else None
+        ),
+        "dressed_ion_net_charge_gD": (
+            Z - n_disch if n_disch is not None else None
+        ),
+        "arrest_step_Q_pair_over_m1": (
+            next_step.get("pair_discharge_Q_over_m1") if next_step else None
+        ),
+        "arrest_step_ionization_I_over_m1": (
+            next_step.get("ionization_potential_I_over_m1") if next_step else None
+        ),
+        "neutral_I1_over_m1": states[Z].get("ionization_potential_I_over_m1"),
+        "neutral_I1_GeV": states[Z].get("ionization_potential_I_GeV"),
+        "states": states,
+    }
+
+
+def vacuum_discharge_sequences(grid=48):
+    """Spontaneous vacuum pair-discharge vs screened neutrality across drop cores."""
+    targets = [
+        ("ball_drop_R30", 6),
+        ("ball_drop_R30", 14),
+        ("ball_drop_R30", 20),
+        ("shell_drop_R18", 6),
+        ("shell_drop_R18", 14),
+        ("shell_drop_R18", 20),
+    ]
+    return {
+        "criterion": "Incremental spontaneous pair emission Ion(Z, N-1) -> Ion(Z, N) + M_bar^+(free) requires E_tot(Z, N-1) - E_tot(Z, N) > m1 (equivalently I_(Z-N+1) > 2*m1), or an unoccupied orbital below -m1.",
+        "sequences": [vacuum_discharge_sequence(fam, z, grid=grid) for fam, z in targets],
+    }
+
+
 def run_family(
     family, Z_values=None, grid=64, search_depth=2, keep_alternatives=2, mesh="standard"
 ):
@@ -2573,17 +3253,18 @@ def run_family(
         if previous.get("mesh") != radial_mesh:
             previous["orbitals"] = {}
         previous["mesh"] = radial_mesh
-        rows.append(
-            _family_pair(
-                family,
-                z,
-                grid,
-                search_depth,
-                keep_alternatives,
-                previous=previous,
-                mesh=radial_mesh,
-            )
+        row = _family_pair(
+            family,
+            z,
+            grid,
+            search_depth,
+            keep_alternatives,
+            previous=previous,
+            mesh=radial_mesh,
         )
+        if family == "shell_drop_R18":
+            row = search_shell_angular_bands(row, grid=grid)
+        rows.append(row)
     return rows
 
 
@@ -3408,6 +4089,8 @@ def main():
             "all",
             "bare",
             "hydrogen",
+            "lifetimes",
+            "discharge",
             "magnetic-integrals",
             "atom",
             "family",
@@ -3473,9 +4156,11 @@ def main():
             "bare_1s": bare_table(args.cells),
             "bare_benchmarks": bare_benchmarks(),
             "hydrogen": hydrogen,
+            "radiative_lifetimes": radiative_lifetimes(),
             "dhf_one_body_checks": radial_spectrum_crosscheck(hydrogen["families"]),
             "magnetic_integral_benchmarks": verify_magnetic_integrals(),
             "shell_surface_check": radial_surface_crosscheck(),
+            "vacuum_discharge": vacuum_discharge_sequences(args.grid),
             "periodic": periodic_families(
                 args.Z, args.grid, args.search_depth, args.alternatives
             ),
@@ -3483,6 +4168,20 @@ def main():
         data["pyscf"], data["gaussian_comparisons"] = gaussian_benchmarks()
     elif args.section == "hydrogen":
         data = {"hydrogen": hydrogen_spectrum()}
+    elif args.section == "lifetimes":
+        data = {"radiative_lifetimes": radiative_lifetimes()}
+    elif args.section == "discharge":
+        if args.Z:
+            data = {
+                "vacuum_discharge": {
+                    "sequences": [
+                        vacuum_discharge_sequence(args.family, z, grid=args.grid)
+                        for z in args.Z
+                    ]
+                }
+            }
+        else:
+            data = {"vacuum_discharge": vacuum_discharge_sequences(args.grid)}
     elif args.section == "magnetic-integrals":
         data = {"magnetic_integral_benchmarks": verify_magnetic_integrals()}
     elif args.section == "bare":
