@@ -39,6 +39,9 @@ static double norm(const Matrix &a) {
       s += x * x;
   return s;
 }
+static double trace(const Matrix &a) {
+  return a.v[0][0] + a.v[1][1] + a.v[2][2];
+}
 static Matrix transpose(const Matrix &a) {
   Matrix b;
   for (int i = 0; i < 3; i++)
@@ -55,8 +58,9 @@ static const Matrix one = []() {
 // Field arrays have components first: phi, Q, radial link, axial link.
 // Coefficients are volumes for V, [Q,phi], four covariant hops, plaquette.
 extern "C" void meridian_action(int nr, int nz, double lambda, double v2,
-                                const double *weight, const Matrix *fields,
-                                Matrix *gradients, double *energy) {
+                                double zeta, double c3, const double *weight,
+                                const Matrix *fields, Matrix *gradients,
+                                double *energy) {
   const int N = nr * nz, stride[] = {nz, 1};
   std::fill(gradients, gradients + 4 * N, Matrix{});
   std::fill(energy, energy + 3, 0.);
@@ -66,10 +70,16 @@ extern "C" void meridian_action(int nr, int nz, double lambda, double v2,
     const double *w = weight + 7 * k;
     double diff = 2 * norm(f) - v2;
     energy[2] += .25 * lambda * w[0] * diff * diff;
+    Matrix grad_v = (2 * lambda * w[0] * diff) * f;
+    if (zeta != 0.) {
+      Matrix f2 = f * f;
+      double diff3 = trace(f * f2) - c3;
+      energy[2] += .5 * zeta * w[0] * diff3 * diff3;
+      grad_v = grad_v + (3. * zeta * w[0] * diff3) * f2;
+    }
     Matrix c = h * f - f * h;
     energy[1] += w[1] * norm(c);
-    gradients[k] = gradients[k] + (2 * lambda * w[0] * diff) * f +
-                   2 * w[1] * (h * c - c * h);
+    gradients[k] = gradients[k] + grad_v + 2 * w[1] * (h * c - c * h);
     gradients[N + k] = gradients[N + k] + 2 * w[1] * (c * f - f * c);
     for (int a = 0; a < 2; a++) {
       if ((a == 0 && k / nz == nr - 1) || (a == 1 && k % nz == nz - 1))

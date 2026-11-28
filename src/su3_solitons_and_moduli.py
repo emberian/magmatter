@@ -36,7 +36,86 @@ def vacuum(ratio):
     return np.array([0.0, 1.0, 1.0 + ratio]) - (2.0 + ratio) / 3.0
 
 
-def radial(s, pair, eta, tol=2e-7, outer_factor=1.0):
+def gapped_couplings(s, eta, eta_theta=0.0):
+    """Couplings and exact Cartan scalar eigenmodes in units of m_W1."""
+    v2 = float(2.0 * (s @ s))
+    v = np.sqrt(v2)
+    c3 = float(np.sum(s**3))
+    pi_delta = float((s[1] - s[0]) * (s[2] - s[1]) * (s[2] - s[0]))
+    tr_vec = s / v
+    tt_vec = np.array([s[1] - s[2], s[2] - s[0], s[0] - s[1]]) / (np.sqrt(3.0) * v)
+    g3_r = 3.0 * c3 / v
+    g3_t = -np.sqrt(3.0) * pi_delta / v
+    lam = eta**2 / (2.0 * v2)
+    zeta = (eta_theta / g3_t) ** 2 if eta_theta else 0.0
+    m2 = np.array(
+        [
+            [eta**2 + zeta * g3_r**2, zeta * g3_r * g3_t],
+            [zeta * g3_r * g3_t, zeta * g3_t**2],
+        ]
+    )
+    evals, evecs = np.linalg.eigh(m2)
+    mus = np.sqrt(np.maximum(0.0, evals))
+    cartan_modes = [
+        evecs[0, k] * tr_vec + evecs[1, k] * tt_vec for k in range(2)
+    ]
+    return dict(
+        v2=v2,
+        c3=c3,
+        lam=lam,
+        zeta=zeta,
+        mu_minus=float(mus[0]),
+        mu_plus=float(mus[1]),
+        sin2_alpha=float(g3_t**2 / (g3_r**2 + g3_t**2)),
+        cartan_modes=cartan_modes,
+    )
+
+
+def verify_gapped_identities():
+    """Verify the 3x3 cubic trace identity and Cartan Hessian symbolically/numerically."""
+    rng = np.random.default_rng(314159)
+    pauli = [
+        np.array([[0, 1], [1, 0]], complex),
+        np.array([[0, -1j], [1j, 0]], complex),
+        np.array([[1, 0], [0, -1]], complex),
+    ]
+    max_i2_err = 0.0
+    max_i3_err = 0.0
+    for ratio in [1.0, 6.448517710461957]:
+        s = vacuum(ratio)
+        c3 = float(np.sum(s**3))
+        for i, j in [(0, 1), (1, 2), (0, 2)]:
+            k_spec = 3 - i - j
+            gap = s[j] - s[i]
+            q0 = -np.sqrt(3.0) * s[k_spec] / gap
+            t_perp = np.diag(
+                [-1.0 / np.sqrt(3.0) if idx == k_spec else 0.5 / np.sqrt(3.0) for idx in range(3)]
+            ).astype(complex)
+            for _ in range(12):
+                nvec = rng.normal(size=3)
+                nvec /= np.linalg.norm(nvec)
+                h_val = float(rng.uniform(0.0, 1.5))
+                q_val = float(rng.uniform(-3.0, 3.0))
+                su2_gen = sum(c * p for c, p in zip(nvec, pauli)) / 2.0
+                t_rad = np.zeros((3, 3), complex)
+                for a_idx, row_i in enumerate((i, j)):
+                    for b_idx, col_j in enumerate((i, j)):
+                        t_rad[row_i, col_j] = su2_gen[a_idx, b_idx]
+                phi = gap * (h_val * t_rad + q_val * t_perp)
+                tr2 = float(np.real(2.0 * np.trace(phi @ phi)))
+                tr3 = float(np.real(np.trace(phi @ phi @ phi)))
+                tr2_id = gap**2 * (h_val**2 + q_val**2)
+                tr3_id = 0.25 * np.sqrt(3.0) * gap**3 * q_val * (h_val**2 - q_val**2 / 3.0)
+                max_i2_err = max(max_i2_err, abs(tr2 - tr2_id))
+                max_i3_err = max(max_i3_err, abs(tr3 - tr3_id))
+            c3_id = 0.25 * np.sqrt(3.0) * gap**3 * q0 * (1.0 - q0**2 / 3.0)
+            max_i3_err = max(max_i3_err, abs(c3 - c3_id))
+    if max_i2_err > 1.0e-13 or max_i3_err > 1.0e-12:
+        raise RuntimeError(f"cubic trace identity check failed: {max_i2_err=} {max_i3_err=}")
+    return dict(max_two_tr_phi2_error=max_i2_err, max_tr_phi3_error=max_i3_err)
+
+
+def radial(s, pair, eta, tol=2e-7, outer_factor=1.0, eta_theta=0.0):
     """r in inverse embedded W masses; fields in units of the eigenvalue gap."""
     i, j = pair
     gap = s[j] - s[i]
@@ -46,7 +125,32 @@ def radial(s, pair, eta, tol=2e-7, outer_factor=1.0):
     tangent = np.array([-q0, 1.0]) / norm
     mass = eta / gap
     lam = mass**2 / (2 * norm**2)
-    left, right = 1.0e-3, outer_factor * max(350.0, 30.0 / mass if mass else 350.0)
+    coup = gapped_couplings(s, eta, eta_theta) if eta_theta else None
+    b3 = coup["zeta"] * gap**2 if coup else 0.0
+    tau0 = 0.25 * np.sqrt(3.0) * q0 * (1.0 - q0**2 / 3.0)
+    if coup:
+        th = 0.5 * np.sqrt(3.0) * q0
+        tq = 0.25 * np.sqrt(3.0) * (1.0 - q0**2)
+        hess_hq = 2.0 * lam * np.outer([1.0, q0], [1.0, q0]) + b3 * np.outer(
+            [th, tq], [th, tq]
+        )
+        kevals, kevecs = np.linalg.eigh(hess_hq)
+        ksqrt = (kevecs * np.sqrt(np.maximum(0.0, kevals))) @ kevecs.T
+        if not np.allclose(
+            np.sqrt(np.maximum(0.0, kevals)),
+            [coup["mu_minus"] / gap, coup["mu_plus"] / gap],
+            rtol=1.0e-11,
+            atol=1.0e-12,
+        ):
+            raise RuntimeError("1D BVP Hessian disagrees with 3x3 Cartan mass eigenvalues")
+        min_decay = coup["mu_minus"] / gap
+        left, right = 1.0e-3, outer_factor * max(
+            350.0, 30.0 / min_decay if min_decay else 350.0
+        )
+    else:
+        left, right = 1.0e-3, outer_factor * max(
+            350.0, 30.0 / mass if mass else 350.0
+        )
     mesh = np.geomspace(left, right, 350)
 
     def profiles(x):
@@ -58,18 +162,27 @@ def radial(s, pair, eta, tol=2e-7, outer_factor=1.0):
     def ode(x, y):
         w, dw, h, dh, q, dq = y
         force = lam * (h * h + q * q - norm * norm)
-        return np.array(
-            [
-                dw,
-                w * ((w * w - 1) / x**2 + h * h),
-                dh,
-                2 * w * w * h / x**2 + force * h - 2 * dh / x,
-                dq,
-                force * q - 2 * dq / x,
-            ]
-        )
+        dh2 = 2 * w * w * h / x**2 + force * h - 2 * dh / x
+        dq2 = force * q - 2 * dq / x
+        if b3:
+            dtau = 0.25 * np.sqrt(3.0) * q * (h * h - q * q / 3.0) - tau0
+            dh2 = dh2 + b3 * dtau * (0.5 * np.sqrt(3.0) * h * q)
+            dq2 = dq2 + b3 * dtau * (0.25 * np.sqrt(3.0) * (h * h - q * q))
+        return np.array([dw, w * ((w * w - 1) / x**2 + h * h), dh, dh2, dq, dq2])
 
     def bc(a, b):
+        if coup:
+            du_vec = np.array([b[3], b[5]])
+            u_shift = np.array([b[2] - 1.0, b[4] - q0])
+            robin = du_vec + (ksqrt + np.eye(2) / right) @ u_shift
+            return [
+                a[0] - 1 - left * a[1] / 2,
+                a[2] - left * a[3],
+                a[5],
+                b[0],
+                robin[0],
+                robin[1],
+            ]
         # Outgoing Coulomb/Yukawa conditions in polar Higgs coordinates.
         u = np.array([b[2], b[4]])
         du = np.array([b[3], b[5]])
@@ -86,7 +199,7 @@ def radial(s, pair, eta, tol=2e-7, outer_factor=1.0):
 
     w, h = profiles(mesh)
     guess = np.array([w, -w * h, h, (1 - w * w) / mesh**2, q0 + 0 * mesh, 0 * mesh])
-    if mass > 1 and abs(q0) > 0.02:
+    if mass > 1 and abs(q0) > 0.02 and not b3:
         guess[4] = np.sign(q0) * np.sqrt(norm**2 - h * h)
         guess[5] = -h * guess[3] / guess[4]
 
@@ -101,26 +214,39 @@ def radial(s, pair, eta, tol=2e-7, outer_factor=1.0):
             b[4] + right * b[5] - q0,
         ]
 
-    sol = solve_bvp(ode, bc if mass else bps_bc, mesh, guess, tol=tol, max_nodes=12000)
-    if not sol.success and mass:
-        last_mass = mass
-        for mass in np.geomspace(min(0.1, last_mass), last_mass, 10):
-            lam = mass**2 / (2 * norm**2)
-            sol = solve_bvp(ode, bc, mesh, guess, tol=tol, max_nodes=12000)
+    sol = solve_bvp(
+        ode, bc if (mass or b3) else bps_bc, mesh, guess, tol=tol, max_nodes=16000
+    )
+    if not sol.success and (mass or b3):
+        target_lam, target_b3 = lam, b3
+        for frac in np.geomspace(0.05, 1.0, 12):
+            lam = target_lam * frac**2
+            b3 = target_b3 * frac**2
+            if coup:
+                ksqrt_base = ksqrt
+                ksqrt = ksqrt_base * frac
+            sol = solve_bvp(ode, bc, mesh, guess, tol=tol, max_nodes=16000)
+            if coup:
+                ksqrt = ksqrt_base
             if not sol.success:
                 break
             guess = sol.sol(mesh)
+        lam, b3 = target_lam, target_b3
     if not sol.success:
-        raise RuntimeError(f"{pair=} {eta=} {gap=} {sol.message}")
+        raise RuntimeError(f"{pair=} {eta=} {eta_theta=} {gap=} {sol.message}")
     nodes, weights = np.polynomial.legendre.leggauss(6)
     widths = np.diff(sol.x)
     x = sol.x[:-1, None] + widths[:, None] * (1 + nodes) / 2
     w, dw, h, dh, q, dq = sol.sol(x)
+    pot_density = lam * (h * h + q * q - norm**2) ** 2 / 4
+    if b3:
+        dtau = 0.25 * np.sqrt(3.0) * q * (h * h - q * q / 3.0) - tau0
+        pot_density = pot_density + 0.5 * b3 * dtau**2
     energy = (
         dw**2
         + (1 - w * w) ** 2 / (2 * x * x)
         + w * w * h * h
-        + x * x * ((dh * dh + dq * dq) / 2 + lam * (h * h + q * q - norm**2) ** 2 / 4)
+        + x * x * ((dh * dh + dq * dq) / 2 + pot_density)
     )
     tail_slope = right**2 * sol.sol(right)[[3, 5]]
     tail = (1 + tail_slope @ tail_slope) / (2 * right)
@@ -168,15 +294,17 @@ def radial(s, pair, eta, tol=2e-7, outer_factor=1.0):
     return out
 
 
-def radial_row(ratio, eta):
+def radial_row(ratio, eta, eta_theta=0.0):
     s = vacuum(ratio)
-    roots = [radial(s, ij, eta) for ij in [(0, 1), (1, 2), (0, 2)]]
+    roots = [
+        radial(s, ij, eta, eta_theta=eta_theta) for ij in [(0, 1), (1, 2), (0, 2)]
+    ]
     w1 = ALPHA * M1 / roots[0]["f"]
     for p in roots:
         p["mass_GeV"] = w1 * p["gap"] * p["f"] / ALPHA
         p["Rhalf_GeV_inv"] = p["core_mW"] / (w1 * p["gap"])
     q1, q2 = [np.array(r["scalar_charge"]) for r in roots[:2]]
-    return dict(
+    out = dict(
         gap_ratio=ratio,
         eta=eta,
         mW1_GeV=w1,
@@ -186,14 +314,77 @@ def radial_row(ratio, eta):
         coulomb_12=(-0.5 - 2 * q1 @ q2) / ALPHA,
         coulomb_22=(1 - 2 * q2 @ q2) / ALPHA,
     )
+    if eta_theta:
+        coup = gapped_couplings(s, eta, eta_theta)
+        h1 = np.array([-0.5, 0.5, 0.0])
+        h2 = np.array([0.0, -0.5, 0.5])
+        mus_GeV = [coup["mu_minus"] * w1, coup["mu_plus"] * w1]
+        weak_b = -sum(
+            m_mode * (2.0 * (h1 @ e_mode)) * (2.0 * (h2 @ e_mode))
+            for m_mode, e_mode in zip(mus_GeV, coup["cartan_modes"])
+        ) / ALPHA
+        out.update(
+            eta_theta=eta_theta,
+            mH_theta_param_GeV=eta_theta * w1,
+            mH_minus_GeV=mus_GeV[0],
+            mH_plus_GeV=mus_GeV[1],
+            zeta_GeV_inv2=coup["zeta"] * G**4 / w1**2,
+            weak_screening_B_GeV=float(weak_b),
+        )
+    return out
 
 
-def calibrated_row(eta):
+def calibrated_row(eta, eta_theta=0.0):
     def mismatch(r):
         s = vacuum(r)
-        return r * radial(s, (1, 2), eta)["f"] / radial(s, (0, 1), eta)["f"] - M2 / M1
+        f1 = radial(s, (0, 1), eta, eta_theta=eta_theta)["f"]
+        f2 = radial(s, (1, 2), eta, eta_theta=eta_theta)["f"]
+        return r * f2 / f1 - M2 / M1
 
-    return radial_row(brentq(mismatch, 3.0, 14.0, xtol=1.0e-8), eta)
+    return radial_row(
+        brentq(mismatch, 3.0, 14.0, xtol=1.0e-8), eta, eta_theta=eta_theta
+    )
+
+
+def gapped_radial_survey():
+    identities = verify_gapped_identities()
+    sweeps = []
+    pairs = [
+        (0.1, 0.02),
+        (0.1, 0.1),
+        (0.1, 1.0),
+        (0.3, 0.03),
+        (0.3, 0.06),
+        (0.3, 0.1),
+        (0.3, 0.3),
+        (0.3, 1.0),
+        (0.3, 3.0),
+        (1.0, 0.1),
+        (1.0, 0.2),
+        (1.0, 0.5),
+        (1.0, 1.0),
+        (1.0, 4.0),
+        (2.0, 0.15),
+        (2.0, 1.0),
+        (2.0, 2.0),
+    ]
+    for eta, eta_theta in pairs:
+        sweeps.append(calibrated_row(eta, eta_theta=eta_theta))
+    # Locate the exact B = 0 threshold in eta_theta at eta = 1.0 and eta = 0.3.
+    thresholds = {}
+    for eta_val, lo, hi in [(0.3, 0.03, 0.10), (1.0, 0.10, 0.35)]:
+        crit = brentq(
+            lambda et: calibrated_row(eta_val, eta_theta=et)["B_GeV"],
+            lo,
+            hi,
+            xtol=1.0e-5,
+        )
+        thresholds[str(eta_val)] = calibrated_row(eta_val, eta_theta=crit)
+    return dict(
+        trace_identity_checks=identities,
+        fixed_masses=sweeps,
+        zero_binding_thresholds=thresholds,
+    )
 
 
 def tail_check():
@@ -358,7 +549,7 @@ def ll_results():
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("part", choices=["ll", "radial", "physical", "tail"])
+    p.add_argument("part", choices=["ll", "radial", "physical", "tail", "gapped"])
     p.add_argument("output", type=Path)
     args = p.parse_args()
     if args.part == "ll":
@@ -367,6 +558,8 @@ def main():
         data = tail_check()
     elif args.part == "physical":
         data = scalar_mass_row(125.25)
+    elif args.part == "gapped":
+        data = gapped_radial_survey()
     else:
         data = {str(r): [radial_row(r, e) for e in ETA] for r in [1.0, 20 / 3]}
         data["fixed_masses"] = [calibrated_row(e) for e in ETA]
@@ -791,6 +984,7 @@ def lattice_cli():
     p.add_argument("--sector", choices=["12", "22"], default="12")
     p.add_argument("--ratio", type=float, default=1.0)
     p.add_argument("--eta", type=float, default=0.0)
+    p.add_argument("--eta-theta", type=float, default=0.0)
     p.add_argument(
         "--radial", help="A calibrated radial JSON row overriding ratio and eta"
     )
@@ -886,13 +1080,14 @@ def axial_run(args):
     row = (
         json.loads(Path(args.radial).read_text())
         if args.radial
-        else radial_row(args.ratio, args.eta)
+        else radial_row(args.ratio, args.eta, eta_theta=args.eta_theta)
     )
     ratio, eta = row["gap_ratio"], row["eta"]
+    eta_theta = float(row.get("eta_theta", args.eta_theta))
     d = args.d
     s = vacuum(ratio)
-    v2 = 2 * (s @ s)
-    lam = eta**2 / (2 * v2)
+    coup = gapped_couplings(s, eta, eta_theta)
+    v2, c3, lam, zeta = coup["v2"], coup["c3"], coup["lam"], coup["zeta"]
     axes = axes_grid(2 * args.n - 1, args.box, ratio, d, "12")
     rho = axes[0][args.n - 1 :].copy()
     rho[0] = 0.0
@@ -926,7 +1121,27 @@ def axial_run(args):
         U[a][start[a]] = berry_link(
             slice_modes(modes, start[a]), slice_modes(modes, end[a]), s
         ).real
-    if eta:
+    if eta_theta:
+        offsets = np.zeros((*shape, 3))
+        for i, center in enumerate((-d / 2, d / 2)):
+            r = np.maximum(np.hypot(rr, zz - center), 1.0e-8)
+            qb = np.zeros(3)
+            qb[i : i + 2] = [-0.5, 0.5]
+            q = np.array(row["roots"][i]["scalar_charge"])
+            dq = qb - q
+            for mu_mode, e_mode in zip(
+                (coup["mu_minus"], coup["mu_plus"]), coup["cartan_modes"]
+            ):
+                if mu_mode > 0:
+                    proj_mode = (2.0 * (e_mode @ dq)) * e_mode
+                    offsets += proj_mode * (-np.expm1(-mu_mode * r) / r)[..., None]
+        rnear = np.hypot(rr, np.minimum(abs(zz + d / 2), abs(zz - d / 2)))
+        w, u = np.linalg.eigh(phi)
+        phi = u @ (
+            (w + np.minimum(1, (rnear / 3) ** 4)[..., None] * offsets)[..., None]
+            * trans(u)
+        )
+    elif eta:
         offsets = np.zeros((*shape, 3))
         for i, center in enumerate((-d / 2, d / 2)):
             r = np.maximum(np.hypot(rr, zz - center), 1.0e-8)
@@ -995,7 +1210,7 @@ def axial_run(args):
             np.sum((Q if k == 0 else phi) ** 2, axis=(-1, -2))
         )
         if k == 0:
-            diag += vol * lam * 4 * v2
+            diag += vol * (lam * 4 * v2 + zeta * 0.5 * v2**2)
         for a in range(2):
             w = hop[k][a][..., 0, 0]
             diag[start[a]] += 2 * w
@@ -1066,6 +1281,8 @@ def axial_run(args):
             ctypes.c_int,
             ctypes.c_double,
             ctypes.c_double,
+            ctypes.c_double,
+            ctypes.c_double,
             arr,
             arr,
             arr,
@@ -1090,7 +1307,7 @@ def axial_run(args):
             fields = np.ascontiguousarray(np.stack([f, h, *links]))
             grads = np.empty_like(fields)
             energies = np.zeros(3)
-            native(*shape, lam, v2, coefficients, fields, grads, energies)
+            native(*shape, lam, v2, zeta, c3, coefficients, fields, grads, energies)
             gf, gh, *gu = grads
         else:
             energies, gf, gh, gu = python_action(f, h, links)
@@ -1123,6 +1340,11 @@ def axial_run(args):
             2 * mat_weight(angular) * (h @ comm - comm @ h)
             + 2 * lam * mat_weight(vol * mismatch) * f
         )
+        if zeta:
+            f2 = f @ f
+            diff3 = np.trace(f @ f2, axis1=-2, axis2=-1) - c3
+            energies[2] += np.sum(0.5 * zeta * vol * diff3**2)
+            gf = gf + 3.0 * zeta * mat_weight(vol * diff3) * f2
         gh = 2 * mat_weight(angular) * (comm @ f - f @ comm)
         gu = np.zeros_like(U)
         for k, (field, grad) in enumerate([(f, gf), (h, gh)]):
@@ -1224,7 +1446,151 @@ def axial_run(args):
         )
         - 2,
     )
+    if eta_theta:
+        data.update(
+            eta_theta=eta_theta,
+            mH_minus_GeV=float(row.get("mH_minus_GeV", coup["mu_minus"] * row["mW1_GeV"])),
+            mH_plus_GeV=float(row.get("mH_plus_GeV", coup["mu_plus"] * row["mW1_GeV"])),
+        )
     write_data(args.output, data)
+
+
+def gapped_taub_nut_spectrum(row, knots):
+    """Bound s=0 Taub-NUT spectrum and 2p->1s dual-E1 widths for a gapped curve."""
+    from scipy.interpolate import PchipInterpolator
+    from scipy.linalg import eigh_tridiagonal
+    from scipy.optimize import minimize_scalar
+
+    w1 = row["mW1_GeV"]
+    d_knots = np.array([0.0, *[k["d"] for k in knots]])
+    u_values = np.array([-row["B_GeV"], *[k["U_GeV"] for k in knots]])
+    t_knots = np.r_[d_knots / (1.0 + d_knots), 1.0]
+    tail_amp = row["coulomb_12"] * w1
+
+    # Primary dipole-free compactification: sqrt(1 + d^2) * U(d).
+    spline_sq = PchipInterpolator(
+        t_knots, np.r_[np.sqrt(1.0 + d_knots**2) * u_values, tail_amp]
+    )
+    # Secondary compactification (1 + d) * U(d) to gauge interpolation sensitivity.
+    spline_lin = PchipInterpolator(
+        t_knots, np.r_[(1.0 + d_knots) * u_values, tail_amp]
+    )
+
+    def potential_sq(r):
+        d = r * w1
+        return spline_sq(d / (1.0 + d)) / np.sqrt(1.0 + d**2)
+
+    def potential_lin(r):
+        d = r * w1
+        return spline_lin(d / (1.0 + d)) / (1.0 + d)
+
+    min_res = minimize_scalar(potential_sq, bounds=(0.0, 20.0), method="bounded")
+    r_min = float(min_res.x)
+    u_min = float(min_res.fun)
+    if u_values[0] <= u_min:
+        r_min, u_min = 0.0, float(u_values[0])
+
+    def solve_grid(pot_fn, n_pts=8001, r_end=60.0):
+        r_scale = 1.0e-4
+        mesh = r_scale * np.expm1(np.linspace(0.0, np.log1p(r_end / r_scale), n_pts))
+        h = np.diff(mesh)
+        r = mesh[1:-1]
+        mean = 0.5 * (h[:-1] + h[1:])
+        weight = mean * (1.0 + R0 / r)
+        ur = pot_fn(r)
+        states = {}
+        for j in (0, 1, 2):
+            diag = (1.0 / h[:-1] + 1.0 / h[1:] + mean * j * (j + 1) / r**2) / (
+                2.0 * MU * weight
+            ) + ur
+            off = -1.0 / (2.0 * MU * h[1:-1] * np.sqrt(weight[:-1] * weight[1:]))
+            en, vec = eigh_tridiagonal(
+                diag, off, select="i", select_range=(0, 2), lapack_driver="stebz"
+            )
+            states[j] = (r, ur, en, vec)
+        return states
+
+    primary = solve_grid(potential_sq, n_pts=8001, r_end=60.0)
+    refined = solve_grid(potential_sq, n_pts=14001, r_end=120.0)
+    alt_fit = solve_grid(potential_lin, n_pts=8001, r_end=60.0)
+
+    letter = {0: "s", 1: "p", 2: "d"}
+    bound_levels = []
+    for j in (0, 1, 2):
+        r, ur, en, vec = primary[j]
+        en_ref = refined[j][2]
+        en_alt = alt_fit[j][2]
+        for nr_idx in range(3):
+            e_val = float(en[nr_idx])
+            if e_val >= 0.0:
+                continue
+            q = vec[:, nr_idx]
+            n_prin = j + 1 + nr_idx
+            mean_r = float(r @ (q * q))
+            rms_r = float(np.sqrt((r * r) @ (q * q)))
+            u_expect = float(ur @ (q * q))
+            kin = float(e_val - u_expect)
+            bound_levels.append(
+                dict(
+                    orbital=f"{n_prin}{letter[j]}",
+                    n=n_prin,
+                    j=j,
+                    s=0,
+                    radial_nodes=nr_idx,
+                    degeneracy=2 * j + 1,
+                    energy_GeV=e_val,
+                    binding_GeV=-e_val,
+                    mean_r_GeV_inv=mean_r,
+                    rms_r_GeV_inv=rms_r,
+                    kinetic_GeV=kin,
+                    v_rms_over_c=float(np.sqrt(max(0.0, 2.0 * kin / MU))),
+                    mesh_shift_GeV=float(abs(e_val - en_ref[nr_idx])),
+                    interp_shift_GeV=float(abs(e_val - en_alt[nr_idx])),
+                )
+            )
+
+    # Dual-E1 2p -> 1s radiative transition on Taub-NUT.
+    r0_grid, _, en0, vec0 = primary[0]
+    _, _, en1, vec1 = primary[1]
+    photon_2p_1s = None
+    if en0[0] < 0.0 and en1[0] < 0.0 and en1[0] > en0[0]:
+        q_1s = vec0[:, 0]
+        q_2p = vec1[:, 0]
+        dipole_r = float(abs(np.sum(r0_grid * q_1s * q_2p)))
+        omega = float(en1[0] - en0[0])
+        alpha_vis = 0.75 / ALPHA
+        alpha_hidden = 0.25 / ALPHA * ((M2 - M1) / (M2 + M1)) ** 2
+        pref = (4.0 / 9.0) * omega**3 * dipole_r**2
+        w_vis = float(pref * alpha_vis)
+        w_hid = float(pref * alpha_hidden)
+        hbar_GeV_s = 6.582119569e-25
+        photon_2p_1s = dict(
+            photon_GeV=omega,
+            dipole_radial_GeV_inv=dipole_r,
+            width_visible_GeV=w_vis,
+            width_hidden_GeV=w_hid,
+            width_total_GeV=w_vis + w_hid,
+            photon_lifetime_s=float(hbar_GeV_s / (w_vis + w_hid)),
+            visible_only_lifetime_s=float(hbar_GeV_s / w_vis),
+            width_over_spacing=float((w_vis + w_hid) / omega),
+            omega_times_Rhalf1=float(omega * row["roots"][0]["Rhalf_GeV_inv"]),
+            splitting_2p_minus_2s_GeV=float(en1[0] - en0[1]),
+        )
+
+    return dict(
+        eta=row["eta"],
+        eta_theta=row["eta_theta"],
+        mH_minus_GeV=row["mH_minus_GeV"],
+        mH_plus_GeV=row["mH_plus_GeV"],
+        B_coincident_GeV=row["B_GeV"],
+        contact_GeV=float(u_values[0]),
+        potential_min_GeV=u_min,
+        potential_min_r_GeV_inv=r_min,
+        tail_coefficient=row["coulomb_12"],
+        knots=knots,
+        levels=bound_levels,
+        photon_2p_1s=photon_2p_1s,
+    )
 
 
 def spectrum_from_curve(row, knots):
@@ -1284,6 +1650,7 @@ def collect():
     p.add_argument("output", type=Path)
     for key in ["ll", "radial", "physical", "tail"]:
         p.add_argument("--" + key, type=Path, required=True)
+    p.add_argument("--gapped", type=Path, help="optional gapped 1D BVP survey JSON")
     p.add_argument("--fields", type=Path, nargs="+", required=True)
     args = p.parse_args(sys.argv[2:])
 
@@ -1300,7 +1667,14 @@ def collect():
     fields = [load(path) for path in args.fields]
     axial = sorted(
         [x for x in fields if "mesh" in x],
-        key=lambda x: (x["eta"], x["ratio"], x["d"], x["box"], x["mesh"]),
+        key=lambda x: (
+            x.get("eta_theta", 0.0),
+            x["eta"],
+            x["ratio"],
+            x["d"],
+            x["box"],
+            x["mesh"],
+        ),
     )
     three = sorted(
         [x for x in fields if "sector" in x],
@@ -1313,6 +1687,8 @@ def collect():
             continue
         samples = {}
         for x in axial:
+            if x.get("eta_theta", 0.0) != 0.0:
+                continue
             if x.get("pin_method") != "ordered axis gaps":
                 continue
             if (
@@ -1358,11 +1734,66 @@ def collect():
             knots.append(dict(**fine, other_mesh_or_box_GeV=others))
         if knots:
             curves.append(spectrum_from_curve(row, knots))
+    gapped_radial_data = load(args.gapped) if args.gapped else None
+    gapped_curves = []
+    if gapped_radial_data:
+        for row in gapped_radial_data["fixed_masses"]:
+            eta, eta_theta = row["eta"], row["eta_theta"]
+            samples = {}
+            for x in axial:
+                if x.get("pin_method") != "ordered axis gaps":
+                    continue
+                if (
+                    abs(x["eta"] - eta) > 1.0e-8
+                    or abs(x.get("eta_theta", 0.0) - eta_theta) > 1.0e-8
+                    or abs(x["ratio"] - row["gap_ratio"]) > 1.0e-6
+                ):
+                    continue
+                charges = np.array(x["crossing_charges"])
+                if np.max(abs(charges - [[-1, 1, 0], [0, -1, 1]])) > 1.0e-5:
+                    continue
+                refs = [
+                    v
+                    for v in axial
+                    if v["eta"] == 0
+                    and v.get("eta_theta", 0.0) == 0.0
+                    and abs(v["ratio"] - x["ratio"]) < 1.0e-6
+                    and v["mesh"] == x["mesh"]
+                    and v["box"] == x["box"]
+                    and v["d"] == x["d"]
+                    and v.get("pin_method") == x["pin_method"]
+                    and abs(v["pin_floor"] - x["pin_floor"]) < 1.0e-10
+                    and np.max(
+                        abs(np.array(v["crossing_charges"]) - [[-1, 1, 0], [0, -1, 1]])
+                    )
+                    < 1.0e-5
+                ]
+                if not refs:
+                    continue
+                ref = min(refs, key=lambda v: v["max_gradient"])
+                sample = dict(
+                    d=x["d"],
+                    mesh=x["mesh"],
+                    box=x["box"],
+                    U_GeV=(x["U_4pi"] - ref["U_4pi"]) * x["unit_GeV"],
+                    raw_GeV=x["U_4pi"] * x["unit_GeV"],
+                    gradient=x["max_projected_gradient"],
+                    pin_separation=x["pins_z"][1] - x["pins_z"][0],
+                )
+                samples.setdefault(x["d"], []).append(sample)
+            knots = []
+            for d_val, variants in sorted(samples.items()):
+                fine = max(variants, key=lambda v: (v["mesh"][0], -v["gradient"]))
+                others = [v["U_GeV"] for v in variants if v != fine]
+                knots.append(dict(**fine, other_mesh_or_box_GeV=others))
+            if knots:
+                gapped_curves.append(gapped_taub_nut_spectrum(row, knots))
     results = dict(
         conventions=dict(
             alpha_YM=ALPHA, gauge_coupling=G,
-            potential="lambda*(2*Tr(Phi^2)-v^2)^2/4",
-            eta="massive neutral scalar mass / light W mass",
+            potential="lambda*(2*Tr(Phi^2)-v^2)^2/4 + zeta*(Tr(Phi^3)-c3)^2/2",
+            eta="bare norm-quartic scalar mass / light W mass",
+            eta_theta="Cartan-angle cubic curvature / light W mass",
             roots_in_order=["light (1,0)", "heavy (0,1)", "embedded (1,1)"],
             radii="u(Rhalf)=1/2; physical lengths in inverse GeV",
             lattice_lengths="inverse light W mass",
@@ -1377,6 +1808,9 @@ def collect():
         cartesian=three,
         nonbps_curves=curves,
     )
+    if gapped_radial_data is not None:
+        results["gapped_radial"] = gapped_radial_data
+        results["gapped_maghydrogen_curves"] = gapped_curves
     write_data(args.output, results)
 
 
