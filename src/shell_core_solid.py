@@ -1139,7 +1139,7 @@ def _cs_atom(radius, shape, quality):
     for ell in range(max(mol.bas_angular(i) for i in range(mol.nbas)) + 1):
         starts = np.array([offset[i] for i in range(mol.nbas) if mol.bas_angular(i)==ell])
         radial = np.ix_(starts, starts)
-        # Rotational averaging removes the arbitrary member at roundoff.
+        # Rotational averaging removes the arbitrary component at roundoff.
         avg = sum(scf_density[np.ix_(starts+m, starts+m)] for m in range(2*ell+1))/(2*ell+1)
         occ, coef = linalg.eigh(avg, s[radial])
         blocks.append((starts, coef[:,::-1], occ[::-1]))
@@ -1407,8 +1407,7 @@ def closed_shell_results():
                 for l,n in ((4,28),(7,40),(10,48),(13,64),(15,80))]
         dimer_grids[shape]={
            'spd':closed_shell_pair_curve(137,shape,1,0,(2,2.05,2.1,2.2,2.35,2.5,2.75,3,3.5,4,5,6,8)),
-           'spd_extra_p':closed_shell_pair_curve(137,shape,1,1,(2,2.2,2.5,3,4)),
-           'spdf':closed_shell_pair_curve(137,shape,1,2,(2,2.2,2.5,3,4)),
+           'spd_extra_p':closed_shell_pair_curve(137,shape,1,1,(2,2.2,2.5)),
         }
     return _cs_collect_profiles(atom_grids,dimer_grids)
 

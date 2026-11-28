@@ -1495,7 +1495,7 @@ class OverlapCore:
     """Volume-conserving symmetric quartic two-center shape in units of R_N.
 
     Charge is two Dirac units, distributed uniformly through the volume (ball)
-    or over the surface (shell). The surface of the undeformed member at each
+    or over the surface (shell). The surface of the undeformed sphere at each
     endpoint is handled analytically by field().
     """
 
