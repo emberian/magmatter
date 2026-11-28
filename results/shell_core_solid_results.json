@@ -1,0 +1,2863 @@
+{
+  "electronic_benchmark": {
+    "pyscf_version": "2.15.1",
+    "hartree_eV": 27.211386245981,
+    "hamiltonian": "Point nuclei, spin-free one-electron X2C and untransformed Coulomb repulsion",
+    "rows": [
+      {
+        "species": "H2",
+        "uncontracted_basis": "cc-pvtz",
+        "atomic_E_X2C_hartree": -0.4998163464055993,
+        "points": [
+          {
+            "d_bohr": 1.375,
+            "E_BO_hartree": -1.1725407889955801,
+            "n_spatial_orbitals": 32,
+            "CI_residual_hartree": 1.0309777701445471e-07,
+            "De_eV": 4.705068990330439,
+            "De_counterpoise_eV": 4.705046030509059
+          },
+          {
+            "d_bohr": 1.4011,
+            "E_BO_hartree": -1.172692183031225,
+            "n_spatial_orbitals": 32,
+            "CI_residual_hartree": 1.0610489270114752e-07,
+            "De_eV": 4.709188631909708,
+            "De_counterpoise_eV": 4.709165682159115
+          },
+          {
+            "d_bohr": 1.43,
+            "E_BO_hartree": -1.1725636432804751,
+            "n_spatial_orbitals": 32,
+            "CI_residual_hartree": 1.100951034714783e-07,
+            "De_eV": 4.705690887104093,
+            "De_counterpoise_eV": 4.705667251021075
+          }
+        ],
+        "quadratic_Re_bohr": 1.403615030272588,
+        "quadratic_De_eV": 4.709220703861758,
+        "published_nonrelativistic_Emin_hartree": -1.1744759314002167
+      },
+      {
+        "species": "H2_plus",
+        "uncontracted_basis": "cc-pvtz",
+        "atomic_E_X2C_hartree": -0.4998163464055993,
+        "points": [
+          {
+            "d_bohr": 1.97,
+            "E_BO_hartree": -0.6022285471265763,
+            "n_spatial_orbitals": 32,
+            "CI_residual_hartree": null,
+            "De_eV": 2.7867779501194376,
+            "De_counterpoise_eV": 2.7867455187837438
+          },
+          {
+            "d_bohr": 1.997193,
+            "E_BO_hartree": -0.6022670969940929,
+            "n_spatial_orbitals": 32,
+            "CI_residual_hartree": null,
+            "De_eV": 2.7878269454541638,
+            "De_counterpoise_eV": 2.78779455938291
+          },
+          {
+            "d_bohr": 2.025,
+            "E_BO_hartree": -0.6022271087036104,
+            "n_spatial_orbitals": 32,
+            "CI_residual_hartree": null,
+            "De_eV": 2.786738808636529,
+            "De_counterpoise_eV": 2.7867066797642424
+          }
+        ],
+        "quadratic_Re_bohr": 1.9972481492358898,
+        "quadratic_De_eV": 2.7878269497513086,
+        "published_nonrelativistic_Emin_hartree": -0.60263461910654
+      },
+      {
+        "species": "H2",
+        "uncontracted_basis": "aug-cc-pvtz",
+        "atomic_E_X2C_hartree": -0.49982785005601327,
+        "points": [
+          {
+            "d_bohr": 1.375,
+            "E_BO_hartree": -1.172757529752362,
+            "n_spatial_orbitals": 50,
+            "CI_residual_hartree": 4.7390926465281524e-08,
+            "De_eV": 4.710340746229171,
+            "De_counterpoise_eV": 4.71010858115761
+          },
+          {
+            "d_bohr": 1.4011,
+            "E_BO_hartree": -1.172918732981174,
+            "n_spatial_orbitals": 50,
+            "CI_residual_hartree": 4.9948381124745756e-08,
+            "De_eV": 4.714727309552476,
+            "De_counterpoise_eV": 4.7144795274917035
+          },
+          {
+            "d_bohr": 1.43,
+            "E_BO_hartree": -1.1728014243690326,
+            "n_spatial_orbitals": 50,
+            "CI_residual_hartree": 5.301007011050319e-08,
+            "De_eV": 4.7115351795975124,
+            "De_counterpoise_eV": 4.711269786166286
+          }
+        ],
+        "quadratic_Re_bohr": 1.4046442361211455,
+        "quadratic_De_eV": 4.714790921974208,
+        "published_nonrelativistic_Emin_hartree": -1.1744759314002167
+      },
+      {
+        "species": "H2_plus",
+        "uncontracted_basis": "aug-cc-pvtz",
+        "atomic_E_X2C_hartree": -0.49982785005601327,
+        "points": [
+          {
+            "d_bohr": 1.97,
+            "E_BO_hartree": -0.6022875079553156,
+            "n_spatial_orbitals": 50,
+            "CI_residual_hartree": null,
+            "De_eV": 2.788069325728994,
+            "De_counterpoise_eV": 2.7878505312758253
+          },
+          {
+            "d_bohr": 1.997193,
+            "E_BO_hartree": -0.6023309608665486,
+            "n_spatial_orbitals": 50,
+            "CI_residual_hartree": null,
+            "De_eV": 2.789251739680067,
+            "De_counterpoise_eV": 2.789033186018231
+          },
+          {
+            "d_bohr": 2.025,
+            "E_BO_hartree": -0.6022963675310264,
+            "n_spatial_orbitals": 50,
+            "CI_residual_hartree": null,
+            "De_eV": 2.7883104070656373,
+            "De_counterpoise_eV": 2.788092587663805
+          }
+        ],
+        "quadratic_Re_bohr": 1.999058688942679,
+        "quadratic_De_eV": 2.789256633972629,
+        "published_nonrelativistic_Emin_hartree": -0.60263461910654
+      },
+      {
+        "species": "H2",
+        "uncontracted_basis": "cc-pvqz",
+        "atomic_E_X2C_hartree": -0.4999521749521876,
+        "points": [
+          {
+            "d_bohr": 1.375,
+            "E_BO_hartree": -1.173710543384335,
+            "n_spatial_orbitals": 64,
+            "CI_residual_hartree": 2.17494129645065e-07,
+            "De_eV": 4.729507462726889,
+            "De_counterpoise_eV": 4.7294655822061955
+          },
+          {
+            "d_bohr": 1.4011,
+            "E_BO_hartree": -1.1738471885736352,
+            "n_spatial_orbitals": 64,
+            "CI_residual_hartree": 2.2099516594255388e-07,
+            "De_eV": 4.733225767751596,
+            "De_counterpoise_eV": 4.73318506813489
+          },
+          {
+            "d_bohr": 1.43,
+            "E_BO_hartree": -1.1737045601366825,
+            "n_spatial_orbitals": 64,
+            "CI_residual_hartree": 2.2602854372386615e-07,
+            "De_eV": 4.729344650264013,
+            "De_counterpoise_eV": 4.729305567580884
+          }
+        ],
+        "quadratic_Re_bohr": 1.4022058582608794,
+        "quadratic_De_eV": 4.733231921464609,
+        "published_nonrelativistic_Emin_hartree": -1.1744759314002167
+      },
+      {
+        "species": "H2_plus",
+        "uncontracted_basis": "cc-pvqz",
+        "atomic_E_X2C_hartree": -0.4999521749521876,
+        "points": [
+          {
+            "d_bohr": 1.97,
+            "E_BO_hartree": -0.6024936276646333,
+            "n_spatial_orbitals": 64,
+            "CI_residual_hartree": null,
+            "De_eV": 2.7902950759823573,
+            "De_counterpoise_eV": 2.79028161481688
+          },
+          {
+            "d_bohr": 1.997193,
+            "E_BO_hartree": -0.6025334961922877,
+            "n_spatial_orbitals": 64,
+            "CI_residual_hartree": null,
+            "De_eV": 2.791379953887419,
+            "De_counterpoise_eV": 2.7913663243375373
+          },
+          {
+            "d_bohr": 2.025,
+            "E_BO_hartree": -0.6024954183392137,
+            "n_spatial_orbitals": 64,
+            "CI_residual_hartree": null,
+            "De_eV": 2.790343802720005,
+            "De_counterpoise_eV": 2.7903300786883425
+          }
+        ],
+        "quadratic_Re_bohr": 1.997815760584707,
+        "quadratic_De_eV": 2.7913804979626633,
+        "published_nonrelativistic_Emin_hartree": -0.60263461910654
+      }
+    ]
+  },
+  "magnetic_diatomics": {
+    "profiles": {
+      "ball_R30": {
+        "curve": [
+          {
+            "d_over_R": 2.0,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": -0.6596361791151009,
+            "dived": true,
+            "eps_ion_over_m1": null,
+            "U_ion_GeV": null,
+            "U_singlet_GeV": null,
+            "U_triplet_GeV": null
+          },
+          {
+            "d_over_R": 2.1,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": -0.6596361791156882,
+            "dived": true,
+            "eps_ion_over_m1": null,
+            "U_ion_GeV": null,
+            "U_singlet_GeV": null,
+            "U_triplet_GeV": null
+          },
+          {
+            "d_over_R": 2.25,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": -0.6596361791158776,
+            "dived": true,
+            "eps_ion_over_m1": null,
+            "U_ion_GeV": null,
+            "U_singlet_GeV": null,
+            "U_triplet_GeV": null
+          },
+          {
+            "d_over_R": 2.5,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": -0.6596361791158976,
+            "dived": true,
+            "eps_ion_over_m1": null,
+            "U_ion_GeV": null,
+            "U_singlet_GeV": null,
+            "U_triplet_GeV": null
+          },
+          {
+            "d_over_R": 3.0,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": -0.6596361791158981,
+            "dived": true,
+            "eps_ion_over_m1": null,
+            "U_ion_GeV": null,
+            "U_singlet_GeV": null,
+            "U_triplet_GeV": null
+          },
+          {
+            "d_over_R": 4.0,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": -0.6596361791158979,
+            "dived": false,
+            "eps_ion_over_m1": -0.9473918367971753,
+            "U_ion_GeV": -3.395986521916167,
+            "U_singlet_GeV": -0.011204293048433511,
+            "U_triplet_GeV": -0.011209004169260295,
+            "determinants_Omega0_g": 302,
+            "determinants_Omega0_u": 278
+          },
+          {
+            "d_over_R": 6.0,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": -0.6596361791158978,
+            "dived": false,
+            "eps_ion_over_m1": -0.8504030315635088,
+            "U_ion_GeV": -0.6586120047499255,
+            "U_singlet_GeV": -0.0011630055656852711,
+            "U_triplet_GeV": -0.001163414988847311,
+            "determinants_Omega0_g": 302,
+            "determinants_Omega0_u": 278
+          },
+          {
+            "d_over_R": 8.0,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": -0.6596361791158967,
+            "dived": false,
+            "eps_ion_over_m1": -0.8025202593007131,
+            "U_ion_GeV": -0.2073702772247138,
+            "U_singlet_GeV": -0.000252572962253228,
+            "U_triplet_GeV": -0.0002526455661761018,
+            "determinants_Omega0_g": 302,
+            "determinants_Omega0_u": 278
+          }
+        ]
+      },
+      "ball_R60": {
+        "curve": [
+          {
+            "d_over_R": 2.0,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": 0.16240104977128178,
+            "dived": false,
+            "eps_ion_over_m1": -0.14206190319291456,
+            "U_ion_GeV": -28.45692944629455,
+            "U_singlet_GeV": -0.22524176431629184,
+            "U_triplet_GeV": -0.22525632304351562,
+            "determinants_Omega0_g": 302,
+            "determinants_Omega0_u": 278
+          },
+          {
+            "d_over_R": 2.1,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": 0.16240104977128117,
+            "dived": false,
+            "eps_ion_over_m1": -0.12507762770759603,
+            "U_ion_GeV": -23.372778123077808,
+            "U_singlet_GeV": -0.16742617332965448,
+            "U_triplet_GeV": -0.16743700503302206,
+            "determinants_Omega0_g": 302,
+            "determinants_Omega0_u": 278
+          },
+          {
+            "d_over_R": 2.25,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": 0.16240104977128178,
+            "dived": false,
+            "eps_ion_over_m1": -0.10314676887038184,
+            "U_ion_GeV": -17.66617240693985,
+            "U_singlet_GeV": -0.11025306274106694,
+            "U_triplet_GeV": -0.11026019382187613,
+            "determinants_Omega0_g": 302,
+            "determinants_Omega0_u": 278
+          },
+          {
+            "d_over_R": 2.5,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": 0.16240104977128175,
+            "dived": false,
+            "eps_ion_over_m1": -0.07366193793987974,
+            "U_ion_GeV": -11.504481566742275,
+            "U_singlet_GeV": -0.0584096957763347,
+            "U_triplet_GeV": -0.05841346384198587,
+            "determinants_Omega0_g": 302,
+            "determinants_Omega0_u": 278
+          },
+          {
+            "d_over_R": 3.0,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": 0.16240104977128175,
+            "dived": false,
+            "eps_ion_over_m1": -0.03156993530383592,
+            "U_ion_GeV": -5.464810946009868,
+            "U_singlet_GeV": -0.019552986271140216,
+            "U_triplet_GeV": -0.019554237648766737,
+            "determinants_Omega0_g": 302,
+            "determinants_Omega0_u": 278
+          },
+          {
+            "d_over_R": 4.0,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": 0.16240104977128197,
+            "dived": false,
+            "eps_ion_over_m1": 0.01852781275682717,
+            "U_ion_GeV": -1.6911055216822373,
+            "U_singlet_GeV": -0.0035110508426888787,
+            "U_triplet_GeV": -0.003511271487857681,
+            "determinants_Omega0_g": 302,
+            "determinants_Omega0_u": 278
+          },
+          {
+            "d_over_R": 6.0,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": 0.16240104977128242,
+            "dived": false,
+            "eps_ion_over_m1": 0.06701809133435412,
+            "U_ion_GeV": -0.32860432205913254,
+            "U_singlet_GeV": -0.000319543055474214,
+            "U_triplet_GeV": -0.00031956228555007904,
+            "determinants_Omega0_g": 302,
+            "determinants_Omega0_u": 278
+          },
+          {
+            "d_over_R": 8.0,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": 0.16240104977128222,
+            "dived": false,
+            "eps_ion_over_m1": 0.09095913637052,
+            "U_ion_GeV": -0.10349510114334576,
+            "U_singlet_GeV": -5.9960243457835016e-05,
+            "U_triplet_GeV": -5.9963655894834655e-05,
+            "determinants_Omega0_g": 302,
+            "determinants_Omega0_u": 278
+          }
+        ]
+      },
+      "shell_R18": {
+        "curve": [
+          {
+            "d_over_R": 2.0,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": -0.8903360700474214,
+            "dived": true,
+            "eps_ion_over_m1": null,
+            "U_ion_GeV": null,
+            "U_singlet_GeV": null,
+            "U_triplet_GeV": null
+          },
+          {
+            "d_over_R": 2.1,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": -0.8903332142578858,
+            "dived": true,
+            "eps_ion_over_m1": null,
+            "U_ion_GeV": null,
+            "U_singlet_GeV": null,
+            "U_triplet_GeV": null
+          },
+          {
+            "d_over_R": 2.25,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": -0.8903286824225592,
+            "dived": true,
+            "eps_ion_over_m1": null,
+            "U_ion_GeV": null,
+            "U_singlet_GeV": null,
+            "U_triplet_GeV": null
+          },
+          {
+            "d_over_R": 2.5,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": -0.8903150956987202,
+            "dived": true,
+            "eps_ion_over_m1": null,
+            "U_ion_GeV": null,
+            "U_singlet_GeV": null,
+            "U_triplet_GeV": null
+          },
+          {
+            "d_over_R": 3.0,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": -0.8902890692784196,
+            "dived": true,
+            "eps_ion_over_m1": null,
+            "U_ion_GeV": null,
+            "U_singlet_GeV": null,
+            "U_triplet_GeV": null
+          },
+          {
+            "d_over_R": 4.0,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": -0.890285433154907,
+            "dived": true,
+            "eps_ion_over_m1": null,
+            "U_ion_GeV": null,
+            "U_singlet_GeV": null,
+            "U_triplet_GeV": null
+          },
+          {
+            "d_over_R": 6.0,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": -0.8902837311265013,
+            "dived": true,
+            "eps_ion_over_m1": null,
+            "U_ion_GeV": null,
+            "U_singlet_GeV": null,
+            "U_triplet_GeV": null
+          },
+          {
+            "d_over_R": 8.0,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": -0.8902837308341186,
+            "dived": true,
+            "eps_ion_over_m1": null,
+            "U_ion_GeV": null,
+            "U_singlet_GeV": null,
+            "U_triplet_GeV": null
+          }
+        ]
+      },
+      "shell_R36": {
+        "curve": [
+          {
+            "d_over_R": 2.0,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": 0.05186846815642241,
+            "dived": false,
+            "eps_ion_over_m1": -0.760528795259426,
+            "U_ion_GeV": -504.8667284571059,
+            "U_singlet_GeV": -219.92440097107163,
+            "U_triplet_GeV": -220.2032886964537,
+            "determinants_Omega0_g": 648,
+            "determinants_Omega0_u": 614
+          },
+          {
+            "d_over_R": 2.1,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": 0.051868546741042,
+            "dived": false,
+            "eps_ion_over_m1": -0.7099920296407167,
+            "U_ion_GeV": -463.04880108057466,
+            "U_singlet_GeV": -187.84923734411126,
+            "U_triplet_GeV": -188.17068757448416,
+            "determinants_Omega0_g": 648,
+            "determinants_Omega0_u": 614
+          },
+          {
+            "d_over_R": 2.25,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": 0.051870011834135296,
+            "dived": false,
+            "eps_ion_over_m1": -0.6284243565386388,
+            "U_ion_GeV": -386.0156266332353,
+            "U_singlet_GeV": -136.1323086832362,
+            "U_triplet_GeV": -136.27768600273663,
+            "determinants_Omega0_g": 648,
+            "determinants_Omega0_u": 614
+          },
+          {
+            "d_over_R": 2.5,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": 0.051875657607806186,
+            "dived": false,
+            "eps_ion_over_m1": -0.5021393226495384,
+            "U_ion_GeV": -260.0391370526836,
+            "U_singlet_GeV": -76.7832734513901,
+            "U_triplet_GeV": -76.78429735906434,
+            "determinants_Omega0_g": 648,
+            "determinants_Omega0_u": 614
+          },
+          {
+            "d_over_R": 3.0,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": 0.051883146583630156,
+            "dived": false,
+            "eps_ion_over_m1": -0.3595398056810809,
+            "U_ion_GeV": -141.3149839526221,
+            "U_singlet_GeV": -28.80322332847762,
+            "U_triplet_GeV": -28.803284184911597,
+            "determinants_Omega0_g": 648,
+            "determinants_Omega0_u": 614
+          },
+          {
+            "d_over_R": 4.0,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": 0.05188375238855944,
+            "dived": false,
+            "eps_ion_over_m1": -0.22769994826540174,
+            "U_ion_GeV": -62.51096764760847,
+            "U_singlet_GeV": -3.193833282181757,
+            "U_triplet_GeV": -3.193845955270919,
+            "determinants_Omega0_g": 648,
+            "determinants_Omega0_u": 614
+          },
+          {
+            "d_over_R": 6.0,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": 0.051884016687813804,
+            "dived": false,
+            "eps_ion_over_m1": -0.11923975679508592,
+            "U_ion_GeV": -18.77593800212736,
+            "U_singlet_GeV": -0.20026503832576426,
+            "U_triplet_GeV": -0.2002661668138589,
+            "determinants_Omega0_g": 648,
+            "determinants_Omega0_u": 614
+          },
+          {
+            "d_over_R": 8.0,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": 0.05188401674626853,
+            "dived": false,
+            "eps_ion_over_m1": -0.07180903457750198,
+            "U_ion_GeV": -7.10728531898909,
+            "U_singlet_GeV": -0.0347409637266316,
+            "U_triplet_GeV": -0.03474116223490392,
+            "determinants_Omega0_g": 648,
+            "determinants_Omega0_u": 614
+          }
+        ]
+      },
+      "ball_R137": {
+        "curve": [
+          {
+            "d_over_R": 2.0,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": 0.6303753840097318,
+            "dived": false,
+            "eps_ion_over_m1": 0.49757285375515536,
+            "U_ion_GeV": -11.65452530887197,
+            "U_singlet_GeV": -0.0647042392356717,
+            "U_triplet_GeV": -0.06470459769626624,
+            "determinants_Omega0_g": 302,
+            "determinants_Omega0_u": 278
+          },
+          {
+            "d_over_R": 2.1,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": 0.6303753840097318,
+            "dived": false,
+            "eps_ion_over_m1": 0.5048489574654929,
+            "U_ion_GeV": -9.671287365889208,
+            "U_singlet_GeV": -0.04808163505218288,
+            "U_triplet_GeV": -0.04808190199831475,
+            "determinants_Omega0_g": 302,
+            "determinants_Omega0_u": 278
+          },
+          {
+            "d_over_R": 2.25,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": 0.6303753840097321,
+            "dived": false,
+            "eps_ion_over_m1": 0.5143052804168706,
+            "U_ion_GeV": -7.394693102187655,
+            "U_singlet_GeV": -0.03164443843062248,
+            "U_triplet_GeV": -0.031644614405856863,
+            "determinants_Omega0_g": 302,
+            "determinants_Omega0_u": 278
+          },
+          {
+            "d_over_R": 2.5,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": 0.6303753840097321,
+            "dived": false,
+            "eps_ion_over_m1": 0.5270962089851214,
+            "U_ion_GeV": -4.879346478521896,
+            "U_singlet_GeV": -0.016743235881577778,
+            "U_triplet_GeV": -0.016743329040391774,
+            "determinants_Omega0_g": 302,
+            "determinants_Omega0_u": 278
+          },
+          {
+            "d_over_R": 3.0,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": 0.6303753840097329,
+            "dived": false,
+            "eps_ion_over_m1": 0.5454500564174449,
+            "U_ion_GeV": -2.3551446731035206,
+            "U_singlet_GeV": -0.005584793937724042,
+            "U_triplet_GeV": -0.005584824962240331,
+            "determinants_Omega0_g": 302,
+            "determinants_Omega0_u": 278
+          },
+          {
+            "d_over_R": 4.0,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": 0.6303753840097318,
+            "dived": false,
+            "eps_ion_over_m1": 0.5673675174168671,
+            "U_ion_GeV": -0.7371648528007382,
+            "U_singlet_GeV": -0.000992166913356407,
+            "U_triplet_GeV": -0.0009921723989683717,
+            "determinants_Omega0_g": 302,
+            "determinants_Omega0_u": 278
+          },
+          {
+            "d_over_R": 6.0,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": 0.6303753840097323,
+            "dived": false,
+            "eps_ion_over_m1": 0.5886019562388178,
+            "U_ion_GeV": -0.14371829870739317,
+            "U_singlet_GeV": -8.743509354036672e-05,
+            "U_triplet_GeV": -8.743557249057954e-05,
+            "determinants_Omega0_g": 302,
+            "determinants_Omega0_u": 278
+          },
+          {
+            "d_over_R": 8.0,
+            "basis_level": 1,
+            "n_positive_spinors": 96,
+            "eps_atom_counterpoise_over_m1": 0.6303753840097321,
+            "dived": false,
+            "eps_ion_over_m1": 0.5990869824186091,
+            "U_ion_GeV": -0.045284868436332865,
+            "U_singlet_GeV": -1.5717427890443725e-05,
+            "U_triplet_GeV": -1.5717513155572016e-05,
+            "determinants_Omega0_g": 302,
+            "determinants_Omega0_u": 278
+          }
+        ]
+      },
+      "shell_R137": {
+        "curve": [
+          {
+            "d_over_R": 2.0,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": 0.7502033122442534,
+            "dived": false,
+            "eps_ion_over_m1": 0.5350745808291673,
+            "U_ion_GeV": -135.1438270496365,
+            "U_singlet_GeV": -63.15107310488878,
+            "U_triplet_GeV": -63.23989023650613,
+            "determinants_Omega0_g": 648,
+            "determinants_Omega0_u": 614
+          },
+          {
+            "d_over_R": 2.1,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": 0.7502032664720325,
+            "dived": false,
+            "eps_ion_over_m1": 0.5485051350613358,
+            "U_ion_GeV": -123.92884466557582,
+            "U_singlet_GeV": -54.56025577450605,
+            "U_triplet_GeV": -54.66583082259888,
+            "determinants_Omega0_g": 648,
+            "determinants_Omega0_u": 614
+          },
+          {
+            "d_over_R": 2.25,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": 0.7502033954433074,
+            "dived": false,
+            "eps_ion_over_m1": 0.5702057908629482,
+            "U_ion_GeV": -103.28594458343416,
+            "U_singlet_GeV": -40.79953591184593,
+            "U_triplet_GeV": -40.843287451392875,
+            "determinants_Omega0_g": 648,
+            "determinants_Omega0_u": 614
+          },
+          {
+            "d_over_R": 2.5,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": 0.7502038811104954,
+            "dived": false,
+            "eps_ion_over_m1": 0.6026466241562896,
+            "U_ion_GeV": -71.29646937291461,
+            "U_singlet_GeV": -25.090753537215626,
+            "U_triplet_GeV": -25.090445756901726,
+            "determinants_Omega0_g": 648,
+            "determinants_Omega0_u": 614
+          },
+          {
+            "d_over_R": 3.0,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": 0.7502041872248911,
+            "dived": false,
+            "eps_ion_over_m1": 0.6403278480302502,
+            "U_ion_GeV": -39.78166207663289,
+            "U_singlet_GeV": -11.84440802277084,
+            "U_triplet_GeV": -11.844416936016316,
+            "determinants_Omega0_g": 648,
+            "determinants_Omega0_u": 614
+          },
+          {
+            "d_over_R": 4.0,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": 0.7502041890504033,
+            "dived": false,
+            "eps_ion_over_m1": 0.675022899456372,
+            "U_ion_GeV": -18.997299354550698,
+            "U_singlet_GeV": -2.8824930461264846,
+            "U_triplet_GeV": -2.8824930561677857,
+            "determinants_Omega0_g": 648,
+            "determinants_Omega0_u": 614
+          },
+          {
+            "d_over_R": 6.0,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": 0.7502041893438803,
+            "dived": false,
+            "eps_ion_over_m1": 0.7040393685858714,
+            "U_ion_GeV": -6.730807779349243,
+            "U_singlet_GeV": -0.10275801505170434,
+            "U_triplet_GeV": -0.10275801800900541,
+            "determinants_Omega0_g": 648,
+            "determinants_Omega0_u": 614
+          },
+          {
+            "d_over_R": 8.0,
+            "basis_level": 1,
+            "n_positive_spinors": 136,
+            "eps_atom_counterpoise_over_m1": 0.7502041893440804,
+            "dived": false,
+            "eps_ion_over_m1": 0.7169611878146661,
+            "U_ion_GeV": -2.9771847758732517,
+            "U_singlet_GeV": -0.016742789053034862,
+            "U_triplet_GeV": -0.016742789641564088,
+            "determinants_Omega0_g": 648,
+            "determinants_Omega0_u": 614
+          }
+        ]
+      }
+    }
+  },
+  "screened_neutral_diatomics": [
+    {
+      "profile": "ball",
+      "R": 30,
+      "d_over_R": 2,
+      "basis_level": 0,
+      "spectator_fraction": 0.5,
+      "eps_reference_atom_over_m1": 0.1814394579779755,
+      "eps_reference_dimer_over_m1": -0.11808467182820309,
+      "eps_atom_counterpoise_over_m1": -0.6596377322393502,
+      "n_positive_spinors": 44,
+      "U_singlet_GeV": -0.6457966971539775,
+      "determinants_Omega0_g": 70,
+      "U_triplet_GeV": -0.6461153528907748,
+      "determinants_Omega0_u": 59
+    },
+    {
+      "profile": "ball",
+      "R": 30,
+      "d_over_R": 2,
+      "basis_level": 1,
+      "spectator_fraction": 0.5,
+      "eps_reference_atom_over_m1": 0.181251421074168,
+      "eps_reference_dimer_over_m1": -0.1252301474795099,
+      "eps_atom_counterpoise_over_m1": -0.6596380786009173,
+      "n_positive_spinors": 96,
+      "U_singlet_GeV": -0.6361149710331637,
+      "determinants_Omega0_g": 302,
+      "U_triplet_GeV": -0.6364276446235162,
+      "determinants_Omega0_u": 278
+    },
+    {
+      "profile": "ball",
+      "R": 30,
+      "d_over_R": 2.25,
+      "basis_level": 1,
+      "spectator_fraction": 0.5,
+      "eps_reference_atom_over_m1": 0.18125142113357898,
+      "eps_reference_dimer_over_m1": -0.08530300115802097,
+      "eps_atom_counterpoise_over_m1": -0.6596380786012187,
+      "n_positive_spinors": 96,
+      "U_singlet_GeV": -0.31120256195055207,
+      "determinants_Omega0_g": 302,
+      "U_triplet_GeV": -0.31135533737353116,
+      "determinants_Omega0_u": 278
+    },
+    {
+      "profile": "ball",
+      "R": 30,
+      "d_over_R": 2.5,
+      "basis_level": 1,
+      "spectator_fraction": 0.5,
+      "eps_reference_atom_over_m1": 0.18125142113444445,
+      "eps_reference_dimer_over_m1": -0.055290334834071565,
+      "eps_atom_counterpoise_over_m1": -0.6596380786012267,
+      "n_positive_spinors": 96,
+      "U_singlet_GeV": -0.16483372310557853,
+      "determinants_Omega0_g": 302,
+      "U_triplet_GeV": -0.1649142809160009,
+      "determinants_Omega0_u": 278
+    },
+    {
+      "profile": "ball",
+      "R": 30,
+      "d_over_R": 3,
+      "basis_level": 1,
+      "spectator_fraction": 0.5,
+      "eps_reference_atom_over_m1": 0.18125142113445017,
+      "eps_reference_dimer_over_m1": -0.012828653708073463,
+      "eps_atom_counterpoise_over_m1": -0.6596380786012268,
+      "n_positive_spinors": 96,
+      "U_singlet_GeV": -0.055197537797480045,
+      "determinants_Omega0_g": 302,
+      "U_triplet_GeV": -0.055224206638282425,
+      "determinants_Omega0_u": 278
+    },
+    {
+      "profile": "ball",
+      "R": 30,
+      "d_over_R": 3.5,
+      "basis_level": 1,
+      "spectator_fraction": 0.5,
+      "eps_reference_atom_over_m1": 0.1812514211344501,
+      "eps_reference_dimer_over_m1": 0.016144056378193546,
+      "eps_atom_counterpoise_over_m1": -0.6596380786012265,
+      "n_positive_spinors": 96,
+      "U_singlet_GeV": -0.021987642546933417,
+      "determinants_Omega0_g": 302,
+      "U_triplet_GeV": -0.02199813743322676,
+      "determinants_Omega0_u": 278
+    },
+    {
+      "profile": "ball",
+      "R": 30,
+      "d_over_R": 4,
+      "basis_level": 1,
+      "spectator_fraction": 0.5,
+      "eps_reference_atom_over_m1": 0.18125142113444986,
+      "eps_reference_dimer_over_m1": 0.03737037380432672,
+      "eps_atom_counterpoise_over_m1": -0.6596380786012269,
+      "n_positive_spinors": 96,
+      "U_singlet_GeV": -0.00993969815296647,
+      "determinants_Omega0_g": 302,
+      "U_triplet_GeV": -0.009944383381171873,
+      "determinants_Omega0_u": 278
+    },
+    {
+      "profile": "ball",
+      "R": 30,
+      "d_over_R": 5,
+      "basis_level": 1,
+      "spectator_fraction": 0.5,
+      "eps_reference_atom_over_m1": 0.18125142113445009,
+      "eps_reference_dimer_over_m1": 0.06659759117430221,
+      "eps_atom_counterpoise_over_m1": -0.659638078601227,
+      "n_positive_spinors": 96,
+      "U_singlet_GeV": -0.0026591894988076126,
+      "determinants_Omega0_g": 302,
+      "U_triplet_GeV": -0.0026604097726895537,
+      "determinants_Omega0_u": 278
+    },
+    {
+      "profile": "ball",
+      "R": 30,
+      "d_over_R": 6,
+      "basis_level": 1,
+      "spectator_fraction": 0.5,
+      "eps_reference_atom_over_m1": 0.18125142113445003,
+      "eps_reference_dimer_over_m1": 0.08586872660821449,
+      "eps_atom_counterpoise_over_m1": -0.6596380786012264,
+      "n_positive_spinors": 96,
+      "U_singlet_GeV": -0.0009143762338958972,
+      "determinants_Omega0_g": 302,
+      "U_triplet_GeV": -0.0009147834221789886,
+      "determinants_Omega0_u": 278
+    },
+    {
+      "profile": "ball",
+      "R": 30,
+      "d_over_R": 8,
+      "basis_level": 1,
+      "spectator_fraction": 0.5,
+      "eps_reference_atom_over_m1": 0.1812514211344502,
+      "eps_reference_dimer_over_m1": 0.10980969008765454,
+      "eps_atom_counterpoise_over_m1": -0.6596380786012255,
+      "n_positive_spinors": 96,
+      "U_singlet_GeV": -0.000174039192765707,
+      "determinants_Omega0_g": 302,
+      "U_triplet_GeV": -0.00017411140233736244,
+      "determinants_Omega0_u": 278
+    },
+    {
+      "profile": "ball",
+      "R": 30,
+      "d_over_R": 2,
+      "basis_level": 1,
+      "spectator_fraction": 1.0,
+      "eps_reference_atom_over_m1": 1.0050045544386743,
+      "eps_reference_dimer_over_m1": 1.0050045544386699,
+      "eps_atom_counterpoise_over_m1": -0.659643768814196,
+      "n_positive_spinors": 96,
+      "U_singlet_GeV": -0.629249346324745,
+      "determinants_Omega0_g": 302,
+      "U_triplet_GeV": -0.6295604192408377,
+      "determinants_Omega0_u": 278
+    },
+    {
+      "profile": "shell",
+      "R": 18,
+      "d_over_R": 2,
+      "basis_level": 0,
+      "spectator_fraction": 0.5,
+      "eps_reference_atom_over_m1": 0.060683716032825866,
+      "eps_reference_dimer_over_m1": -0.5992863965467323,
+      "eps_atom_counterpoise_over_m1": -0.8886590887798589,
+      "n_positive_spinors": 44,
+      "U_singlet_GeV": -140.8142906969766,
+      "determinants_Omega0_g": 70,
+      "U_triplet_GeV": -140.8082895634398,
+      "determinants_Omega0_u": 59
+    },
+    {
+      "profile": "shell",
+      "R": 18,
+      "d_over_R": 2,
+      "basis_level": 1,
+      "spectator_fraction": 0.5,
+      "eps_reference_atom_over_m1": 0.060069220703567607,
+      "eps_reference_dimer_over_m1": -0.7292954375114271,
+      "eps_atom_counterpoise_over_m1": -0.8903379065521174,
+      "n_positive_spinors": 136,
+      "U_singlet_GeV": -394.9579081806318,
+      "determinants_Omega0_g": 648,
+      "U_triplet_GeV": -395.7030433957012,
+      "determinants_Omega0_u": 614
+    },
+    {
+      "profile": "shell",
+      "R": 18,
+      "d_over_R": 2.25,
+      "basis_level": 1,
+      "spectator_fraction": 0.5,
+      "eps_reference_atom_over_m1": 0.060075285216814475,
+      "eps_reference_dimer_over_m1": -0.6029482258928726,
+      "eps_atom_counterpoise_over_m1": -0.8903304892826589,
+      "n_positive_spinors": 136,
+      "U_singlet_GeV": -232.1698103382411,
+      "determinants_Omega0_g": 648,
+      "U_triplet_GeV": -232.4897215160156,
+      "determinants_Omega0_u": 614
+    },
+    {
+      "profile": "shell",
+      "R": 18,
+      "d_over_R": 2.5,
+      "basis_level": 1,
+      "spectator_fraction": 0.5,
+      "eps_reference_atom_over_m1": 0.060080043233641155,
+      "eps_reference_dimer_over_m1": -0.48112502169065935,
+      "eps_atom_counterpoise_over_m1": -0.8903169017621959,
+      "n_positive_spinors": 136,
+      "U_singlet_GeV": -117.69520172844078,
+      "determinants_Omega0_g": 648,
+      "U_triplet_GeV": -117.70121967590048,
+      "determinants_Omega0_u": 614
+    },
+    {
+      "profile": "shell",
+      "R": 18,
+      "d_over_R": 3,
+      "basis_level": 1,
+      "spectator_fraction": 0.5,
+      "eps_reference_atom_over_m1": 0.06009489853090757,
+      "eps_reference_dimer_over_m1": -0.3333077633713536,
+      "eps_atom_counterpoise_over_m1": -0.890290912888106,
+      "n_positive_spinors": 136,
+      "U_singlet_GeV": -33.5360510319167,
+      "determinants_Omega0_g": 648,
+      "U_triplet_GeV": -33.53699515151454,
+      "determinants_Omega0_u": 614
+    },
+    {
+      "profile": "shell",
+      "R": 18,
+      "d_over_R": 4,
+      "basis_level": 1,
+      "spectator_fraction": 0.5,
+      "eps_reference_atom_over_m1": 0.06009827992374223,
+      "eps_reference_dimer_over_m1": -0.2059964868116977,
+      "eps_atom_counterpoise_over_m1": -0.8902872534200543,
+      "n_positive_spinors": 136,
+      "U_singlet_GeV": -3.8343484035042175,
+      "determinants_Omega0_g": 648,
+      "U_triplet_GeV": -3.8346073420787996,
+      "determinants_Omega0_u": 614
+    },
+    {
+      "profile": "shell",
+      "R": 18,
+      "d_over_R": 6,
+      "basis_level": 1,
+      "spectator_fraction": 0.5,
+      "eps_reference_atom_over_m1": 0.06009992421725708,
+      "eps_reference_dimer_over_m1": -0.1051897943062691,
+      "eps_atom_counterpoise_over_m1": -0.8902855419431268,
+      "n_positive_spinors": 136,
+      "U_singlet_GeV": -0.3022941539710944,
+      "determinants_Omega0_g": 648,
+      "U_triplet_GeV": -0.30231673896097266,
+      "determinants_Omega0_u": 614
+    },
+    {
+      "profile": "shell",
+      "R": 18,
+      "d_over_R": 8,
+      "basis_level": 1,
+      "spectator_fraction": 0.5,
+      "eps_reference_atom_over_m1": 0.0600999245632452,
+      "eps_reference_dimer_over_m1": -0.0610794999188786,
+      "eps_atom_counterpoise_over_m1": -0.8902855415897424,
+      "n_positive_spinors": 136,
+      "U_singlet_GeV": -0.05312727916920168,
+      "determinants_Omega0_g": 648,
+      "U_triplet_GeV": -0.05313124012076842,
+      "determinants_Omega0_u": 614
+    },
+    {
+      "profile": "shell",
+      "R": 18,
+      "d_over_R": 2,
+      "basis_level": 1,
+      "spectator_fraction": 1.0,
+      "eps_reference_atom_over_m1": 1.0014494300255736,
+      "eps_reference_dimer_over_m1": 1.0014494300255739,
+      "eps_atom_counterpoise_over_m1": -0.890342136779619,
+      "n_positive_spinors": 136,
+      "U_singlet_GeV": -395.15370681458404,
+      "determinants_Omega0_g": 648,
+      "U_triplet_GeV": -395.9010631447719,
+      "determinants_Omega0_u": 614
+    },
+    {
+      "profile": "shell",
+      "R": 36,
+      "d_over_R": 2,
+      "basis_level": 0,
+      "spectator_fraction": 0.5,
+      "eps_reference_atom_over_m1": 0.5278251658851458,
+      "eps_reference_dimer_over_m1": 0.19693999018882039,
+      "eps_atom_counterpoise_over_m1": 0.05271460116909005,
+      "n_positive_spinors": 44,
+      "U_singlet_GeV": -73.09718482166467,
+      "determinants_Omega0_g": 70,
+      "U_triplet_GeV": -73.15703763745057,
+      "determinants_Omega0_u": 59
+    },
+    {
+      "profile": "shell",
+      "R": 36,
+      "d_over_R": 2,
+      "basis_level": 1,
+      "spectator_fraction": 0.5,
+      "eps_reference_atom_over_m1": 0.5274108469731885,
+      "eps_reference_dimer_over_m1": 0.1251530705801971,
+      "eps_atom_counterpoise_over_m1": 0.05186842873813965,
+      "n_positive_spinors": 136,
+      "U_singlet_GeV": -219.9176508499997,
+      "determinants_Omega0_g": 648,
+      "U_triplet_GeV": -220.19662084387932,
+      "determinants_Omega0_u": 614
+    },
+    {
+      "profile": "shell",
+      "R": 36,
+      "d_over_R": 3,
+      "basis_level": 1,
+      "spectator_fraction": 0.5,
+      "eps_reference_atom_over_m1": 0.5274227342733258,
+      "eps_reference_dimer_over_m1": 0.3254655994490583,
+      "eps_atom_counterpoise_over_m1": 0.051883108301262415,
+      "n_positive_spinors": 136,
+      "U_singlet_GeV": -28.80140735704456,
+      "determinants_Omega0_g": 648,
+      "U_triplet_GeV": -28.80146817731688,
+      "determinants_Omega0_u": 614
+    },
+    {
+      "profile": "shell",
+      "R": 36,
+      "d_over_R": 2,
+      "basis_level": 1,
+      "spectator_fraction": 1.0,
+      "eps_reference_atom_over_m1": 1.0003625543894776,
+      "eps_reference_dimer_over_m1": 1.000362554389476,
+      "eps_atom_counterpoise_over_m1": 0.051868320385698656,
+      "n_positive_spinors": 136,
+      "U_singlet_GeV": -219.92955236825495,
+      "determinants_Omega0_g": 648,
+      "U_triplet_GeV": -220.20860634730406,
+      "determinants_Omega0_u": 614
+    }
+  ],
+  "crystal_bands": {
+    "fcc_contact_bloch_grid": [
+      {
+        "profile": "shell",
+        "R_over_lambda": 18.0,
+        "d_over_R": 2.0,
+        "primitive_grid": 15,
+        "positive_band_m1": {
+          "Gamma": 1.0257060271875502,
+          "X": 1.0264817221362486,
+          "L": 1.0262767091105511
+        }
+      },
+      {
+        "profile": "shell",
+        "R_over_lambda": 18.0,
+        "d_over_R": 2.0,
+        "primitive_grid": 23,
+        "positive_band_m1": {
+          "Gamma": 1.0251704374087323,
+          "X": 1.0258697889403863,
+          "L": 1.0256852962489753
+        }
+      },
+      {
+        "profile": "shell",
+        "R_over_lambda": 18.0,
+        "d_over_R": 2.0,
+        "primitive_grid": 31,
+        "positive_band_m1": {
+          "Gamma": 1.0253132733734136,
+          "X": 1.0260084248783947,
+          "L": 1.0258250255935686
+        }
+      },
+      {
+        "profile": "shell",
+        "R_over_lambda": 36.0,
+        "d_over_R": 2.0,
+        "primitive_grid": 15,
+        "positive_band_m1": {
+          "Gamma": 1.0070524517384714,
+          "X": 1.007175245501313,
+          "L": 1.007144024159925
+        }
+      },
+      {
+        "profile": "shell",
+        "R_over_lambda": 36.0,
+        "d_over_R": 2.0,
+        "primitive_grid": 23,
+        "positive_band_m1": {
+          "Gamma": 1.0067806053107453,
+          "X": 1.0068800254990677,
+          "L": 1.006854469753611
+        }
+      },
+      {
+        "profile": "shell",
+        "R_over_lambda": 36.0,
+        "d_over_R": 2.0,
+        "primitive_grid": 31,
+        "positive_band_m1": {
+          "Gamma": 1.0068484626944747,
+          "X": 1.0069461463945146,
+          "L": 1.0069210010145822
+        }
+      },
+      {
+        "profile": "ball",
+        "R_over_lambda": 60.0,
+        "d_over_R": 2.0,
+        "primitive_grid": 15,
+        "positive_band_m1": {
+          "Gamma": 0.9279975737161085,
+          "X": 0.9279975737499021,
+          "L": 0.9279975737429516
+        }
+      },
+      {
+        "profile": "ball",
+        "R_over_lambda": 60.0,
+        "d_over_R": 2.0,
+        "primitive_grid": 23,
+        "positive_band_m1": {
+          "Gamma": 0.927997573716083,
+          "X": 0.9279975737478867,
+          "L": 0.9279975737399337
+        }
+      },
+      {
+        "profile": "ball",
+        "R_over_lambda": 60.0,
+        "d_over_R": 2.0,
+        "primitive_grid": 31,
+        "positive_band_m1": {
+          "Gamma": 0.9279975737160601,
+          "X": 0.9279975737478687,
+          "L": 0.9279975737399206
+        }
+      }
+    ],
+    "model": "fcc array of finite spherical cores, each with a static uniform compensating cloud of equal-cell volume",
+    "units": "hbar=c=m1=1; constituent-mass densities use 10 TeV per unit of core charge",
+    "potential_zero": "outside each neutral site; finite crystallite of complete spherical charges",
+    "amplitude": "test magtron added to neutral matter; exchange, correlation and surface charge rearrangement omitted",
+    "spherical_edges": "first kappa=-1 matter roots with F(L)=0 and G(L)=0 by radial finite-volume Dirac Schur complement",
+    "periodic_bounds": "all fcc Bloch momenta and bands, independent of the spherical edge approximation",
+    "domain": "d >= 2 R_N; no crossing in this model before rigid cores touch",
+    "free_cell_max_error_m1": 2.4344970483980433e-12,
+    "profiles": [
+      {
+        "profile": "ball",
+        "R_over_lambda": 30.0,
+        "Z": 1,
+        "frozen_1s_cloud": [
+          {
+            "d_over_R": 2.0,
+            "isolated_1s_energy_m1": -0.659636182103956,
+            "retained_1s_probability": 0.9999999999999983,
+            "sampled_fcc_field_enclosure_m1": [
+              -2.398081733190338e-14,
+              5.611408024586606
+            ],
+            "sufficient_gap_estimate_m1": 0.0,
+            "threshold_phase_over_pi": 20.481493272598524
+          },
+          {
+            "d_over_R": 3.0,
+            "isolated_1s_energy_m1": -0.659636182103956,
+            "retained_1s_probability": 0.9999999999999987,
+            "sampled_fcc_field_enclosure_m1": [
+              -1.0880185641326534e-14,
+              5.611397064783613
+            ],
+            "sufficient_gap_estimate_m1": 0.0,
+            "threshold_phase_over_pi": 20.48972587261228
+          },
+          {
+            "d_over_R": 8.0,
+            "isolated_1s_energy_m1": -0.659636182103956,
+            "retained_1s_probability": 0.9999999999999989,
+            "sampled_fcc_field_enclosure_m1": [
+              -1.199040866595169e-14,
+              5.611437047960953
+            ],
+            "sufficient_gap_estimate_m1": 0.0,
+            "threshold_phase_over_pi": 20.496387906343205
+          }
+        ],
+        "all_nonoverlap_fcc_gap_at_least_m1": 0.28705001144999986,
+        "all_nonoverlap_matter_edge_above_vacuum_sea_by_m1": 0.28705001144999986,
+        "d_dive_fcc_over_R": null,
+        "pressure_at_dive_Pa": null,
+        "upper_density_at_contact_g_cm3": 5.895795912351705e+25,
+        "rows": [
+          {
+            "d_over_R": 2.0,
+            "number_density_fm3": 2875912.1357219624,
+            "constituent_mass_density_g_cm3": 5.895795912351705e+25,
+            "fcc_potential_bounds_m1": [
+              -0.1632443132858931,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.8367556867141069,
+            "fcc_branch_gap_lower_bound_m1": 1.8367556867141068,
+            "radial_refinement_change_m1": 2.0749257413354982e-06,
+            "sphere_neumann_edge_m1": 0.8639438858312458,
+            "sphere_dirichlet_edge_m1": 0.863943907868094,
+            "sphere_width_GeV": 3.3055272352644494e-05
+          },
+          {
+            "d_over_R": 2.25,
+            "number_density_fm3": 2019845.011645604,
+            "constituent_mass_density_g_cm3": 4.140805908263476e+25,
+            "fcc_potential_bounds_m1": [
+              -0.3354338327596825,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.6645661672403175,
+            "fcc_branch_gap_lower_bound_m1": 1.6645661672403174,
+            "radial_refinement_change_m1": 3.840790332554356e-06,
+            "sphere_neumann_edge_m1": 0.7015241800891061,
+            "sphere_dirichlet_edge_m1": 0.7015241800892742,
+            "sphere_width_GeV": 2.5213164889237305e-10
+          },
+          {
+            "d_over_R": 2.5,
+            "number_density_fm3": 1472467.0134896447,
+            "constituent_mass_density_g_cm3": 3.018647507124073e+25,
+            "fcc_potential_bounds_m1": [
+              -0.4731854483387145,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.5268145516612854,
+            "fcc_branch_gap_lower_bound_m1": 1.5268145516612854,
+            "radial_refinement_change_m1": 4.920739076541558e-06,
+            "sphere_neumann_edge_m1": 0.5688412851302309,
+            "sphere_dirichlet_edge_m1": 0.5688412851301891,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 3.0,
+            "number_density_fm3": 852122.1142879893,
+            "constituent_mass_density_g_cm3": 1.7469024925486536e+25,
+            "fcc_potential_bounds_m1": [
+              -0.6798128717072621,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.3201871282927379,
+            "fcc_branch_gap_lower_bound_m1": 1.320187128292738,
+            "radial_refinement_change_m1": 6.205809434667309e-06,
+            "sphere_neumann_edge_m1": 0.3673005663482214,
+            "sphere_dirichlet_edge_m1": 0.367300566348241,
+            "sphere_width_GeV": 2.939315457695102e-11
+          },
+          {
+            "d_over_R": 4.0,
+            "number_density_fm3": 359489.0169652453,
+            "constituent_mass_density_g_cm3": 7.369744890439631e+24,
+            "fcc_potential_bounds_m1": [
+              -0.9380971509179465,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.06190284908205346,
+            "fcc_branch_gap_lower_bound_m1": 1.0619028490820535,
+            "radial_refinement_change_m1": 7.2496782795306025e-06,
+            "sphere_neumann_edge_m1": 0.1126922261606247,
+            "sphere_dirichlet_edge_m1": 0.1126922261606176,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 6.0,
+            "number_density_fm3": 106515.26428599867,
+            "constituent_mass_density_g_cm3": 2.183628115685817e+24,
+            "fcc_potential_bounds_m1": [
+              -1.196381430128631,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": -0.19638143012863107,
+            "fcc_branch_gap_lower_bound_m1": 0.8036185698713689,
+            "radial_refinement_change_m1": 7.769615351843617e-06,
+            "sphere_neumann_edge_m1": -0.14380478368004554,
+            "sphere_dirichlet_edge_m1": -0.14380478368003288,
+            "sphere_width_GeV": 1.8984813721090177e-11
+          },
+          {
+            "d_over_R": 8.0,
+            "number_density_fm3": 44936.12712065566,
+            "constituent_mass_density_g_cm3": 9.212181113049539e+23,
+            "fcc_potential_bounds_m1": [
+              -1.3255235697339733,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": -0.32552356973397334,
+            "fcc_branch_gap_lower_bound_m1": 0.6744764302660267,
+            "radial_refinement_change_m1": 7.892450948232543e-06,
+            "sphere_neumann_edge_m1": -0.27252104640768676,
+            "sphere_dirichlet_edge_m1": -0.2725210464077284,
+            "sphere_width_GeV": 0.0
+          }
+        ]
+      },
+      {
+        "profile": "shell",
+        "R_over_lambda": 18.0,
+        "Z": 1,
+        "frozen_1s_cloud": [
+          {
+            "d_over_R": 2.0,
+            "isolated_1s_energy_m1": -0.8913504024132087,
+            "retained_1s_probability": 0.9987971978545921,
+            "sampled_fcc_field_enclosure_m1": [
+              -0.0014293351977849866,
+              2.2038221781255367
+            ],
+            "sufficient_gap_estimate_m1": 0.0,
+            "threshold_phase_over_pi": 10.521478827609966
+          },
+          {
+            "d_over_R": 3.0,
+            "isolated_1s_energy_m1": -0.8913504024132087,
+            "retained_1s_probability": 0.9999999999704999,
+            "sampled_fcc_field_enclosure_m1": [
+              -0.0009989245792445534,
+              2.2008828261174602
+            ],
+            "sufficient_gap_estimate_m1": 0.0,
+            "threshold_phase_over_pi": 11.423247169967714
+          },
+          {
+            "d_over_R": 8.0,
+            "isolated_1s_energy_m1": -0.8913504024132087,
+            "retained_1s_probability": 0.9999999999999992,
+            "sampled_fcc_field_enclosure_m1": [
+              -0.000998666315550123,
+              2.2008653823753366
+            ],
+            "sufficient_gap_estimate_m1": 0.0,
+            "threshold_phase_over_pi": 11.493738794252964
+          }
+        ],
+        "all_nonoverlap_fcc_gap_at_least_m1": 0.09672223494444454,
+        "all_nonoverlap_matter_edge_above_vacuum_sea_by_m1": 0.09672223494444454,
+        "d_dive_fcc_over_R": null,
+        "pressure_at_dive_Pa": null,
+        "upper_density_at_contact_g_cm3": 2.7295351446072707e+26,
+        "rows": [
+          {
+            "d_over_R": 2.0,
+            "number_density_fm3": 13314408.035749828,
+            "constituent_mass_density_g_cm3": 2.7295351446072707e+26,
+            "fcc_potential_bounds_m1": [
+              -0.21712204415492561,
+              0.6795650270512895
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.7828779558450744,
+            "fcc_branch_gap_lower_bound_m1": 1.1033129287937848,
+            "radial_refinement_change_m1": 9.024332762841425e-06,
+            "sphere_neumann_edge_m1": 1.0351980566534693,
+            "sphere_dirichlet_edge_m1": 1.1649536716165194,
+            "sphere_width_GeV": 194.63342244457516
+          },
+          {
+            "d_over_R": 2.25,
+            "number_density_fm3": 9351134.313174093,
+            "constituent_mass_density_g_cm3": 1.917039772344202e+26,
+            "fcc_potential_bounds_m1": [
+              -0.19299737258215605,
+              0.3925824945949736
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.8070026274178439,
+            "fcc_branch_gap_lower_bound_m1": 1.4144201328228703,
+            "radial_refinement_change_m1": 3.949342800457778e-06,
+            "sphere_neumann_edge_m1": 0.9762375482344391,
+            "sphere_dirichlet_edge_m1": 1.0092127075557544,
+            "sphere_width_GeV": 49.46273898197301
+          },
+          {
+            "d_over_R": 2.5,
+            "number_density_fm3": 6816976.914303915,
+            "constituent_mass_density_g_cm3": 1.3975219940389228e+26,
+            "fcc_potential_bounds_m1": [
+              -0.19779458455158397,
+              0.16299646862992057
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.8022054154484161,
+            "fcc_branch_gap_lower_bound_m1": 1.6392089468184954,
+            "radial_refinement_change_m1": 6.2043328480365645e-06,
+            "sphere_neumann_edge_m1": 0.9006131510063243,
+            "sphere_dirichlet_edge_m1": 0.9024364387540634,
+            "sphere_width_GeV": 2.7349316216086494
+          },
+          {
+            "d_over_R": 3.0,
+            "number_density_fm3": 3945009.7883703187,
+            "constituent_mass_density_g_cm3": 8.087511539577102e+25,
+            "fcc_potential_bounds_m1": [
+              -0.3901736890569555,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.6098263109430445,
+            "fcc_branch_gap_lower_bound_m1": 1.6098263109430446,
+            "radial_refinement_change_m1": 1.454573367920542e-05,
+            "sphere_neumann_edge_m1": 0.695055454758361,
+            "sphere_dirichlet_edge_m1": 0.6950556211582186,
+            "sphere_width_GeV": 0.0002495997865059607
+          },
+          {
+            "d_over_R": 4.0,
+            "number_density_fm3": 1664301.0044687286,
+            "constituent_mass_density_g_cm3": 3.4119189307590884e+25,
+            "fcc_potential_bounds_m1": [
+              -0.6999401222202735,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.30005987777972654,
+            "fcc_branch_gap_lower_bound_m1": 1.3000598777797265,
+            "radial_refinement_change_m1": 1.1408792967571024e-06,
+            "sphere_neumann_edge_m1": 0.3551819500884703,
+            "sphere_dirichlet_edge_m1": 0.355181950088479,
+            "sphere_width_GeV": 1.3072876114961218e-11
+          },
+          {
+            "d_over_R": 6.0,
+            "number_density_fm3": 493126.22354628984,
+            "constituent_mass_density_g_cm3": 1.0109389424471378e+25,
+            "fcc_potential_bounds_m1": [
+              -1.0684290575290192,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": -0.06842905752901918,
+            "fcc_branch_gap_lower_bound_m1": 0.9315709424709808,
+            "radial_refinement_change_m1": 3.969931230557444e-07,
+            "sphere_neumann_edge_m1": -0.04099515037241802,
+            "sphere_dirichlet_edge_m1": -0.04099515037236707,
+            "sphere_width_GeV": 7.642844690458617e-11
+          },
+          {
+            "d_over_R": 8.0,
+            "number_density_fm3": 208037.62555859107,
+            "constituent_mass_density_g_cm3": 4.2648986634488605e+24,
+            "fcc_potential_bounds_m1": [
+              -1.2685775361811118,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": -0.2685775361811118,
+            "fcc_branch_gap_lower_bound_m1": 0.7314224638188882,
+            "radial_refinement_change_m1": 3.803103848509792e-08,
+            "sphere_neumann_edge_m1": -0.24982647074149156,
+            "sphere_dirichlet_edge_m1": -0.2498264707413087,
+            "sphere_width_GeV": 2.742805982336449e-10
+          }
+        ]
+      },
+      {
+        "profile": "shell",
+        "R_over_lambda": 36.0,
+        "Z": 1,
+        "frozen_1s_cloud": [
+          {
+            "d_over_R": 2.0,
+            "isolated_1s_energy_m1": 0.051489277013560465,
+            "retained_1s_probability": 0.9997282904061943,
+            "sampled_fcc_field_enclosure_m1": [
+              -0.00035010232108279027,
+              1.1504726607702087
+            ],
+            "sufficient_gap_estimate_m1": 0.8491772369087085,
+            "threshold_phase_over_pi": 14.431093278905754
+          },
+          {
+            "d_over_R": 3.0,
+            "isolated_1s_energy_m1": 0.051489277013560465,
+            "retained_1s_probability": 0.999999999999998,
+            "sampled_fcc_field_enclosure_m1": [
+              -0.0002051108587326489,
+              1.1501281199411213
+            ],
+            "sufficient_gap_estimate_m1": 0.849666769200146,
+            "threshold_phase_over_pi": 14.4893843617393
+          },
+          {
+            "d_over_R": 8.0,
+            "isolated_1s_energy_m1": 0.051489277013560465,
+            "retained_1s_probability": 0.9999999999999986,
+            "sampled_fcc_field_enclosure_m1": [
+              -0.00020509974578408752,
+              1.150118606475923
+            ],
+            "sufficient_gap_estimate_m1": 0.8496762937782929,
+            "threshold_phase_over_pi": 14.496960808892469
+          }
+        ],
+        "all_nonoverlap_fcc_gap_at_least_m1": 1.0483611174722223,
+        "all_nonoverlap_matter_edge_above_vacuum_sea_by_m1": 1.0483611174722223,
+        "d_dive_fcc_over_R": null,
+        "pressure_at_dive_Pa": null,
+        "upper_density_at_contact_g_cm3": 3.4119189307590884e+25,
+        "rows": [
+          {
+            "d_over_R": 2.0,
+            "number_density_fm3": 1664301.0044687286,
+            "constituent_mass_density_g_cm3": 3.4119189307590884e+25,
+            "fcc_potential_bounds_m1": [
+              -0.10856102207746281,
+              0.33978251352564476
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.8914389779225372,
+            "fcc_branch_gap_lower_bound_m1": 1.5516564643968924,
+            "radial_refinement_change_m1": 4.244212177928475e-06,
+            "sphere_neumann_edge_m1": 1.0104002029085424,
+            "sphere_dirichlet_edge_m1": 1.0553138279152547,
+            "sphere_width_GeV": 67.37043751006854
+          },
+          {
+            "d_over_R": 2.25,
+            "number_density_fm3": 1168891.7891467616,
+            "constituent_mass_density_g_cm3": 2.3962997154302524e+25,
+            "fcc_potential_bounds_m1": [
+              -0.09649868629107802,
+              0.1962912472974868
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.903501313708922,
+            "fcc_branch_gap_lower_bound_m1": 1.7072100664114354,
+            "radial_refinement_change_m1": 2.363375663727574e-06,
+            "sphere_neumann_edge_m1": 0.9845266703919549,
+            "sphere_dirichlet_edge_m1": 0.9908131525001185,
+            "sphere_width_GeV": 9.429723162245441
+          },
+          {
+            "d_over_R": 2.5,
+            "number_density_fm3": 852122.1142879893,
+            "constituent_mass_density_g_cm3": 1.7469024925486536e+25,
+            "fcc_potential_bounds_m1": [
+              -0.09889729227579198,
+              0.08149823431496028
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.901102707724208,
+            "fcc_branch_gap_lower_bound_m1": 1.8196044734092478,
+            "radial_refinement_change_m1": 4.285963965511286e-06,
+            "sphere_neumann_edge_m1": 0.9414643678998954,
+            "sphere_dirichlet_edge_m1": 0.9415329325281857,
+            "sphere_width_GeV": 0.10284694243545278
+          },
+          {
+            "d_over_R": 3.0,
+            "number_density_fm3": 493126.22354628984,
+            "constituent_mass_density_g_cm3": 1.0109389424471378e+25,
+            "fcc_potential_bounds_m1": [
+              -0.19508684452847774,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.8049131554715223,
+            "fcc_branch_gap_lower_bound_m1": 1.8049131554715223,
+            "radial_refinement_change_m1": 9.611138101828232e-06,
+            "sphere_neumann_edge_m1": 0.8392952928445766,
+            "sphere_dirichlet_edge_m1": 0.8392952929263443,
+            "sphere_width_GeV": 1.2265155557855678e-07
+          },
+          {
+            "d_over_R": 4.0,
+            "number_density_fm3": 208037.62555859107,
+            "constituent_mass_density_g_cm3": 4.2648986634488605e+24,
+            "fcc_potential_bounds_m1": [
+              -0.34997006111013673,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.6500299388898633,
+            "fcc_branch_gap_lower_bound_m1": 1.6500299388898632,
+            "radial_refinement_change_m1": 7.485439834642449e-07,
+            "sphere_neumann_edge_m1": 0.6724175752656413,
+            "sphere_dirichlet_edge_m1": 0.6724175752656371,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 6.0,
+            "number_density_fm3": 61640.77794328623,
+            "constituent_mass_density_g_cm3": 1.2636736780589222e+24,
+            "fcc_potential_bounds_m1": [
+              -0.5342145287645096,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.4657854712354904,
+            "fcc_branch_gap_lower_bound_m1": 1.4657854712354905,
+            "radial_refinement_change_m1": 2.6471579062103956e-07,
+            "sphere_neumann_edge_m1": 0.4764909873822659,
+            "sphere_dirichlet_edge_m1": 0.4764909873822624,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 8.0,
+            "number_density_fm3": 26004.703194823884,
+            "constituent_mass_density_g_cm3": 5.3311233293110757e+23,
+            "fcc_potential_bounds_m1": [
+              -0.6342887680905559,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.3657112319094441,
+            "fcc_branch_gap_lower_bound_m1": 1.3657112319094442,
+            "radial_refinement_change_m1": 5.750183462716052e-08,
+            "sphere_neumann_edge_m1": 0.3722777835114069,
+            "sphere_dirichlet_edge_m1": 0.3722777835108319,
+            "sphere_width_GeV": 0.0
+          }
+        ]
+      },
+      {
+        "profile": "ball",
+        "R_over_lambda": 60.0,
+        "Z": 1,
+        "frozen_1s_cloud": [
+          {
+            "d_over_R": 2.0,
+            "isolated_1s_energy_m1": 0.16240105486539735,
+            "retained_1s_probability": 0.999999999999999,
+            "sampled_fcc_field_enclosure_m1": [
+              -2.220446049250313e-16,
+              3.487748737244193
+            ],
+            "sufficient_gap_estimate_m1": 0.0,
+            "threshold_phase_over_pi": 26.49354646887026
+          },
+          {
+            "d_over_R": 3.0,
+            "isolated_1s_energy_m1": 0.16240105486539735,
+            "retained_1s_probability": 0.9999999999999996,
+            "sampled_fcc_field_enclosure_m1": [
+              -1.1102230246251565e-16,
+              3.487742966193536
+            ],
+            "sufficient_gap_estimate_m1": 0.0,
+            "threshold_phase_over_pi": 26.495359311166183
+          },
+          {
+            "d_over_R": 8.0,
+            "isolated_1s_energy_m1": 0.16240105486539735,
+            "retained_1s_probability": 0.9999999999999996,
+            "sampled_fcc_field_enclosure_m1": [
+              -1.1102230246251565e-16,
+              3.4877804233934264
+            ],
+            "sufficient_gap_estimate_m1": 0.0,
+            "threshold_phase_over_pi": 26.498203470850104
+          }
+        ],
+        "all_nonoverlap_fcc_gap_at_least_m1": 1.143525005725,
+        "all_nonoverlap_matter_edge_above_vacuum_sea_by_m1": 1.143525005725,
+        "d_dive_fcc_over_R": null,
+        "pressure_at_dive_Pa": null,
+        "upper_density_at_contact_g_cm3": 7.369744890439631e+24,
+        "rows": [
+          {
+            "d_over_R": 2.0,
+            "number_density_fm3": 359489.0169652453,
+            "constituent_mass_density_g_cm3": 7.369744890439631e+24,
+            "fcc_potential_bounds_m1": [
+              -0.08162215664294654,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.9183778433570534,
+            "fcc_branch_gap_lower_bound_m1": 1.9183778433570535,
+            "radial_refinement_change_m1": 1.0380219200856189e-06,
+            "sphere_neumann_edge_m1": 0.9279972277205102,
+            "sphere_dirichlet_edge_m1": 0.9279972277327329,
+            "sphere_width_GeV": 1.833400098405491e-08
+          },
+          {
+            "d_over_R": 2.25,
+            "number_density_fm3": 252480.6264557005,
+            "constituent_mass_density_g_cm3": 5.176007385329345e+24,
+            "fcc_potential_bounds_m1": [
+              -0.16771691637984126,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.8322830836201587,
+            "fcc_branch_gap_lower_bound_m1": 1.8322830836201587,
+            "radial_refinement_change_m1": 1.9218201966486603e-06,
+            "sphere_neumann_edge_m1": 0.8453624371946673,
+            "sphere_dirichlet_edge_m1": 0.8453624371946693,
+            "sphere_width_GeV": 2.9976021664879227e-12
+          },
+          {
+            "d_over_R": 2.5,
+            "number_density_fm3": 184058.3766862056,
+            "constituent_mass_density_g_cm3": 3.773309383905091e+24,
+            "fcc_potential_bounds_m1": [
+              -0.23659272416935725,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.7634072758306427,
+            "fcc_branch_gap_lower_bound_m1": 1.7634072758306427,
+            "radial_refinement_change_m1": 2.4624365704273288e-06,
+            "sphere_neumann_edge_m1": 0.778282405007715,
+            "sphere_dirichlet_edge_m1": 0.7782824050077213,
+            "sphere_width_GeV": 9.492406860545088e-12
+          },
+          {
+            "d_over_R": 3.0,
+            "number_density_fm3": 106515.26428599867,
+            "constituent_mass_density_g_cm3": 2.183628115685817e+24,
+            "fcc_potential_bounds_m1": [
+              -0.33990643585363106,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.660093564146369,
+            "fcc_branch_gap_lower_bound_m1": 1.660093564146369,
+            "radial_refinement_change_m1": 3.105813715986727e-06,
+            "sphere_neumann_edge_m1": 0.676771310980391,
+            "sphere_dirichlet_edge_m1": 0.6767713109803919,
+            "sphere_width_GeV": 1.3322676295501878e-12
+          },
+          {
+            "d_over_R": 4.0,
+            "number_density_fm3": 44936.12712065566,
+            "constituent_mass_density_g_cm3": 9.212181113049539e+23,
+            "fcc_potential_bounds_m1": [
+              -0.46904857545897327,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.5309514245410267,
+            "fcc_branch_gap_lower_bound_m1": 1.5309514245410267,
+            "radial_refinement_change_m1": 3.628490392149075e-06,
+            "sphere_neumann_edge_m1": 0.5489321380671731,
+            "sphere_dirichlet_edge_m1": 0.5489321380671762,
+            "sphere_width_GeV": 4.6629367034256575e-12
+          },
+          {
+            "d_over_R": 6.0,
+            "number_density_fm3": 13314.408035749833,
+            "constituent_mass_density_g_cm3": 2.7295351446072712e+23,
+            "fcc_potential_bounds_m1": [
+              -0.5981907150643155,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.40180928493568446,
+            "fcc_branch_gap_lower_bound_m1": 1.4018092849356845,
+            "radial_refinement_change_m1": 3.88885199148481e-06,
+            "sphere_neumann_edge_m1": 0.4204235994251093,
+            "sphere_dirichlet_edge_m1": 0.42042359942510493,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 8.0,
+            "number_density_fm3": 5617.015890081958,
+            "constituent_mass_density_g_cm3": 1.1515226391311924e+23,
+            "fcc_potential_bounds_m1": [
+              -0.6627617848669867,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.33723821513301333,
+            "fcc_branch_gap_lower_bound_m1": 1.3372382151330133,
+            "radial_refinement_change_m1": 3.950365405125389e-06,
+            "sphere_neumann_edge_m1": 0.3560035143114033,
+            "sphere_dirichlet_edge_m1": 0.3560035143114025,
+            "sphere_width_GeV": 0.0
+          }
+        ]
+      },
+      {
+        "profile": "shell",
+        "R_over_lambda": 137.0,
+        "Z": 1,
+        "frozen_1s_cloud": [
+          {
+            "d_over_R": 2.0,
+            "isolated_1s_energy_m1": 0.7501657269747134,
+            "retained_1s_probability": 0.9999934768070907,
+            "sampled_fcc_field_enclosure_m1": [
+              -1.912251580082902e-05,
+              0.32169805305107524
+            ],
+            "sufficient_gap_estimate_m1": 1.6782828244331238,
+            "threshold_phase_over_pi": 25.49042786473498
+          },
+          {
+            "d_over_R": 3.0,
+            "isolated_1s_energy_m1": 0.7501657269747134,
+            "retained_1s_probability": 1.0,
+            "sampled_fcc_field_enclosure_m1": [
+              -9.735575828173637e-06,
+              0.32169513347199497
+            ],
+            "sufficient_gap_estimate_m1": 1.678295130952177,
+            "threshold_phase_over_pi": 25.497376681947344
+          },
+          {
+            "d_over_R": 8.0,
+            "isolated_1s_energy_m1": 0.7501657269747134,
+            "retained_1s_probability": 1.0,
+            "sampled_fcc_field_enclosure_m1": [
+              -9.735476748706784e-06,
+              0.3216924861202902
+            ],
+            "sufficient_gap_estimate_m1": 1.678297778402961,
+            "threshold_phase_over_pi": 25.49920340064086
+          }
+        ],
+        "all_nonoverlap_fcc_gap_at_least_m1": 1.749934308240876,
+        "all_nonoverlap_matter_edge_above_vacuum_sea_by_m1": 1.749934308240876,
+        "d_dive_fcc_over_R": null,
+        "pressure_at_dive_Pa": null,
+        "upper_density_at_contact_g_cm3": 6.19076764775183e+23,
+        "rows": [
+          {
+            "d_over_R": 2.0,
+            "number_density_fm3": 30197.964909716007,
+            "constituent_mass_density_g_cm3": 6.19076764775183e+23,
+            "fcc_potential_bounds_m1": [
+              -0.02852698390356696,
+              0.0892859159629431
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.971473016096433,
+            "fcc_branch_gap_lower_bound_m1": 1.88218710013349,
+            "radial_refinement_change_m1": 8.961333217705203e-07,
+            "sphere_neumann_edge_m1": 1.000583579979772,
+            "sphere_dirichlet_edge_m1": 1.0052519573464427,
+            "sphere_width_GeV": 7.002566050006043
+          },
+          {
+            "d_over_R": 2.25,
+            "number_density_fm3": 21208.9959311037,
+            "constituent_mass_density_g_cm3": 4.34797398580101e+23,
+            "fcc_potential_bounds_m1": [
+              -0.025357319025392826,
+              0.051580181771602354
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.9746426809746072,
+            "fcc_branch_gap_lower_bound_m1": 1.9230624992030048,
+            "radial_refinement_change_m1": 7.886237665122309e-07,
+            "sphere_neumann_edge_m1": 0.9935133543994757,
+            "sphere_dirichlet_edge_m1": 0.9935646889907301,
+            "sphere_width_GeV": 0.07700188688158915
+          },
+          {
+            "d_over_R": 2.5,
+            "number_density_fm3": 15461.358033774599,
+            "constituent_mass_density_g_cm3": 3.1696730356489364e+23,
+            "fcc_potential_bounds_m1": [
+              -0.02598760964911324,
+              0.021415594418529683
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.9740123903508867,
+            "fcc_branch_gap_lower_bound_m1": 1.9525967959323571,
+            "radial_refinement_change_m1": 1.95691418725108e-06,
+            "sphere_neumann_edge_m1": 0.9810191133383065,
+            "sphere_dirichlet_edge_m1": 0.981019116477765,
+            "sphere_width_GeV": 4.709187706453122e-06
+          },
+          {
+            "d_over_R": 3.0,
+            "number_density_fm3": 8947.545158434372,
+            "constituent_mass_density_g_cm3": 1.8343015252598005e+23,
+            "fcc_potential_bounds_m1": [
+              -0.05126369637244671,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.9487363036275533,
+            "fcc_branch_gap_lower_bound_m1": 1.9487363036275533,
+            "radial_refinement_change_m1": 4.133877307577194e-06,
+            "sphere_neumann_edge_m1": 0.9546550451396527,
+            "sphere_dirichlet_edge_m1": 0.9546550451396473,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 4.0,
+            "number_density_fm3": 3774.745613714501,
+            "constituent_mass_density_g_cm3": 7.738459559689787e+22,
+            "fcc_potential_bounds_m1": [
+              -0.09196293576616733,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.9080370642338327,
+            "fcc_branch_gap_lower_bound_m1": 1.9080370642338327,
+            "radial_refinement_change_m1": 3.10025147332027e-07,
+            "sphere_neumann_edge_m1": 0.9119254613622213,
+            "sphere_dirichlet_edge_m1": 0.9119254613622179,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 6.0,
+            "number_density_fm3": 1118.4431448042965,
+            "constituent_mass_density_g_cm3": 2.2928769065747506e+22,
+            "fcc_potential_bounds_m1": [
+              -0.14037754040527256,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.8596224595947275,
+            "fcc_branch_gap_lower_bound_m1": 1.8596224595947275,
+            "radial_refinement_change_m1": 1.142206149662428e-07,
+            "sphere_neumann_edge_m1": 0.8615123622666232,
+            "sphere_dirichlet_edge_m1": 0.8615123622666222,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 8.0,
+            "number_density_fm3": 471.8432017143126,
+            "constituent_mass_density_g_cm3": 9.673074449612234e+21,
+            "fcc_potential_bounds_m1": [
+              -0.1666744208121169,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.8333255791878831,
+            "fcc_branch_gap_lower_bound_m1": 1.833325579187883,
+            "radial_refinement_change_m1": 2.537382659539844e-08,
+            "sphere_neumann_edge_m1": 0.8344015370911331,
+            "sphere_dirichlet_edge_m1": 0.8344015370911333,
+            "sphere_width_GeV": 3.3306690738754696e-13
+          }
+        ]
+      },
+      {
+        "profile": "ball",
+        "R_over_lambda": 137.0,
+        "Z": 1,
+        "frozen_1s_cloud": [
+          {
+            "d_over_R": 2.0,
+            "isolated_1s_energy_m1": 0.6303753864816888,
+            "retained_1s_probability": 0.9999999999999992,
+            "sampled_fcc_field_enclosure_m1": [
+              -5.551115123125783e-17,
+              1.9613763394002768
+            ],
+            "sufficient_gap_estimate_m1": 0.03862366059972322,
+            "threshold_phase_over_pi": 37.496238336064295
+          },
+          {
+            "d_over_R": 3.0,
+            "isolated_1s_energy_m1": 0.6303753864816888,
+            "retained_1s_probability": 0.9999999999999988,
+            "sampled_fcc_field_enclosure_m1": [
+              -5.551115123125783e-17,
+              1.96137516393506
+            ],
+            "sufficient_gap_estimate_m1": 0.03862483606493994,
+            "threshold_phase_over_pi": 37.49779230232996
+          },
+          {
+            "d_over_R": 8.0,
+            "isolated_1s_energy_m1": 0.6303753864816888,
+            "retained_1s_probability": 0.9999999999999981,
+            "sampled_fcc_field_enclosure_m1": [
+              -2.7755575615628914e-17,
+              1.9614141540239713
+            ],
+            "sufficient_gap_estimate_m1": 0.038585845976028654,
+            "threshold_phase_over_pi": 37.499209770285
+          }
+        ],
+        "all_nonoverlap_fcc_gap_at_least_m1": 1.6249014623613138,
+        "all_nonoverlap_matter_edge_above_vacuum_sea_by_m1": 1.6249014623613138,
+        "d_dive_fcc_over_R": null,
+        "pressure_at_dive_Pa": null,
+        "upper_density_at_contact_g_cm3": 6.19076764775183e+23,
+        "rows": [
+          {
+            "d_over_R": 2.0,
+            "number_density_fm3": 30197.964909716007,
+            "constituent_mass_density_g_cm3": 6.19076764775183e+23,
+            "fcc_potential_bounds_m1": [
+              -0.03574692991661897,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.964253070083381,
+            "fcc_branch_gap_lower_bound_m1": 1.9642530700833811,
+            "radial_refinement_change_m1": 4.5470128884339545e-07,
+            "sphere_neumann_edge_m1": 0.9670418144385752,
+            "sphere_dirichlet_edge_m1": 0.967041814438572,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 2.25,
+            "number_density_fm3": 21208.9959311037,
+            "constituent_mass_density_g_cm3": 4.34797398580101e+23,
+            "fcc_potential_bounds_m1": [
+              -0.07345266410795971,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.9265473358920403,
+            "fcc_branch_gap_lower_bound_m1": 1.9265473358920402,
+            "radial_refinement_change_m1": 8.419068666665197e-07,
+            "sphere_neumann_edge_m1": 0.930339517114402,
+            "sphere_dirichlet_edge_m1": 0.9303395171143916,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 2.5,
+            "number_density_fm3": 15461.358033774599,
+            "constituent_mass_density_g_cm3": 3.1696730356489364e+23,
+            "fcc_potential_bounds_m1": [
+              -0.10361725146103239,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.8963827485389676,
+            "fcc_branch_gap_lower_bound_m1": 1.8963827485389677,
+            "radial_refinement_change_m1": 1.0787797207756356e-06,
+            "sphere_neumann_edge_m1": 0.9006958040580487,
+            "sphere_dirichlet_edge_m1": 0.900695804058031,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 3.0,
+            "number_density_fm3": 8947.545158434372,
+            "constituent_mass_density_g_cm3": 1.8343015252598005e+23,
+            "fcc_potential_bounds_m1": [
+              -0.14886413249064132,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.8511358675093587,
+            "fcc_branch_gap_lower_bound_m1": 1.8511358675093588,
+            "radial_refinement_change_m1": 1.360690825236155e-06,
+            "sphere_neumann_edge_m1": 0.8559718327956234,
+            "sphere_dirichlet_edge_m1": 0.8559718327955976,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 4.0,
+            "number_density_fm3": 3774.745613714501,
+            "constituent_mass_density_g_cm3": 7.738459559689787e+22,
+            "fcc_potential_bounds_m1": [
+              -0.20542273377765255,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.7945772662223475,
+            "fcc_branch_gap_lower_bound_m1": 1.7945772662223474,
+            "radial_refinement_change_m1": 1.5897241988360733e-06,
+            "sphere_neumann_edge_m1": 0.7997912330772197,
+            "sphere_dirichlet_edge_m1": 0.7997912330771954,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 6.0,
+            "number_density_fm3": 1118.4431448042965,
+            "constituent_mass_density_g_cm3": 2.2928769065747506e+22,
+            "fcc_potential_bounds_m1": [
+              -0.2619813350646637,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.7380186649353363,
+            "fcc_branch_gap_lower_bound_m1": 1.7380186649353364,
+            "radial_refinement_change_m1": 1.7038169993766061e-06,
+            "sphere_neumann_edge_m1": 0.7434164544829439,
+            "sphere_dirichlet_edge_m1": 0.7434164544829293,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 8.0,
+            "number_density_fm3": 471.8432017143126,
+            "constituent_mass_density_g_cm3": 9.673074449612234e+21,
+            "fcc_potential_bounds_m1": [
+              -0.2902606357081694,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.7097393642918306,
+            "fcc_branch_gap_lower_bound_m1": 1.7097393642918306,
+            "radial_refinement_change_m1": 1.7307731966509365e-06,
+            "sphere_neumann_edge_m1": 0.7151809587489263,
+            "sphere_dirichlet_edge_m1": 0.715180958748918,
+            "sphere_width_GeV": 0.0
+          }
+        ]
+      },
+      {
+        "profile": "shell",
+        "R_over_lambda": 36.0,
+        "Z": 2,
+        "frozen_1s_cloud": null,
+        "all_nonoverlap_fcc_gap_at_least_m1": 0.09672223494444454,
+        "all_nonoverlap_matter_edge_above_vacuum_sea_by_m1": 0.09672223494444454,
+        "d_dive_fcc_over_R": null,
+        "pressure_at_dive_Pa": null,
+        "upper_density_at_contact_g_cm3": 6.823837861518177e+25,
+        "rows": [
+          {
+            "d_over_R": 2.0,
+            "number_density_fm3": 1664301.0044687286,
+            "constituent_mass_density_g_cm3": 6.823837861518177e+25,
+            "fcc_potential_bounds_m1": [
+              -0.21712204415492561,
+              0.6795650270512895
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.7828779558450744,
+            "fcc_branch_gap_lower_bound_m1": 1.1033129287937848,
+            "radial_refinement_change_m1": 6.7648972821299225e-06,
+            "sphere_neumann_edge_m1": 1.010882859409466,
+            "sphere_dirichlet_edge_m1": 1.0674682927839283,
+            "sphere_width_GeV": 84.8781500616933
+          },
+          {
+            "d_over_R": 2.25,
+            "number_density_fm3": 1168891.7891467616,
+            "constituent_mass_density_g_cm3": 4.792599430860505e+25,
+            "fcc_potential_bounds_m1": [
+              -0.19299737258215605,
+              0.3925824945949736
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.8070026274178439,
+            "fcc_branch_gap_lower_bound_m1": 1.4144201328228703,
+            "radial_refinement_change_m1": 5.362248344686904e-06,
+            "sphere_neumann_edge_m1": 0.9603110842263447,
+            "sphere_dirichlet_edge_m1": 0.9632886650943654,
+            "sphere_width_GeV": 4.466371302031035
+          },
+          {
+            "d_over_R": 2.5,
+            "number_density_fm3": 852122.1142879893,
+            "constituent_mass_density_g_cm3": 3.493804985097307e+25,
+            "fcc_potential_bounds_m1": [
+              -0.19779458455158397,
+              0.16299646862992057
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.8022054154484161,
+            "fcc_branch_gap_lower_bound_m1": 1.6392089468184954,
+            "radial_refinement_change_m1": 1.1541892557476174e-05,
+            "sphere_neumann_edge_m1": 0.8675725297268954,
+            "sphere_dirichlet_edge_m1": 0.8675764010247939,
+            "sphere_width_GeV": 0.005806946847874972
+          },
+          {
+            "d_over_R": 3.0,
+            "number_density_fm3": 493126.22354628984,
+            "constituent_mass_density_g_cm3": 2.0218778848942755e+25,
+            "fcc_potential_bounds_m1": [
+              -0.3901736890569555,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.6098263109430445,
+            "fcc_branch_gap_lower_bound_m1": 1.6098263109430446,
+            "radial_refinement_change_m1": 2.4708674652540452e-05,
+            "sphere_neumann_edge_m1": 0.6652177892223425,
+            "sphere_dirichlet_edge_m1": 0.6652177892224043,
+            "sphere_width_GeV": 9.259260025373806e-11
+          },
+          {
+            "d_over_R": 4.0,
+            "number_density_fm3": 208037.62555859107,
+            "constituent_mass_density_g_cm3": 8.529797326897721e+24,
+            "fcc_potential_bounds_m1": [
+              -0.6999401222202735,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.30005987777972654,
+            "fcc_branch_gap_lower_bound_m1": 1.3000598777797265,
+            "radial_refinement_change_m1": 1.7587931439022597e-06,
+            "sphere_neumann_edge_m1": 0.3363247189905816,
+            "sphere_dirichlet_edge_m1": 0.33632471899059074,
+            "sphere_width_GeV": 1.3739009929736312e-11
+          },
+          {
+            "d_over_R": 6.0,
+            "number_density_fm3": 61640.77794328623,
+            "constituent_mass_density_g_cm3": 2.5273473561178444e+24,
+            "fcc_potential_bounds_m1": [
+              -1.0684290575290192,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": -0.06842905752901918,
+            "fcc_branch_gap_lower_bound_m1": 0.9315709424709808,
+            "radial_refinement_change_m1": 6.188317593983084e-07,
+            "sphere_neumann_edge_m1": -0.05102136011274013,
+            "sphere_dirichlet_edge_m1": -0.05102136011280399,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 8.0,
+            "number_density_fm3": 26004.703194823884,
+            "constituent_mass_density_g_cm3": 1.0662246658622151e+24,
+            "fcc_potential_bounds_m1": [
+              -1.2685775361811118,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": -0.2685775361811118,
+            "fcc_branch_gap_lower_bound_m1": 0.7314224638188882,
+            "radial_refinement_change_m1": 1.4284034377531896e-07,
+            "sphere_neumann_edge_m1": -0.2585514706875956,
+            "sphere_dirichlet_edge_m1": -0.2585514706875959,
+            "sphere_width_GeV": 0.0
+          }
+        ]
+      },
+      {
+        "profile": "ball",
+        "R_over_lambda": 60.0,
+        "Z": 2,
+        "frozen_1s_cloud": null,
+        "all_nonoverlap_fcc_gap_at_least_m1": 0.28705001144999986,
+        "all_nonoverlap_matter_edge_above_vacuum_sea_by_m1": 0.28705001144999986,
+        "d_dive_fcc_over_R": null,
+        "pressure_at_dive_Pa": null,
+        "upper_density_at_contact_g_cm3": 1.4739489780879262e+25,
+        "rows": [
+          {
+            "d_over_R": 2.0,
+            "number_density_fm3": 359489.0169652453,
+            "constituent_mass_density_g_cm3": 1.4739489780879262e+25,
+            "fcc_potential_bounds_m1": [
+              -0.1632443132858931,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.8367556867141069,
+            "fcc_branch_gap_lower_bound_m1": 1.8367556867141068,
+            "radial_refinement_change_m1": 2.0757507811497433e-06,
+            "sphere_neumann_edge_m1": 0.8503570984523479,
+            "sphere_dirichlet_edge_m1": 0.8503570984523434,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 2.25,
+            "number_density_fm3": 252480.6264557005,
+            "constituent_mass_density_g_cm3": 1.035201477065869e+25,
+            "fcc_potential_bounds_m1": [
+              -0.3354338327596825,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.6645661672403175,
+            "fcc_branch_gap_lower_bound_m1": 1.6645661672403174,
+            "radial_refinement_change_m1": 3.8429061725020475e-06,
+            "sphere_neumann_edge_m1": 0.6830586386971725,
+            "sphere_dirichlet_edge_m1": 0.6830586386971685,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 2.5,
+            "number_density_fm3": 184058.3766862056,
+            "constituent_mass_density_g_cm3": 7.546618767810182e+24,
+            "fcc_potential_bounds_m1": [
+              -0.4731854483387145,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.5268145516612854,
+            "fcc_branch_gap_lower_bound_m1": 1.5268145516612854,
+            "radial_refinement_change_m1": 4.923806583567725e-06,
+            "sphere_neumann_edge_m1": 0.5478453104398981,
+            "sphere_dirichlet_edge_m1": 0.5478453104398965,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 3.0,
+            "number_density_fm3": 106515.26428599867,
+            "constituent_mass_density_g_cm3": 4.367256231371634e+24,
+            "fcc_potential_bounds_m1": [
+              -0.6798128717072621,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.3201871282927379,
+            "fcc_branch_gap_lower_bound_m1": 1.320187128292738,
+            "radial_refinement_change_m1": 6.2101225611899125e-06,
+            "sphere_neumann_edge_m1": 0.34376567325670093,
+            "sphere_dirichlet_edge_m1": 0.34376567325669755,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 4.0,
+            "number_density_fm3": 44936.12712065566,
+            "constituent_mass_density_g_cm3": 1.8424362226099078e+24,
+            "fcc_potential_bounds_m1": [
+              -0.9380971509179465,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.06190284908205346,
+            "fcc_branch_gap_lower_bound_m1": 1.0619028490820535,
+            "radial_refinement_change_m1": 7.255088194088599e-06,
+            "sphere_neumann_edge_m1": 0.08732287809955458,
+            "sphere_dirichlet_edge_m1": 0.08732287809954413,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 6.0,
+            "number_density_fm3": 13314.408035749833,
+            "constituent_mass_density_g_cm3": 5.4590702892145424e+23,
+            "fcc_potential_bounds_m1": [
+              -1.196381430128631,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": -0.19638143012863107,
+            "fcc_branch_gap_lower_bound_m1": 0.8036185698713689,
+            "radial_refinement_change_m1": 7.77560598125282e-06,
+            "sphere_neumann_edge_m1": -0.17006596423511802,
+            "sphere_dirichlet_edge_m1": -0.17006596423509707,
+            "sphere_width_GeV": 3.1433189384699745e-11
+          },
+          {
+            "d_over_R": 8.0,
+            "number_density_fm3": 5617.015890081958,
+            "constituent_mass_density_g_cm3": 2.3030452782623848e+23,
+            "fcc_potential_bounds_m1": [
+              -1.3255235697339733,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": -0.32552356973397334,
+            "fcc_branch_gap_lower_bound_m1": 0.6744764302660267,
+            "radial_refinement_change_m1": 7.89858271249555e-06,
+            "sphere_neumann_edge_m1": -0.2989947288290343,
+            "sphere_dirichlet_edge_m1": -0.29899472882902284,
+            "sphere_width_GeV": 1.715294573045867e-11
+          }
+        ]
+      },
+      {
+        "profile": "shell",
+        "R_over_lambda": 137.0,
+        "Z": 2,
+        "frozen_1s_cloud": null,
+        "all_nonoverlap_fcc_gap_at_least_m1": 1.4998686164817518,
+        "all_nonoverlap_matter_edge_above_vacuum_sea_by_m1": 1.4998686164817518,
+        "d_dive_fcc_over_R": null,
+        "pressure_at_dive_Pa": null,
+        "upper_density_at_contact_g_cm3": 1.238153529550366e+24,
+        "rows": [
+          {
+            "d_over_R": 2.0,
+            "number_density_fm3": 30197.964909716007,
+            "constituent_mass_density_g_cm3": 1.238153529550366e+24,
+            "fcc_potential_bounds_m1": [
+              -0.05705396780713392,
+              0.1785718319258862
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.9429460321928661,
+            "fcc_branch_gap_lower_bound_m1": 1.7643742002669798,
+            "radial_refinement_change_m1": 1.7475716577175504e-06,
+            "sphere_neumann_edge_m1": 0.9999815384644086,
+            "sphere_dirichlet_edge_m1": 1.0050445132841015,
+            "sphere_width_GeV": 7.5944622295393005
+          },
+          {
+            "d_over_R": 2.25,
+            "number_density_fm3": 21208.9959311037,
+            "constituent_mass_density_g_cm3": 8.69594797160202e+23,
+            "fcc_potential_bounds_m1": [
+              -0.05071463805078565,
+              0.10316036354320471
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.9492853619492143,
+            "fcc_branch_gap_lower_bound_m1": 1.8461249984060095,
+            "radial_refinement_change_m1": 1.774595498216236e-06,
+            "sphere_neumann_edge_m1": 0.9844290887762835,
+            "sphere_dirichlet_edge_m1": 0.9844334315327828,
+            "sphere_width_GeV": 0.006514134748947242
+          },
+          {
+            "d_over_R": 2.5,
+            "number_density_fm3": 15461.358033774599,
+            "constituent_mass_density_g_cm3": 6.339346071297873e+23,
+            "fcc_potential_bounds_m1": [
+              -0.05197521929822648,
+              0.042831188837059365
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.9480247807017735,
+            "fcc_branch_gap_lower_bound_m1": 1.905193591864714,
+            "radial_refinement_change_m1": 5.139462277647944e-06,
+            "sphere_neumann_edge_m1": 0.9592673539699617,
+            "sphere_dirichlet_edge_m1": 0.9592673539739022,
+            "sphere_width_GeV": 5.910771871953102e-09
+          },
+          {
+            "d_over_R": 3.0,
+            "number_density_fm3": 8947.545158434372,
+            "constituent_mass_density_g_cm3": 3.668603050519601e+23,
+            "fcc_potential_bounds_m1": [
+              -0.10252739274489342,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.8974726072551066,
+            "fcc_branch_gap_lower_bound_m1": 1.8974726072551067,
+            "radial_refinement_change_m1": 1.0551997803309732e-05,
+            "sphere_neumann_edge_m1": 0.9069485090591783,
+            "sphere_dirichlet_edge_m1": 0.9069485090591416,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 4.0,
+            "number_density_fm3": 3774.745613714501,
+            "constituent_mass_density_g_cm3": 1.5476919119379574e+23,
+            "fcc_potential_bounds_m1": [
+              -0.18392587153233467,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.8160741284676654,
+            "fcc_branch_gap_lower_bound_m1": 1.8160741284676654,
+            "radial_refinement_change_m1": 7.743012673255834e-07,
+            "sphere_neumann_edge_m1": 0.8223162317606617,
+            "sphere_dirichlet_edge_m1": 0.8223162317606505,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 6.0,
+            "number_density_fm3": 1118.4431448042965,
+            "constituent_mass_density_g_cm3": 4.585753813149501e+22,
+            "fcc_potential_bounds_m1": [
+              -0.2807550808105451,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.7192449191894549,
+            "fcc_branch_gap_lower_bound_m1": 1.719244919189455,
+            "radial_refinement_change_m1": 2.9455545513812353e-07,
+            "sphere_neumann_edge_m1": 0.7223089789862376,
+            "sphere_dirichlet_edge_m1": 0.7223089789862375,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 8.0,
+            "number_density_fm3": 471.8432017143126,
+            "constituent_mass_density_g_cm3": 1.9346148899224468e+22,
+            "fcc_potential_bounds_m1": [
+              -0.3333488416242338,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.6666511583757662,
+            "fcc_branch_gap_lower_bound_m1": 1.6666511583757662,
+            "radial_refinement_change_m1": 6.487913317698712e-08,
+            "sphere_neumann_edge_m1": 0.6684111896482777,
+            "sphere_dirichlet_edge_m1": 0.6684111896482763,
+            "sphere_width_GeV": 0.0
+          }
+        ]
+      },
+      {
+        "profile": "ball",
+        "R_over_lambda": 137.0,
+        "Z": 2,
+        "frozen_1s_cloud": null,
+        "all_nonoverlap_fcc_gap_at_least_m1": 1.2498029247226277,
+        "all_nonoverlap_matter_edge_above_vacuum_sea_by_m1": 1.2498029247226277,
+        "d_dive_fcc_over_R": null,
+        "pressure_at_dive_Pa": null,
+        "upper_density_at_contact_g_cm3": 1.238153529550366e+24,
+        "rows": [
+          {
+            "d_over_R": 2.0,
+            "number_density_fm3": 30197.964909716007,
+            "constituent_mass_density_g_cm3": 1.238153529550366e+24,
+            "fcc_potential_bounds_m1": [
+              -0.07149385983323794,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.928506140166762,
+            "fcc_branch_gap_lower_bound_m1": 1.928506140166762,
+            "radial_refinement_change_m1": 9.09350436284484e-07,
+            "sphere_neumann_edge_m1": 0.9324497418596266,
+            "sphere_dirichlet_edge_m1": 0.9324497418596128,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 2.25,
+            "number_density_fm3": 21208.9959311037,
+            "constituent_mass_density_g_cm3": 8.69594797160202e+23,
+            "fcc_potential_bounds_m1": [
+              -0.14690532821591942,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.8530946717840806,
+            "fcc_branch_gap_lower_bound_m1": 1.8530946717840806,
+            "radial_refinement_change_m1": 1.6836824913157855e-06,
+            "sphere_neumann_edge_m1": 0.8584571110398741,
+            "sphere_dirichlet_edge_m1": 0.858457111039814,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 2.5,
+            "number_density_fm3": 15461.358033774599,
+            "constituent_mass_density_g_cm3": 6.339346071297873e+23,
+            "fcc_potential_bounds_m1": [
+              -0.20723450292206477,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.7927654970779352,
+            "fcc_branch_gap_lower_bound_m1": 1.7927654970779352,
+            "radial_refinement_change_m1": 2.157368719779562e-06,
+            "sphere_neumann_edge_m1": 0.7988644135117473,
+            "sphere_dirichlet_edge_m1": 0.7988644135116464,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 3.0,
+            "number_density_fm3": 8947.545158434372,
+            "constituent_mass_density_g_cm3": 3.668603050519601e+23,
+            "fcc_potential_bounds_m1": [
+              -0.29772826498128263,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.7022717350187173,
+            "fcc_branch_gap_lower_bound_m1": 1.7022717350187173,
+            "radial_refinement_change_m1": 2.7211117595848933e-06,
+            "sphere_neumann_edge_m1": 0.7091099859679776,
+            "sphere_dirichlet_edge_m1": 0.7091099859778393,
+            "sphere_width_GeV": 1.4792500557803123e-08
+          },
+          {
+            "d_over_R": 4.0,
+            "number_density_fm3": 3774.745613714501,
+            "constituent_mass_density_g_cm3": 1.5476919119379574e+23,
+            "fcc_potential_bounds_m1": [
+              -0.4108454675553051,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.589154532444695,
+            "fcc_branch_gap_lower_bound_m1": 1.589154532444695,
+            "radial_refinement_change_m1": 3.1791081746002092e-06,
+            "sphere_neumann_edge_m1": 0.5965272225149338,
+            "sphere_dirichlet_edge_m1": 0.5965272225148035,
+            "sphere_width_GeV": 0.0
+          },
+          {
+            "d_over_R": 6.0,
+            "number_density_fm3": 1118.4431448042965,
+            "constituent_mass_density_g_cm3": 4.585753813149501e+22,
+            "fcc_potential_bounds_m1": [
+              -0.5239626701293274,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.4760373298706726,
+            "fcc_branch_gap_lower_bound_m1": 1.4760373298706726,
+            "radial_refinement_change_m1": 3.4072565389675624e-06,
+            "sphere_neumann_edge_m1": 0.48366991474800175,
+            "sphere_dirichlet_edge_m1": 0.48366991474800247,
+            "sphere_width_GeV": 1.0824674490095276e-12
+          },
+          {
+            "d_over_R": 8.0,
+            "number_density_fm3": 471.8432017143126,
+            "constituent_mass_density_g_cm3": 1.9346148899224468e+22,
+            "fcc_potential_bounds_m1": [
+              -0.5805212714163388,
+              0.0
+            ],
+            "fcc_matter_edge_lower_bound_m1": 0.4194787285836612,
+            "fcc_branch_gap_lower_bound_m1": 1.4194787285836612,
+            "radial_refinement_change_m1": 3.4611598208611483e-06,
+            "sphere_neumann_edge_m1": 0.4271732455051331,
+            "sphere_dirichlet_edge_m1": 0.42717324550513397,
+            "sphere_width_GeV": 1.3322676295501878e-12
+          }
+        ]
+      }
+    ],
+    "radial_shooting_crosschecks": [
+      {
+        "profile": "shell",
+        "R_over_lambda": 18.0,
+        "d_over_R": 2.0,
+        "boundary": "Neumann",
+        "prufer_energy_m1": 1.0351986151773769,
+        "finite_volume_energy_m1": 1.0351980566534693
+      },
+      {
+        "profile": "shell",
+        "R_over_lambda": 18.0,
+        "d_over_R": 2.0,
+        "boundary": "Dirichlet",
+        "prufer_energy_m1": 1.1649595173022798,
+        "finite_volume_energy_m1": 1.1649536716165194
+      },
+      {
+        "profile": "ball",
+        "R_over_lambda": 60.0,
+        "d_over_R": 2.0,
+        "boundary": "Neumann",
+        "prufer_energy_m1": 0.9279975737396876,
+        "finite_volume_energy_m1": 0.9279972277205102
+      },
+      {
+        "profile": "ball",
+        "R_over_lambda": 60.0,
+        "d_over_R": 2.0,
+        "boundary": "Dirichlet",
+        "prufer_energy_m1": 0.9279975737447255,
+        "finite_volume_energy_m1": 0.9279972277327329
+      },
+      {
+        "profile": "shell",
+        "R_over_lambda": 137.0,
+        "d_over_R": 3.0,
+        "boundary": "Neumann",
+        "prufer_energy_m1": 0.9546553463854656,
+        "finite_volume_energy_m1": 0.9546550451396527
+      },
+      {
+        "profile": "shell",
+        "R_over_lambda": 137.0,
+        "d_over_R": 3.0,
+        "boundary": "Dirichlet",
+        "prufer_energy_m1": 0.9546553463854645,
+        "finite_volume_energy_m1": 0.9546550451396473
+      }
+    ]
+  },
+  "nuclear_motion": {
+    "bare_ground_state_projection": {
+      "ball_R30": {
+        "d_inner_wall_over_R": 4.0,
+        "d_outer_wall_over_R": 8.0,
+        "lowest_sampled_U_GeV": -0.011204293048433511,
+        "BO_minimum_on_wall": true,
+        "J0_energy_vs_dissociation_GeV": 0.1523353626897429,
+        "mean_d_over_R": 5.99541457766275,
+        "J0_above_lowest_sampled_U_GeV": 0.16353965573817641,
+        "grid_change_GeV": 9.074738654968328e-08,
+        "linear_interpolation_shift_GeV": -0.0006525462455212461,
+        "both_interpolants_bind": false
+      },
+      "ball_R60": {
+        "d_inner_wall_over_R": 2.0,
+        "d_outer_wall_over_R": 8.0,
+        "lowest_sampled_U_GeV": -0.22524176431629184,
+        "BO_minimum_on_wall": true,
+        "J0_energy_vs_dissociation_GeV": 0.01316078025531126,
+        "mean_d_over_R": 4.778887511370967,
+        "J0_above_lowest_sampled_U_GeV": 0.2384025445716031,
+        "grid_change_GeV": 1.4719142850741496e-08,
+        "linear_interpolation_shift_GeV": -0.0009675036184534289,
+        "both_interpolants_bind": false
+      },
+      "shell_R18": {
+        "status": "insufficient_contiguous_subcritical_points"
+      },
+      "shell_R36": {
+        "d_inner_wall_over_R": 2.0,
+        "d_outer_wall_over_R": 8.0,
+        "lowest_sampled_U_GeV": -219.92440097107163,
+        "BO_minimum_on_wall": true,
+        "J0_energy_vs_dissociation_GeV": -157.80662065943216,
+        "mean_d_over_R": 2.1243345452857496,
+        "J0_above_lowest_sampled_U_GeV": 62.11778031163948,
+        "grid_change_GeV": 0.010098713677962223,
+        "linear_interpolation_shift_GeV": -0.2077706071523835,
+        "both_interpolants_bind": true
+      },
+      "ball_R137": {
+        "d_inner_wall_over_R": 2.0,
+        "d_outer_wall_over_R": 8.0,
+        "lowest_sampled_U_GeV": -0.0647042392356717,
+        "BO_minimum_on_wall": true,
+        "J0_energy_vs_dissociation_GeV": 0.0020312252088538563,
+        "mean_d_over_R": 4.632350143176201,
+        "J0_above_lowest_sampled_U_GeV": 0.06673546444452556,
+        "grid_change_GeV": 4.633275743105847e-09,
+        "linear_interpolation_shift_GeV": -0.00031596311313126374,
+        "both_interpolants_bind": false
+      },
+      "shell_R137": {
+        "d_inner_wall_over_R": 2.0,
+        "d_outer_wall_over_R": 8.0,
+        "lowest_sampled_U_GeV": -63.15107310488878,
+        "BO_minimum_on_wall": true,
+        "J0_energy_vs_dissociation_GeV": -52.71727037498479,
+        "mean_d_over_R": 2.079672167316678,
+        "J0_above_lowest_sampled_U_GeV": 10.433802729903988,
+        "grid_change_GeV": 0.0040757858885314135,
+        "linear_interpolation_shift_GeV": 0.025676047803358415,
+        "both_interpolants_bind": true
+      }
+    },
+    "spectator_half_charge": {
+      "shell_R18": {
+        "hard_wall_levels": {
+          "d_inner_wall_over_R": 2.0,
+          "d_outer_wall_over_R": 8.0,
+          "lowest_sampled_U_GeV": -394.9579081806318,
+          "BO_minimum_on_wall": true,
+          "J0_energy_vs_dissociation_GeV": -235.48925874806523,
+          "mean_d_over_R": 2.164022916241379,
+          "J0_above_lowest_sampled_U_GeV": 159.4686494325666,
+          "grid_change_GeV": 0.013697775233879383,
+          "linear_interpolation_shift_GeV": -5.014694595095875,
+          "both_interpolants_bind": true
+        },
+        "hard_wall_Birman_Schwinger": {
+          "d_wall_over_R": 2.0,
+          "tail_start_over_R": 8.0,
+          "matched_xminus6_tail_trace": 0.9792420096467256,
+          "pchip_trace": 109.98519108817439,
+          "linear_trace": 130.34386851889954,
+          "endpoint_envelope_trace": 223.57035745919603,
+          "excludes_binding_on_monotone_segments": false
+        }
+      },
+      "ball_R30": {
+        "hard_wall_levels": {
+          "d_inner_wall_over_R": 2.0,
+          "d_outer_wall_over_R": 8.0,
+          "lowest_sampled_U_GeV": -0.6361149710331637,
+          "BO_minimum_on_wall": true,
+          "J0_energy_vs_dissociation_GeV": 0.058370105422473416,
+          "mean_d_over_R": 4.856370793396388,
+          "J0_above_lowest_sampled_U_GeV": 0.6944850764556372,
+          "grid_change_GeV": 4.804300273580919e-08,
+          "linear_interpolation_shift_GeV": -0.00107342210987188,
+          "both_interpolants_bind": false
+        },
+        "hard_wall_Birman_Schwinger": {
+          "d_wall_over_R": 2.0,
+          "tail_start_over_R": 8.0,
+          "matched_xminus6_tail_trace": 0.008910806669604199,
+          "pchip_trace": 0.5123670704265597,
+          "linear_trace": 0.5578086787437008,
+          "endpoint_envelope_trace": 0.8405280007153487,
+          "excludes_binding_on_monotone_segments": true
+        }
+      }
+    }
+  }
+}
