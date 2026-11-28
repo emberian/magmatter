@@ -84,6 +84,8 @@ The radial Klein turning points satisfy $E+W(r_-)=+1$ and $E+W(r_+)=-1$. In the 
 
 Ball_R30 contact has $r_-=9.38$, $r_+=294.75$, and $S=166.11$. Shell_R18 has $r_-=4.91$, $r_+=44.30$, and $S=30.36$. For comparison $S=1.21$ in the U+U monopole at 16 fm. The two projection-method contact log widths are −146.27405 and −27.88686. Adding both $d$ channels to $s_{1/2}$ at quadrupole order gives approximately −126.29 and −24.81. This changes a rate by orders of magnitude even when the level displacement is small on the rest-mass scale.
 
+The multichannel projection test uses a localized spherical trial in the coupled problem. At contact it gives $\log_{10}(\Gamma/m_1)=-126.28893$ for ball_R30 and −24.80547 for shell_R18, against −126.28917 and −24.80546 from the phase derivative in the same $s+d_{3/2}+d_{5/2}$ space. The corresponding projected spectral weights are 0.214 and 0.024. Applying the residue correction is essential to this comparison. Including higher multipoles and more angular channels changes the ball rate further. With the complete potential projection at cutoff 16, its log width is −114.249, versus −114.196 at 14 and −113.952 at 12. Radial matching changes this value by less than 0.001 dex. At the volume-conserving spherical united endpoint the monopole treatment is exact for the prescribed shape: the ball gives $E/m_1=-1.66582$, log width −56.888; the shell gives $-2.01325$, log width −31.148.
+
 ## Time-dependent production per vacancy
 
 For a basis with a normalized localized state and its orthogonal continuum, removal of the diagonal dynamical phases yields
@@ -104,6 +106,21 @@ The radial finite-encounter calculation propagates a state unitarily in the time
 
 At $E_{\rm cm}/E_{\rm barrier}=1.15$ and $b/R_N=1$, the shell_R18 instantaneous result is $3.91\times10^{-31}$. A prescribed trajectory can supply arbitrary energy. With separated final cores and capture on one isolated atom, the available energy is $Q=E_{\rm cm}-(m_1+e_A)$. A hole carrying momentum must leave recoil momentum in the two heavy fragments. The sharp asymptotic CM limit is $T_{\max}=Q[1-(Q+2m_1)/(2W)]$, $W=2m_2+E_{\rm cm}$. It is $0.21212m_1$ for the ball and $0.75910m_1$ for the shell. An integral cut at this energy is a diagnostic. Recoil and energy exchange on the outgoing trajectory determine the physical spectrum. The midpoint-monopole approximation also loses the localized atomic channel at large separation, especially for magnetic coupling. Endpoint and angular dependence are recorded explicitly. [Greiner and Reinhardt](https://doi.org/10.1063/1.1374961)
 
+The following shell_R18 midpoint spectra are bin averages of $dP/d(E_k/m_1)$ per vacancy at matching separation $8R_N$. Divide by 1500 to obtain $dP/dE_k$ in inverse GeV. The two columns use the contact and grazing trajectories specified above. The bins above the recoil ceiling quantify an external-field effect.
+
+| $E_k/m_1$ bin | Head-on contact | Grazing |
+|---|---:|---:|
+| 0–0.2 | $9.26\times10^{-43}$ | $5.39\times10^{-43}$ |
+| 0.2–0.4 | $2.06\times10^{-40}$ | $9.99\times10^{-41}$ |
+| 0.4–0.6 | $9.58\times10^{-28}$ | $6.68\times10^{-26}$ |
+| 0.6–0.8 | $1.54\times10^{-16}$ | $9.35\times10^{-16}$ |
+| 1.0–1.5 | $1.45\times10^{-11}$ | $1.96\times10^{-11}$ |
+| 1.5–2.0 | $6.39\times10^{-13}$ | $8.61\times10^{-13}$ |
+
+For the head-on case the gross coherent probability is $1.260\times10^{-11}$, versus $1.229\times10^{-11}$ with only the derivative coupling to the localized channel and $5.409\times10^{-12}$ with only its Hamiltonian coupling. The grazing values are respectively $1.336\times10^{-11}$, $1.311\times10^{-11}$ and $1.779\times10^{-12}$. The counterfactual Hamiltonian-only probability includes finite-duration effects and is distinct from the static width integral. Refining the radial grid changes the head-on coherent probability by 8.5% and the Hamiltonian-only probability by nearly a factor of ten. In electronic U+U the 740 MeV head-on result gives roughly 0.011 after summing two vacancies into this channel, compared with 0.0125 published for capture into all bound states. [Maltsev et al., Table I](https://doi.org/10.1103/PhysRevA.91.032708)
+
+**The entrance state controls the magnetic yield.** In a full two-center ball_R30 calculation at fixed outer separation $4.3R_N$, raising the angular cutoff from 14 to 18 changes the gross single-vacancy probability from $2.1312\times10^{-9}$ to $2.1016\times10^{-9}$. Holding the Hamiltonian and the Rutherford path fixed for *all* $d\le3.7R_N$, but smoothly turning the velocity on and off farther out in the subcritical interval, gives $2.1026\times10^{-15}$ at cutoff 14. Angular agreement at fixed preparation would miss this six-order effect. These are finite-encounter probabilities for specified states. They do not yet determine the asymptotic free-ion yield. Transported incoming/outgoing atomic states and sea channels are needed for that observable.
+
 ## Conserved core volume and shell closures
 
 Use $R_N$ as the unit of length in this paragraph. Put $a=d/(2R_N)$ and $w=a(1-a)$ between coalescence and contact. The core boundary is $\rho^2+q(z)=b^2$. Outside the neck $q=(|z|-a)^2$. Inside $|z|<w$ use a symmetric quartic
@@ -121,7 +138,7 @@ For a deformed Dirac spectrum $e_i(d)$ the shell correction is $\delta E=\sum_{\
 
 For the ball, a conserved-volume neck puts the crossing at approximately $1.90R_N$ (radius 35) and $0.39R_N$ (radius 40). The latter differs substantially from the rigid-overlap value $1.56R_N$. Shells 28 and 32 first dive outside contact, then **return to the gap** under further compression at $1.4851R_N$ and $1.9916R_N$. Enlarging a fused hollow core while conserving charge can make its potential shallower. The fused spherical shell threshold in constituent units is 27.1425.
 
-The bare-shell scan includes all six requested occupations in both the ball_R60 and shell_R36 overlap models. At $N_f=12$, the shell_R36 correction has a pocket near $0.75R_N$, with sampled rises of 2.75 and 1.06 GeV toward the two ends. For ball_R60 the analogous shell-only pocket is near $1.25R_N$, with rises of 12.82 and 7.47 GeV. None of the twelve complete nine-point Maxwell-plus-occupied-energy curves has an interior minimum at either zero extra tension or the illustrative isolated-drop pressure-balance tension. A self-consistent restricted two-magtron calculation separately tests the effect of their mutual repulsion. For shell_R36 the apparent shallow minimum at $0.25R_N$ disappears with spatial refinement.
+The bare-shell scan includes all six requested occupations in both the ball_R60 and shell_R36 overlap models. At $N_f=12$, the shell_R36 correction has a pocket near $0.75R_N$, with sampled rises of 2.75 and 1.06 GeV toward the two ends. For ball_R60 the analogous shell-only pocket is near $1.25R_N$, with rises of 12.82 and 7.47 GeV. None of the twelve complete nine-point Maxwell-plus-occupied-energy curves has an interior minimum at either zero extra tension or the illustrative isolated-drop pressure-balance tension. A self-consistent restricted two-magtron calculation separately tests the effect of their mutual repulsion. In the hollow shell, its zero-extra-tension deformation curve reaches a maximum near $1.75R_N$, 20.69 GeV above the fused sphere and 18.18 GeV above contact on the refined grid. The illustrative isolated-drop tension removes the sampled barrier, and ball_R60 has no corresponding barrier under either assumption. For shell_R36 the apparent shallow minimum at $0.25R_N$ disappears with spatial refinement.
 
 ## Symmetric polarized orbitals and the electronic benchmark
 
@@ -161,11 +178,15 @@ A quoted $D_e$ is positive for a bound well. At contact in the Wave 1 shell with
 
 For an isotropic single-oscillator atom, $C_6=3\omega\alpha_D^2/4$. The last two numbers in the table imply $\alpha_D/d^3=\sqrt{4(253.973)/(3\times4.878)}=8.33$. At this separation perturbation theory in the dipole coupling has already failed. Even the pair's linear longitudinal dipole mode has squared frequency $\omega^2(1-2\alpha_D/d^3)$. The dispersion number is a tail coefficient evaluated far outside its weak-coupling regime.
 
+A direct full-field gap calculation eliminates the lower component with denominator $1+E+W>0$. On the shell_R36 contact grid the finest two axial refinements give $U_+=-576.130$ and $-576.211$ GeV. A separate staggered four-component mesh gives $-576.409$ GeV at spacing $0.016R_N$. This locates the **ion** contact energy near −576 GeV independently of the Gaussian CI extrapolation. The full-field ball_R60 value at contact is −39.109 GeV. Both refer to one neutral atom plus a bare core at dissociation.
+
 ### Nuclear motion on a nonoverlapping Born–Oppenheimer sheet
 
 A minimum at the left endpoint $d=2R_N$ with finite slope does not define a harmonic frequency. For example, $U=-C_6/d^6$ has $U''=-42C_6/d^8$. The positive contact curvature used for a vibrational estimate in Wave 1 had the opposite sign. For a resolved smooth interior minimum the harmonic answer is $\tfrac12\sqrt{U''/\mu}$, with $\mu=m_2/2$. For a contact minimum the continued curve or an explicit boundary condition is necessary.
 
 Here the independent radial calculation imposes an impenetrable boundary at the first usable nonoverlapping sample and a second Dirichlet boundary at the largest sampled distance. In $x=d/R_N$, its $J=0$ kinetic term is $-[m_1^2/(m_2(m_1R_N)^2)]\partial_x^2$. A negative finite-interval eigenvalue gives a localized nuclear trial state on that interpolated BO curve. A positive one leaves larger separations and other core boundary conditions open. Linear and shape-preserving cubic interpolation and two mesh spacings quantify numerical dependence.
+
+For the half-spectator shell_R18 potential the confined $J=0$ level is −235.49 GeV relative to separated atoms; its mean separation is $2.164R_N$. Relative to the 136-spinor BO contact value the nuclear lift is 159.47 GeV. Changing from cubic to linear interpolation moves the level by 5.01 GeV. For the screened ball_R30 potential the contact interaction is attractive (−0.636 GeV), yet the zero-energy Birman–Schwinger trace $\int_{x_0}^\infty (x-x_0)|U_-(x)|dx/K$ is 0.512 with cubic interpolation, where $K=m_1^2/[m_2(m_1R_N)^2]$. Even using the more attractive endpoint value on every sampled interval gives 0.841 when joined to the matched $x^{-6}$ tail. Since this is below unity, that hard-wall pair model has no bound $s$-wave level. The conclusion depends on the tail and the absence of excursions below the sampled envelope.
 
 ## Close-packed lattice energies, dielectric stability, and sound
 
@@ -182,20 +203,30 @@ $$
 
 The calculation subtracts the pairwise coupled-oscillator energy before adding this term to the molecular lattice sum. This retains collective terms including the third-order Axilrod–Teller energy without counting dimer dispersion twice. Electronic or elastic negative squared frequencies end the corresponding branch. At shell_R18 and shell_R36 the isolated responses are $\alpha_D/R_N^3=36.992$ and 66.751. The fcc Lorentz–Lorenz criterion $4\pi\alpha_D/(3V)=1$ gives $d_H/R_N=6.029$ and 7.34. The soft Ewald mode independently reaches zero there. A dielectric instability permits polar ordering as well as metallization. These spacings alone do not measure electrical conductivity. [Hermann et al., libMBD](https://doi.org/10.1063/5.0170972)
 
-A hard wall at $2R_N$ defines an exclusion and leaves its microscopic stiffness unspecified. To quantify that dependence, the conditional EOS includes a finite-range repulsive surface energy and an in-medium oscillator restoring force. Strain derivatives of the pair and collective energies give the long-wavelength acoustic dynamical matrix. Angular averaging of its three velocities defines the Debye speed via the inverse cube of the velocities. With $k_D=(6\pi^2/V)^{1/3}$, $E_{\rm ZP}=9\hbar k_D v_D/8$. This acoustic approximation omits optical modes and finite-wavevector phonon instabilities, particularly relevant in hcp. The bulk modulus is $V E''(V)=d^2 E''(d)/(9V)$ at zero pressure. It gives $c_{\rm bulk}/c=\sqrt{B/\mathcal E}$ with $\mathcal E=(M_{\rm atom}+E)/V$ in natural units. The longitudinal velocity also depends on shear and direction. We use $1\ {\rm GeV/fm^3}=1.602176634\times10^{35}$ Pa.
+A hard wall at $2R_N$ defines an exclusion and leaves its microscopic stiffness unspecified. In the conditional EOS the added wall is $U_w=A\exp[-(d/R_N-2)/\ell]$, with $A=Z_m^2\alpha_g/R_N$ in the reference wall runs. If $X=4\pi\alpha_D/(3V)$, density stiffening replaces $\alpha_D$ by $\alpha_D/(1+\eta X)$ and $\omega_0$ by $\omega_0\sqrt{1+\eta X}$. The choices of $A,\ell,\eta$ are model inputs. Strain derivatives of the pair and collective energies give the long-wavelength acoustic dynamical matrix. Angular averaging of its three velocities defines the Debye speed via the inverse cube of the velocities. With $k_D=(6\pi^2/V)^{1/3}$, $E_{\rm ZP}=9\hbar k_D v_D/8$. This acoustic approximation omits optical modes and finite-wavevector phonon instabilities, particularly relevant in hcp. The bulk modulus is $V E''(V)=d^2 E''(d)/(9V)$ at zero pressure. It gives $c_{\rm bulk}/c=\sqrt{B/\mathcal E}$ with $\mathcal E=(M_{\rm atom}+E)/V$ in natural units. The longitudinal velocity also depends on shear and direction. We use $1\ {\rm GeV/fm^3}=1.602176634\times10^{35}$ Pa.
 
-**Two conditional fcc examples** use the same response stiffening ($\eta=1.5$) and repulsive wall with e-folding length $0.125R_N$. Both have real and subluminal sampled acoustic speeds. Rounding indicates calculation precision within the specified model. Changing the wall or the in-medium response changes the physics.
+**Conditional fcc examples** use the same response stiffening ($\eta=1.5$) and repulsive wall with e-folding length $0.125R_N$. The tabulated branches have real and subluminal sampled acoustic speeds. Rounding indicates calculation precision within the specified model. Changing the wall or the in-medium response changes the physics.
 
 | Core | $d_0/R_N$ | $d_0$ (fm) | $E_{\rm coh}$ (GeV/atom) | $\rho_0$ (g/cm³) | $B_0$ (GeV/fm³) | $B_0$ (Pa) | $c_{\rm bulk}/c$ | $E_{\rm ZP}$ (GeV/atom) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Shell 18 | 2.590 | 0.006133 | 382.9 | $9.05\times10^{25}$ | $2.84\times10^{10}$ | $4.55\times10^{45}$ | 0.748 | 82.4 |
 | Shell 36 | 2.547 | 0.012065 | 330.7 | $1.40\times10^{25}$ | $2.64\times10^9$ | $4.22\times10^{44}$ | 0.580 | 35.5 |
+| Shell 137 | 2.481 | 0.044721 | 151.6 | $3.09\times10^{23}$ | $2.22\times10^7$ | $3.55\times10^{42}$ | 0.358 | 6.54 |
+| Shell 137, $Z_m=2$ | 3.325 | 0.059926 | 0.826 | $2.54\times10^{23}$ | $5.74\times10^4$ | $9.20\times10^{39}$ | 0.0201 | 0.258 |
 
-For shell_R18, shortening the same wall to $0.075R_N$ produces a stationary point with $c_{\rm bulk}=1.40c$. This rules out a causal material interpretation of that stationary point. The shorter-wall shell_R36 example also fails a longitudinal-speed check. The JSON retains such rows as diagnostics. Curvature estimates from differencing the same interpolant measure numerical differentiation error. The surface, spin, electronic basis, and screening assumptions are separate uncertainties.
+In the charge-one shells the corresponding hcp energies differ from fcc by 2.98, 1.77 and 0.29 GeV per atom for radii 18, 36 and 137. Those differences are smaller than the basis and short-range uncertainties. In the same wall model none of the balls or bcc lattices has a stable negative-energy stationary point. The charge-two shell minimum is also shallower than half its clamped dimer depth.
+
+For shell_R18, shortening the same wall to $0.075R_N$ produces a stationary point with $c_{\rm bulk}=1.40c$. This rules out a causal material interpretation of that stationary point. The shorter-wall shell_R36 example also fails a longitudinal-speed check. The JSON retains such rows as diagnostics. A finite-wavevector pair-plus-wall dynamical matrix includes the hcp optical modes as a separate test. For shell_R36 in the longer-wall fcc example, its full-zone nuclear ZPE is 32.15 GeV, versus 35.53 GeV from the collective-electronic acoustic Debye treatment. Curvature estimates from differencing the same interpolant measure numerical differentiation error. The surface, spin, electronic basis, and screening assumptions are separate uncertainties.
 
 Two variational calculations avoid a fitted repulsive wall. Compact spherical nuclear packets of radius $w\le(d-2R_N)/2$ have disjoint support and kinetic cost $\pi^2/(2m_2 w^2)$ per atom. Using the larger of the two modeled spin energies and averaging the pair interaction over these packets gives negative energies relative to separated atoms in the fcc shell models. On the 136-spinor shell_R36 curve, a simple nearest-neighbor trial at $d=2.125 R_N$ costs 219.3 GeV per atom and gives $E/N\le-597$ GeV. The 316-spinor pair samples on the same interval give $E/N\le-742$ GeV, assuming the shape-preserving interpolation and an attractive tail. This establishes self-binding in the stated pair Hamiltonian. Many-electron saturation, the competition with other phases, and the true elastic constants require additional physics.
 
 A second trial restricts each site to its $s$ state and the normalized bright $p$ superposition. Its energy per atom after minimizing a uniform mixing angle is $-\Delta_b(X-1)^2/(4X)$ for $X=4\pi\alpha_D/(3V)>1$. For disjoint spherical packets the mean-value property of the dipole tensor leaves this electronic expectation unchanged. Including the nuclear kinetic cost gives fcc trial energies of −15.98, −15.59, and −7.02 GeV/atom for shells 18, 36, and 137. These are variational upper bounds for the finite-level electric-dipole Hamiltonian with conducting boundary conditions. They show how a saturating polar state can replace the divergent linear response. Its binding against isolated atoms does not by itself select it over a gas of bound molecules.
+
+### Correlated charge-two atoms
+
+For a charge-two singlet the closed-shell extension uses $H=\sum_i[\sqrt{1+p_i^2}-1+\sum_A V_A]+\alpha_g\sum_{i<j}1/r_{ij}$ in magtron units. Two interacting particles form the atom. The dimer has four antisymmetrized particles and the clamped repulsion is $4\alpha_g/d$. The spin-independent Salpeter kinetic and the finite orbital set are approximations specific to this extension. Bipolar spherical harmonics resolve the two-particle atom, using the exact radial Coulomb multipoles $r_<^k/r_>^{k+1}$. For the dipole weights $w_i=|\langle i|z_1+z_2|0\rangle|^2$, $\alpha_D=2\alpha_g\sum_i w_i/\Delta_i$ and $C_6=6\alpha_g^2\sum_{ij}w_iw_j/(\Delta_i+\Delta_j)$. In a harmonic ball the analytic checks are $\alpha_D=R_N^3$ and the nonrelativistic single-mode $C_6/R_N^6=(3/4)m_1\sqrt{2\alpha_g/(m_1R_N)^3}$.
+
+At radius 137 the finest atomic results give $\alpha_D/R_N^3=0.99976$ for the ball and 4.47856 for the shell, with $C_6/R_N^6=5.770$ and 46.799 GeV. The baseline four-fermion counterpoised contact energies are −0.319 and −14.588 GeV. A second radial $p$ function gives −0.404 and −15.463 GeV. Exact diagonalization of the two-fermion singlet reference is important for the subtraction, where a converged excited fragment root can shift an apparent well by tens of GeV. The common atomic refinement used in the two EOSs gives fcc dielectric onsets at $1.809R_N$ and $2.985R_N$. Only the latter is accessible before contact. The bare two-center fields for these two radius-137 cases satisfy the subcritical depth bound. Atomic response is also tabulated for charge-two ball_R60 and shell_R36; four-fermion crystal EOSs were evaluated for the two radius-137 profiles.
 
 ## Crystal band diving and the electrostatic zero
 
@@ -212,3 +243,23 @@ There is an all-momenta test. If the periodic potential takes values in $[V_{\mi
 For shell_R18 the sampled $\Gamma$, X, L energies are 1.02531, 1.02601, 1.02583 at the finest plane-wave resolution. Sampling symmetry points alone would leave the rest of the Brillouin zone open; the norm estimate supplies the missing exclusion. With frozen isolated $1s$ charge compensating each nucleus, the spherical nodeless $\kappa=-1$ edge remains above threshold. In the full periodic model the gap estimate becomes inconclusive for shell_R18 and ball_R60. A finite pressure of spontaneous discharge is undetermined by these data. The uniform-cloud model has **no such pressure before contact**. Its contact density bounds and the conditional EOS densities use different mass conventions, identified in the JSON. Beyond contact the charge distribution of simultaneously deforming sites, their electron-addition energies, and the vacuum level at the material surface are required.
 
 A neutral $Z_m=2$ atom fills both $1s$ spin states. A neutral $Z_m=1$ lattice supplies one fermion per site to a spin-degenerate band. Emission requires an available final state and an energetically allowed separated antiparticle. A band bottom computed in the field of twelve bare nuclei would answer neither question.
+
+## Reproducing the calculations
+
+Both programs use Python 3.12, NumPy and SciPy. The exterior Coulomb functions use python-flint, and the molecular calculations use PySCF. The reported independent electronic FCI run used PySCF 2.15.1. From the repository root:
+
+```sh
+python src/supercritical_molecules.py
+python src/shell_core_solid.py
+```
+
+The defaults write the two named JSONs in `results/`. Each program also accepts `--section` and `--output`. The static scattering data can be reused when recalculating the trajectories, and the molecular curves can be reused to recompute nuclear motion or the lattice EOS. For example:
+
+```sh
+python src/supercritical_molecules.py --section collision_spectra \
+  --inputs results/supercritical_molecules_results.json --output collisions.json
+python src/shell_core_solid.py --section nuclear_motion \
+  --inputs results/shell_core_solid_results.json --output nuclear-motion.json
+```
+
+The models use the stipulated $m_1=1.5$ TeV, $m_2=10Z_m$ TeV, and long-range Dirac magnetic coupling. “Radius 137” identifies an extended-source geometry in these calculations. A gauge–Higgs soliton would also determine the source stress, response to overlap and coupling of the light species. Those properties are inputs to the material interpretation here.
