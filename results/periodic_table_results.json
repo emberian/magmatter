@@ -12442,5 +12442,51 @@
       "max_positive_k_error": 8.333689444264825e-06,
       "nodal_disagreements": []
     }
+  ],
+  "shell_surface_check": [
+    {
+      "mesh": "surface",
+      "Z": 70,
+      "grid": 32,
+      "status": "converged",
+      "total": -1.1158983760429795,
+      "homo_p_out": 0.4808938995797018,
+      "n_ext": 33.626224714640244,
+      "minimum_curvature": 0.0554384871438388,
+      "virial_residual": -1.771021186042546
+    },
+    {
+      "mesh": "surface",
+      "Z": 70,
+      "grid": 48,
+      "status": "converged",
+      "total": -1.102275880254071,
+      "homo_p_out": 0.47357073332276234,
+      "n_ext": 33.10936125443678,
+      "minimum_curvature": 0.05611971216110663,
+      "virial_residual": -0.7750364766784514
+    },
+    {
+      "mesh": "surface",
+      "Z": 70,
+      "grid": 64,
+      "status": "converged",
+      "total": -1.0971255068293937,
+      "homo_p_out": 0.47109284872231183,
+      "n_ext": 32.93406858703934,
+      "minimum_curvature": 0.05623686462296003,
+      "virial_residual": -0.436421715144256
+    },
+    {
+      "mesh": "surface",
+      "Z": 70,
+      "grid": 88,
+      "status": "converged",
+      "total": -1.0938420523968588,
+      "homo_p_out": 0.4695068485006237,
+      "n_ext": 32.821391938027276,
+      "minimum_curvature": 0.05630935022584091,
+      "virial_residual": -0.21875956440864286
+    }
   ]
 }

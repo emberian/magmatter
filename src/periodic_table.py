@@ -1003,7 +1003,7 @@ def _angular_exchange(a, b):
 class RadialDHF:
     """Staggered-grid radial Dirac operator. P at vertices, Q at cell centers."""
 
-    def __init__(self, Z, R, profile, alpha, grid):
+    def __init__(self, Z, R, profile, alpha, grid, mesh="standard"):
         self.Z, self.R, self.alpha, self.profile = Z, R, alpha, profile
         # For very small physical cores resolve the compact orbitals and the
         # valence tail on an exponential mesh; a core boundary can be off-grid
@@ -1012,7 +1012,24 @@ class RadialDHF:
         extent = max(3.0 * R, 20. * max(1., Z**(1/3)) / alpha)
         if profile == "gaussian" and alpha < 1:
             extent = max(extent, 24. / alpha)
-        if R > 0.15 * extent:
+        if mesh=="surface":
+            from scipy.optimize import brentq
+            if profile!="shell":
+                raise ValueError("surface mesh requires the shell profile")
+            n_in = max(12,round(grid*.56))
+            # Balancing kinetic energy against the exterior linearized field
+            # gives the boundary-layer length (R^2/(Z*alpha))^(1/3).
+            width = (R**2/(Z*alpha))**(1/3)
+            def interval(length,n):
+                y = np.linspace(0,1,n+1)
+                ratio = length/width
+                def coord(x):
+                    return .35*x+.65*np.log1p(ratio*x)/np.log1p(ratio)
+                return length*np.r_[0.,[brentq(lambda x:coord(x)-u,0.,1.) for u in y[1:-1]],1.]
+            vertices = np.r_[R-interval(R,n_in)[::-1],R+interval(extent-R,grid-n_in)[1:]]
+        elif mesh!="standard":
+            raise ValueError("unknown radial mesh")
+        elif R > 0.15 * extent:
             # Inside-out mesh also resolves the shell surface layer for R >> 1.
             n_in = max(12, round(grid * .58))
             n_out = grid - n_in
@@ -1338,6 +1355,19 @@ class RadialDHF:
             core_sum += q*core
             direct_sum += q*j*.5
             exchange_sum += q*x*.5
+        # Dilation P(r) -> sqrt(s) P(s*r) preserves norms. Its continuum
+        # stationary derivative is <alpha.p> + E_ee - sum <r*dV/dr>.
+        rho_total = sum(q*orbitals[a]**2 for a,q in config.items())
+        kinetic = core_sum - np.dot(rho_total,self.beta+self.nuclear)
+        if self.profile=="shell":
+            r_dv = self.Z*self.alpha*np.r_[p_frac,q_frac]/self.r
+        elif self.profile=="ball":
+            r_dv = self.Z*self.alpha*np.where(self.r<self.R,self.r**2/self.R**3,1/self.r)
+        else:
+            r_dv = (self.Z*self.alpha*(erf(self.r/self.R)/self.r
+                    -2*np.exp(-(self.r/self.R)**2)/(np.sqrt(np.pi)*self.R)))
+        virial_nuclear = float(rho_total@r_dv)
+        virial = kinetic+direct_sum+exchange_sum-virial_nuclear
         total = core_sum+direct_sum+exchange_sum
         homo = max(shells,key=lambda a:a["eps"])
         unocc = [(e,nr,k) for k,ee in specs.items() for nr,e in enumerate(ee)
@@ -1350,6 +1380,9 @@ class RadialDHF:
                   "n_ext":float(sum(a["q"]*a["p_out"] for a in shells)),
                   "next_empty_subshell_eps":float(min(unocc)[0]) if unocc else None,
                   "orbital_energies":{(nr,k):float(e) for k,ee in specs.items() for nr,e in enumerate(ee)}}
+        result["dirac_kinetic"] = float(kinetic)
+        result["nuclear_dilation"] = virial_nuclear
+        result["virial_mismatch"] = float(virial)
         s_levels = [a for a in shells if a["kappa"]==-1]
         s_ground = next((a for a in s_levels if a["nr"]==0),None)
         if not s_ground:
@@ -1399,6 +1432,22 @@ def radial_spectrum_crosscheck(spectra, grids=(40,80), alpha=34.2589998):
                              max_positive_k_error=max(e for e,x in zip(errors,levels) if x["kappa"]>0),
                              nodal_disagreements=nodes))
     return rows
+
+
+def radial_surface_crosscheck(grids=(32,48,64,88)):
+    """Fixed surface configuration at Z=70 to resolve the core-contact layer."""
+    occupancies = [(-1,2),(1,2),(-2,4),(2,4),(-3,6),(3,6),
+                   (-4,8),(4,8),(-5,10),(5,10),(-6,10)]
+    config = {(0,k):q for k,q in occupancies}
+    result = []
+    for grid in grids:
+        atom = RadialDHF(70,1260.,"shell",34.2589998,grid,mesh="surface")
+        state,_ = atom.solve_config(config,tol=3e-7)
+        result.append(dict(mesh="surface",Z=70,grid=grid,status=state["status"],
+                           total=state.get("total"),homo_p_out=state.get("homo_p_out"),
+                           n_ext=state.get("n_ext"),virial_residual=state.get("virial_mismatch"),
+                           minimum_curvature=state.get("minimum_relaxed_electronic_curvature")))
+    return result
 
 # Orbital optimization for stiff, screened configurations.
 import numpy as np
@@ -1509,10 +1558,15 @@ def optimize_radial_saddle(model,config,orbitals,tol=1e-7,max_iter=180):
             qr = {}
             for k,idx in groups.items():
                 basis,scale,keys,shape = coords[k]
-                q,r = np.linalg.qr(x[keys].reshape(shape)*scale[:,None])
-                signs = np.where(np.diag(r) < 0,-1.,1.)
-                q *= signs
-                r *= signs[:,None]
+                y = x[keys].reshape(shape)*scale[:,None]
+                if y.shape[1]==1:
+                    r = np.linalg.norm(y)
+                    q = y/r
+                else:
+                    q,r = np.linalg.qr(y)
+                    signs = np.where(np.diag(r) < 0,-1.,1.)
+                    q *= signs
+                    r *= signs[:,None]
                 qcols[:,idx] = basis @ q
                 qr[k] = r
             return qcols,qr
@@ -1524,9 +1578,17 @@ def optimize_radial_saddle(model,config,orbitals,tol=1e-7,max_iter=180):
             for k,idx in groups.items():
                 basis,scale,keys,shape = coords[k]
                 u = oldu[:,idx]
-                g = _aoc_tangent(f[:,idx] * (2*charges[idx]),u)
-                z = basis.T @ g
-                mapped = solve_triangular(qr[k],z.T,lower=False,check_finite=False).T
+                g = f[:,idx] * (2*charges[idx])
+                if len(idx)==1:
+                    perp = g - u*float(np.sum(u*g))
+                    mapped = (basis.T @ perp)/qr[k]
+                else:
+                    projected = _aoc_tangent(g,u)
+                    mapped = basis.T @ projected
+                    r = qr[k]
+                    for j in reversed(range(len(idx))):
+                        mapped[:,j] = ((mapped[:,j]-mapped[:,j+1:] @ r[j,j+1:])
+                                       / r[j,j])
                 grad[keys] = (scale[:,None]*mapped).ravel()
             return e,grad
         opt = minimize(objective,np.concatenate(start),method='L-BFGS-B',jac=True,
@@ -1564,6 +1626,7 @@ def _saddle_newton(model,config,labels,spinors,groups,tol,steps=16,diagnostics=N
     stable = False
     if diagnostics is not None:
         diagnostics.clear()
+        diagnostics['stability_verified'] = False
     for it in range(steps):
         check_stability = res < tol and diagnostics is not None
         if res < tol and not check_stability:
@@ -1572,21 +1635,26 @@ def _saddle_newton(model,config,labels,spinors,groups,tol,steps=16,diagnostics=N
         sea_directions = []
         lambda_mat = np.zeros((norb,norb))
         loc = 0
+        constraints = []
         for k,idx in groups.items():
             u = spinors[:,idx]
-            if check_stability:
-                ev,basis = model._free_radial_split[k]
-                cols = np.column_stack([u,basis[:,:model.nsea]])
-                w = np.linalg.qr(cols, mode='complete')[0][:,len(idx):]
-            else:
-                w = np.linalg.qr(u, mode='complete')[0][:,len(idx):]
             ov = u.T @ g[:,idx]
             lambda_mat[np.ix_(idx,idx)] = (ov+ov.T)*.5
+            if not check_stability:
+                for m,i in enumerate(idx):
+                    constraints.append([(i,spinors[:,i])])
+                    for j in idx[:m]:
+                        constraints.append([(i,spinors[:,j]),(j,spinors[:,i])])
+                        if config[labels[i]] == config[labels[j]] == 2*abs(k):
+                            constraints.append([(i,spinors[:,j]),(j,-spinors[:,i])])
+                continue
+            ev,basis = model._free_radial_split[k]
+            cols = np.column_stack([u,basis[:,:model.nsea]])
+            w = np.linalg.qr(cols, mode='complete')[0][:,len(idx):]
             ids = {}
-            for m,i in enumerate(idx):
+            for i in idx:
                 ids[i] = np.arange(loc,loc+w.shape[1])
-                if check_stability:
-                    sea_directions.extend(ids[i][:model.nsea])
+                sea_directions.extend(ids[i][:model.nsea])
                 loc += w.shape[1]
             mixes = {i:[] for i in idx}
             for m,i in enumerate(idx):
@@ -1600,6 +1668,8 @@ def _saddle_newton(model,config,labels,spinors,groups,tol,steps=16,diagnostics=N
                 mask = np.r_[ids[i],[p for p,_ in mixes[i]]].astype(int)
                 tangent = np.column_stack([w,*[u for _,u in mixes[i]]])
                 tangents[i] = mask,tangent
+        if not check_stability:
+            loc = norb*nrad+len(constraints)
         rhs = np.zeros(loc)
         hess = np.zeros((loc,loc))
         rho = spinors**2
@@ -1607,8 +1677,12 @@ def _saddle_newton(model,config,labels,spinors,groups,tol,steps=16,diagnostics=N
         ix = np.diag_indices(nrad)
         for i,a in enumerate(labels):
             k = a[1]
-            mi,ti = tangents[i]
-            rhs[mi] += ti.T @ g[:,i]
+            if check_stability:
+                mi,ti = tangents[i]
+                rhs[mi] += ti.T @ g[:,i]
+            else:
+                mi = slice(i*nrad,(i+1)*nrad)
+                rhs[mi] = g[:,i]
             ui = spinors[:,i]
             frac = (config[a]-2*abs(k))/(2*abs(k)-1)
             f = model.core(k).copy()
@@ -1619,7 +1693,10 @@ def _saddle_newton(model,config,labels,spinors,groups,tol,steps=16,diagnostics=N
                 uj = spinors[:,j]
                 f -= (charges[j]+(frac if i==j else 0.)) * np.outer(uj,uj) * model.exchange_kernel(k,b[1])
             for j,b in enumerate(labels[:i+1]):
-                mj,tj = tangents[j]
+                if check_stability:
+                    mj,tj = tangents[j]
+                else:
+                    mj = slice(j*nrad,(j+1)*nrad)
                 uj = spinors[:,j]
                 pair = charges[i]*(charges[j]+(frac if i==j else 0.))
                 exchange = model.exchange_kernel(k,b[1])
@@ -1627,10 +1704,15 @@ def _saddle_newton(model,config,labels,spinors,groups,tol,steps=16,diagnostics=N
                 block[ix] -= pair*(exchange @ (ui*uj)) + lambda_mat[i,j]
                 if i==j:
                     block += charges[i]*f
-                reduced = ti.T @ block @ tj
-                hess[np.ix_(mi,mj)] += reduced
-                if i!=j:
-                    hess[np.ix_(mj,mi)] += reduced.T
+                if check_stability:
+                    reduced = ti.T @ block @ tj
+                    hess[np.ix_(mi,mj)] += reduced
+                    if i!=j:
+                        hess[np.ix_(mj,mi)] += reduced.T
+                else:
+                    hess[mi,mj] = block
+                    if i!=j:
+                        hess[mj,mi] = block.T
         if check_stability:
             # Index of the Dirac saddle: maximize over sea variations, then
             # require nonnegative electronic curvature after their relaxation.
@@ -1642,7 +1724,8 @@ def _saddle_newton(model,config,labels,spinors,groups,tol,steps=16,diagnostics=N
                 left = cholesky(neg,lower=True,check_finite=False)
             except np.linalg.LinAlgError:
                 diagnostics['sea_maximum'] = False
-                return spinors,it+1,float('inf')
+                diagnostics['full_orbital_residual'] = float(res)
+                return spinors,it+1,max(res,2*tol)
             diagnostics['sea_maximum'] = True
             coupled = solve_triangular(left,cross,lower=True,check_finite=False)
             upper = hess[np.ix_(pos,pos)] + coupled.T @ coupled
@@ -1650,6 +1733,7 @@ def _saddle_newton(model,config,labels,spinors,groups,tol,steps=16,diagnostics=N
             diagnostics['minimum_relaxed_electronic_curvature'] = float(curvature[0])
             if curvature[0] >= -max(1.e-9,tol*.05):
                 stable = True
+                diagnostics['stability_verified'] = True
                 break
             dx = np.zeros(loc)
             dx[pos] = vec[:,0]
@@ -1667,12 +1751,18 @@ def _saddle_newton(model,config,labels,spinors,groups,tol,steps=16,diagnostics=N
                     best = e,trial
             spinors = best[1]
             _,res = derivative(spinors)
+            diagnostics['full_orbital_residual'] = float(res)
             return spinors,it+1,max(res,2*tol)
+        for row,terms in enumerate(constraints,start=nrad*norb):
+            for i,col in terms:
+                cols = slice(i*nrad,(i+1)*nrad)
+                hess[row,cols] = col
+                hess[cols,row] = col
         try:
             step = solve(hess,-rhs,assume_a='sym',check_finite=False)
         except np.linalg.LinAlgError:
             break
-        du = np.column_stack([t @ step[m] for m,t in tangents.values()])
+        du = step[:nrad*norb].reshape(norb,nrad).T
         # Labels and tangent indices are ordered by kappa then radial index.
         limit = min(1.,.6/max(np.linalg.norm(du,axis=0).max(),1e-30))
         for factor in [limit,limit/2,limit/4,limit/8,limit/16,limit/32]:
@@ -1686,8 +1776,10 @@ def _saddle_newton(model,config,labels,spinors,groups,tol,steps=16,diagnostics=N
                 break
         else:
             break
-    if diagnostics is not None and not stable:
-        res = max(res,2*tol)
+    if diagnostics is not None:
+        diagnostics['full_orbital_residual'] = float(res)
+        if not stable:
+            res = max(res,2*tol)
     return spinors,it+1,res
 
 # Competing spherical configurations, relaxed cations and shell diagnostics.
@@ -1918,21 +2010,21 @@ def _find_configuration(atom,n,config=None,search_depth=2,keep_alternatives=2,
 
 
 def radial_atom(Z,N,R,profile,alpha=34.2589998,grid=64,config=None,search_depth=2,
-                keep_alternatives=2,include_transverse=True):
+                keep_alternatives=2,include_transverse=True,mesh="standard"):
     """Spherical AOC minimum among explicitly relaxed configurations, energies in m1."""
     if N<0 or Z<1 or R<=0 or alpha<=0:
         raise ValueError("need positive Z, R and alpha and nonnegative N")
-    atom = RadialDHF(Z,R,profile,alpha,grid)
+    atom = RadialDHF(Z,R,profile,alpha,grid,mesh=mesh)
     result,_ = _find_configuration(atom,N,config,search_depth,keep_alternatives,
                                   include_transverse=include_transverse)
     return result
 
 
 def _family_pair(family,Z,grid=64,search_depth=2,keep_alternatives=2,
-                 neutral_seeds=(),ion_seeds=(),alpha=34.2589998,previous=None):
+                 neutral_seeds=(),ion_seeds=(),alpha=34.2589998,previous=None,mesh="standard"):
     profile,base,exponent = FAMILY_SCALES[family]
     R = base*Z**exponent
-    atom = RadialDHF(Z,R,profile,alpha,grid)
+    atom = RadialDHF(Z,R,profile,alpha,grid,mesh=mesh)
     prior = {}
     if previous and previous.get("Z")==Z-1:
         prior = previous.get("orbitals",{})
@@ -1959,14 +2051,14 @@ def _family_pair(family,Z,grid=64,search_depth=2,keep_alternatives=2,
         ip = ion["total_minus_rest"]-n["total_minus_rest"]
     if previous is not None:
         previous.update(Z=Z, neutral=n, orbitals=nu)
-    return {"Z":Z,"R":R,"grid_cells":grid,"neutral":n,"cation":ion,"delta_scf_ip":ip}
+    return {"Z":Z,"R":R,"grid_cells":grid,"mesh":mesh,"neutral":n,"cation":ion,"delta_scf_ip":ip}
 
 
-def run_family(family,Z_values=None,grid=64,search_depth=2,keep_alternatives=2):
+def run_family(family,Z_values=None,grid=64,search_depth=2,keep_alternatives=2,mesh="standard"):
     if Z_values is None:
         Z_values = (*range(1,43),50,70,82)
     previous = {}
-    return [_family_pair(family,z,grid,search_depth,keep_alternatives,previous=previous) for z in Z_values]
+    return [_family_pair(family,z,grid,search_depth,keep_alternatives,previous=previous,mesh=mesh) for z in Z_values]
 
 
 def family_observables(rows):
@@ -2374,7 +2466,7 @@ def compare_gaussian_solutions(radial_rows, reference):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--section", choices=["bare", "hydrogen", "magnetic-integrals",
-                        "atom", "family", "pyscf"], default="family")
+                        "atom", "family", "pyscf", "surface"], default="family")
     parser.add_argument("--cells", type=int, default=160, help="1s Schur cells per region")
     parser.add_argument("--grid", type=int, default=64, help="DHF radial cells")
     parser.add_argument("--family", choices=CORE_FAMILIES, default="ball_drop_R30")
@@ -2384,7 +2476,7 @@ def main():
     parser.add_argument("--profile", choices=["ball", "shell", "gaussian"], default="ball")
     parser.add_argument("--alpha", type=float, default=MAGNETIC_ALPHA)
     parser.add_argument("--magnetic", action="store_true", help="use magnetic PySCF benchmark parameters")
-    parser.add_argument("--refinement", type=int, default=0, choices=(0,1))
+    parser.add_argument("--refinement", type=int, default=0, help="even-tempered Gaussian basis refinement")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.section == "hydrogen":
@@ -2396,9 +2488,16 @@ def main():
     elif args.section == "family":
         rows = run_family(args.family, args.Z, args.grid)
         data = {"family":args.family, "atoms":rows,"observables":family_observables(rows)}
+    elif args.section == "surface":
+        data = {"shell_surface_check":radial_surface_crosscheck()}
     elif args.section == "pyscf":
         charges = args.Z or ([2,8,20] if args.magnetic else [2,10,20])
-        data = {"pyscf":[pyscf_atomic_benchmark(z,args.magnetic,args.refinement) for z in charges]}
+        data = {"pyscf_comparisons":[]}
+        for z in charges:
+            gaussian = pyscf_atomic_benchmark(z, args.magnetic, args.refinement)
+            radial = radial_gaussian_benchmark(z, args.magnetic, args.grid)
+            delta = compare_gaussian_solutions([radial], gaussian) if radial["status"] == "converged" else None
+            data["pyscf_comparisons"].append({"gaussian":gaussian, "radial":radial, "absolute_differences":delta})
     else:
         charges = args.Z or [1]
         data = {"atoms":[radial_atom(z,z if args.N is None else args.N,args.radius,

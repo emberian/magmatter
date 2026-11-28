@@ -144,3 +144,79 @@ $$
 $$
 
 On frozen kinetic-balanced Gaussian spinors, the $s^2p^6d^{10}$ test gives Gaunt 6.3884598234 and full Breit 4.9866506278 Hartree with independent libcint integrals. For $p_{3/2}^2$ the direct six-determinant average gives 0.03357809081 Hartree for each. Across five configurations the mesh-extrapolated radial differences are below $1.9\times10^{-12}$ Hartree. These checks test the operators, including the open-shell pair weights. Independent self-consistent calculations also test the orbitals. [PySCF four-component implementation](https://pyscf.org/_modules/pyscf/scf/dhf.html)
+
+The radial solver represents the two large-component angular spin states and the two small-component angular spin states by their coupled spherical harmonics. The large radial component lives on mesh vertices and the small component on staggered cell centres, with the off-diagonal Hamiltonian blocks related by adjunction. For occupied spinors $U_\kappa$ the gradient in each channel must vanish outside the occupied span and the occupied rotation gradient must vanish as well. For an orbital-specific Fock derivative $F_a$, the latter condition is $q_a\langle b|F_a|a\rangle=q_b\langle b|F_b|a\rangle$. In the strong-coupling solver a positive-branch calculation initializes a Newton solve on the full orthonormal spinors. The tangent Hessian tests a maximum in sea directions and a minimum in electronic directions after relaxation of the sea. This is a local stability test for the given configuration. The configuration search compares converged total energies and records other tested occupations and rejected roots.
+
+The eigenvalue attached to an open-shell orbital is its diagonal energy derivative. Rotations of two open orbitals of the same $\kappa$ can change their shapes and redistribute radial nodes. An ambiguous occupied $s$ label cannot support a claim that the original $1s$ has crossed the continuum. On a closed shell the direct-minus-exchange operator is positive as a quadratic form, by evaluating the positive Coulomb interaction on the antisymmetrized pair of the test spinor and each occupied spinor. Adding this operator cannot lower the bare electronic eigenbranch under gap min–max continuation. In particular the depth bound that excludes bare diving in all three linear families also excludes a downward dive of that closed-shell branch. The open-shell energy multipliers of differently occupied orbitals require separate checks.
+
+The independent radial virial test follows from a norm-preserving dilation, $\langle\boldsymbol\alpha\cdot\mathbf p\rangle+E_J+E_X=\sum_aq_a\langle rV'(r)\rangle_a$. A converged algebraic residual can coexist with an unresolved nuclear surface. For a concrete example, fix $Z=70$, a linear shell at $R=1260$, and all $n_r=0$ occupations $(\kappa,q)=(-1,2),(1,2),(-2,4),(2,4),(-3,6),(3,6),(-4,8),(4,8),(-5,10),(5,10),(-6,10)$. A standard mesh gives $P_{\rm HOMO}=0.55025,0.49667,0.47579,0.47048$ at 48, 72, 104 and 144 cells. A mesh concentrated near the surface gives 0.48089, 0.47357, 0.47109 and 0.46951 at 32, 48, 64 and 88 cells. The coarse result reverses the exterior-majority classification for this same stationary configuration.
+
+## Inverse design
+
+The sampled atomic grid contains 1,188 combinations of $\alpha,Z_m,R$ and profile. The charge axis includes ordinary QED separately below the requested lower simulation coupling of 0.1. For quantized magnetic charges $\alpha(n)=n^2/(4\alpha_e)$. Every bare cell has a 1s threshold test. The neutral exterior criterion uses the occupied HOMO, which can have a different angular momentum and spatial distribution. On the molecular side the bare $1\sigma_g$ tests a one-magtron spectral branch in the field of the two nuclei, and the depth $D_e$ is measured on the specified many-magtron surface, relative to its dissociated fragments.
+
+### Atomic phase boundaries
+
+Let $A=Z_m\alpha$. The first crossing of $P_{1s}(r>R)=0.5$ and the subsequent crossing of $\epsilon_{1s}=-1$ describe distinct ways to leave the subcritical, exterior 1s regime. Where there is no half-probability root in the gap, the orbital remains exterior-majority up to diving in this scan. The finite-core and Coulomb scales become comparable at much smaller coupling as the radius grows. The half-probability and diving curves meet near $(R,A)=(0.72854,2.36273)$ for the ball and $(1.10429,3.33013)$ for the shell. These one-particle boundaries apply to a neutral $Z_m=1$ atom and to the original bare branch at larger $Z_m$.
+
+| $R$ | Ball $A$ at $P=0.5$ | Ball $A$ at dive | Shell $A$ at $P=0.5$ | Shell $A$ at dive |
+|---:|---:|---:|---:|---:|
+| 0.05 | — | 1.32201 | — | 1.36093 |
+| 0.3 | — | 1.77438 | — | 1.91279 |
+| 1.1402 | 1.86593 | 2.89446 | 3.26025 | 3.39303 |
+| 3 | 0.86502 | 5.28626 | 1.48677 | 6.76679 |
+| 10 | 0.270094 | 14.53 | 0.462765 | 20.3474 |
+| 18 | 0.150483 | 25.178 | 0.25777 | 36.2157 |
+| 30 | 0.0903641 | 41.1687 | 0.154779 | 60.1385 |
+| 60 | 0.0451978 | 81.1618 | 0.0774141 | 120.074 |
+| 100 | 0.0271207 | 134.492 | 0.0464516 | 200.046 |
+| 137.04 | 0.0197913 | 183.873 | 0.033898 | 274.106 |
+| 300 | 0.00904056 | 401.157 | 0.0154844 | 600.016 |
+
+For bare two-centre C2, a variational bound covers all exterior separations whenever the potential depth of the two cores is below $2m_1$. Closed spherical shells give a worst-case depth $2A/R$ at contact. For balls, place the point on the line of centres, at $sR$ from the nearer centre. The depth at contact in units of $A/R$ is $(3-s^2)/2+1/(2-s)$ for $0\le s\le1$. Its maximum occurs at $s=(3-\sqrt5)/2$ and equals $2.04508497$. Inside neither ball, the sum cannot exceed 2. Of the 1,188 bare cells, 558 have a dived isolated 1s and 537 satisfy the sufficient exterior subcriticality condition. The other 93 require an explicit two-centre spectral calculation.
+
+### Nuclear scalar force and vibrational stability
+
+Write $x=d/R$, $y=m_SR$, and $\eta=\alpha_{S,NN}/\alpha$. In the stipulated nuclear sector,
+$$
+ U_{NN}=\frac{Z^2\alpha}{R}\frac{1-\eta e^{-yx}}{x},\qquad
+ F_{NN}=\frac{Z^2\alpha}{d^2}\left[1-\eta(1+yx)e^{-yx}\right].
+$$
+
+For $y>0$ the square bracket increases strictly with separation when $\eta>0$. At any zero of the force, $U_{NN}''<0$. Scalar dominance can lower the total electronic potential and shift a molecular minimum. The nuclear terms on their own have no exterior minimum. With $y=0$ the potential is a single Coulomb term, or identically zero at $\eta=1$. A repulsion acting inside contact can change the global fate of an overlapping pair. Neither an interior barrier nor its tunnelling lifetime follows from these exterior equations.
+
+| $m_SR$ | $\eta$ for force cancellation at $2R$ | $\eta$ for zero potential at $2R$ |
+|---:|---:|---:|
+| 0 | 1 | 1 |
+| 0.1 | 1.01784 | 1.22140 |
+| 0.5 | 1.35914 | 2.71828 |
+| 1 | 2.46302 | 7.38906 |
+| 2 | 10.9196 | 54.5982 |
+| 5 | 2002.41 | 22026.5 |
+
+A single electronic curve gives a continuous scalar boundary wherever it is differentiable. Define $e(x)=R[E_{\rm el}(x)-E_{\rm frag}]/(Z^2\alpha)$ and $u=e+(1-\eta e^{-yx})/x$. At $x>2$ the entire stationary locus and its curvature obey
+$$
+ \eta_*(x;y)=\frac{e^{yx}[1-x^2 e'(x)]}{1+yx},\qquad
+ u''(x)= e''(x)+\frac{2e'(x)}{x}
+ -\frac{y^2[1-x^2 e'(x)]}{x(1+yx)} .
+$$
+A positive curvature requires $\partial_x\eta_*<0$. A zero derivative marks a possible coalescence of a maximum and a minimum. The binding boundary also requires $u(x)=0$ or, after quantizing the harmonic vibration, $D_0=0$. This parameterization extends each computed surface to continuous scalar strengths and ranges subject to the uncertainties in its electronic derivatives.
+
+At a stationary point on the full surface take equal nuclear masses $m_2$ and reduced mass $m_2/2$. In magnetic atomic units $a_0=1/(m_1\alpha)$ and $E_h=m_1\alpha^2$, let $k$ be the curvature in $E_h/a_0^2$ and $D_e$ the depth in $E_h$. Then
+$$
+ D_0/E_h=D_e-\frac12\sqrt{2k/(m_2/m_1)},\qquad
+ (m_2/m_1)_{\rm crit}=\frac{k}{2D_e^2}.
+$$
+This harmonic criterion requires a bound electronic surface, a strict local minimum with $d>2R$, and positive $D_e$. For shallow wells the anharmonic shape matters. Clamped electronic curves and the harmonic mass threshold become less predictive as the masses approach equality.
+
+### Historical and quantized charge slices
+
+| Model or charge assignment | Prescribed inputs | Classification |
+|---|---|---|
+| Campbell 2008 | $m_1=500$ GeV, $m_2/m_1=20$, $\alpha=34.259$, point Coulomb, no scalar | The article supplies no $R_N$. The distinguished subcritical point-Coulomb 1s is lost at this coupling. The regularized limit passes the first dive at $R=24.816$ (ball) or $17.016$ (shell). |
+| Revised Campbell 2014 | $m_1=1500$ GeV, $m_2/m_1=20/3$, quoted atomic diameter $3\times10^{-19}$ m | Taking half the atomic diameter as a *nuclear radius proxy* gives $R=1.14024$ and $m_HR=0.09521$. With unscreened Dirac flux both core shapes have dived, also with the regularized mass-proportional scalar. The postulated short-distance magnetic screening lacks a specified potential, so the article does not fix a unique point of the finite-core Hamiltonian. |
+| $n=2$, Schwinger | $\alpha=137.036$, $Z=1$ | First dive at $R\simeq101.908$ (ball) or $68.485$ (shell). Both are subcritical at $R=137.036$. |
+| $n=3$, electromagnetic color singlet | $\alpha=308.331$, $Z=1$ | First dive at $R\simeq230.381$ (ball) or $154.150$ (shell). Both have dived at $R=137.036$. |
+| Soliton-scale slice | $n=1$, $Z=1$, $m_1R_N=137.036$ | Both prescribed profiles are subcritical. $P_{1s}$ outside is about $4\times 10^{-29}$ (ball) or $0.00181$ (shell). A soliton's own $MR$ does not determine the product of the light particle's mass and the heavy particle's radius. |
+
+For the 2014 sensitivity calculation $y_i=m_i/v$ gives $\alpha_{S,1N}=19.69$ and $\alpha_{S,NN}=131.26$ for the assumed masses, with $v=246.22$ GeV. The product of light and heavy couplings that enters the atomic equation differs from the square of the heavy coupling that enters the nuclear force. These vertices are strong and their mass proportionality is an additional model assumption. The other design slices vary only the explicitly supplied $NN$ scalar term. [Campbell source comparison and scalar-charge assumptions](01-campbell-audit.md)
