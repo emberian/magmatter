@@ -1,15 +1,37 @@
 #!/usr/bin/env python3
 """Finite-core Dirac spectra and spherical atomic structure in Compton units."""
+
 from __future__ import annotations
 
 import argparse
 import json
 import math
+from collections import Counter
+from functools import lru_cache
+from math import ceil, factorial, pi, sqrt
 from pathlib import Path
 
 import numpy as np
-from scipy.linalg import LinAlgError, cholesky_banded, eigh_tridiagonal
-from scipy.optimize import brentq
+from scipy import sparse
+from scipy.integrate import quad
+from scipy.linalg import (
+    LinAlgError,
+    cholesky_banded,
+    eigh,
+    eigh_tridiagonal,
+    solve_triangular,
+)
+from scipy.optimize import brentq, minimize
+from scipy.sparse.linalg import splu
+from scipy.special import (
+    erf,
+    eval_genlaguerre,
+    eval_legendre,
+    gammaincc,
+    gammaln,
+    roots_jacobi,
+    roots_legendre,
+)
 
 MAGNETIC_ALPHA = 34.2589998
 CORE_FAMILIES = {
@@ -28,11 +50,15 @@ class GroundStateElements:
 
     def __init__(self, coupling, radius, profile, cells):
         if not (coupling > 0 and radius > 0 and cells >= 12):
-            raise ValueError("positive coupling and radius, and at least 12 cells required")
+            raise ValueError(
+                "positive coupling and radius, and at least 12 cells required"
+            )
         self.radius = radius
         # Resolve both the regular interior and the exponential/exterior Coulomb tail.
-        self.nodes = np.r_[np.linspace(0, radius, cells + 1),
-                           np.geomspace(radius, 3 * radius + 60 / coupling, cells + 1)[1:]]
+        self.nodes = np.r_[
+            np.linspace(0, radius, cells + 1),
+            np.geomspace(radius, 3 * radius + 60 / coupling, cells + 1)[1:],
+        ]
         dx = np.diff(self.nodes)
         unit_x, unit_w = np.polynomial.legendre.leggauss(5)
         self.left = (1 - unit_x) / 2
@@ -42,8 +68,11 @@ class GroundStateElements:
         if profile == "shell":
             self.v = -coupling / np.maximum(self.r, radius)
         elif profile == "ball":
-            self.v = np.where(self.r < radius, -coupling * (3 - (self.r / radius)**2)
-                              / (2 * radius), -coupling / self.r)
+            self.v = np.where(
+                self.r < radius,
+                -coupling * (3 - (self.r / radius) ** 2) / (2 * radius),
+                -coupling / self.r,
+            )
         else:
             raise ValueError(f"unsupported profile {profile!r}")
         self.weights = self.r**2 * (dx[:, None] * unit_w / 2)
@@ -52,7 +81,7 @@ class GroundStateElements:
         mass_right = self.weights @ self.right
         self.scale = 1 / np.sqrt(mass_left + np.r_[0, mass_right[:-1]])
         self.potential_diag, self.potential_off = self._local_mass(1 + self.v)
-        self.mass_diag, self.mass_off = self._local_mass(1.)
+        self.mass_diag, self.mass_off = self._local_mass(1.0)
 
     def _local_mass(self, potential):
         wv = self.weights * potential
@@ -63,7 +92,9 @@ class GroundStateElements:
 
     def matrix(self, energy):
         stiff = np.sum(self.weights / (1 + energy - self.v), axis=1) * self.inv_dx**2
-        diag = stiff + np.r_[0, stiff[:-1]] + self.potential_diag - energy * self.mass_diag
+        diag = (
+            stiff + np.r_[0, stiff[:-1]] + self.potential_diag - energy * self.mass_diag
+        )
         off = -stiff[:-1] + self.potential_off - energy * self.mass_off
         return diag * self.scale**2, off * self.scale[:-1] * self.scale[1:]
 
@@ -71,47 +102,62 @@ class GroundStateElements:
         # Inertia at a trial energy avoids selecting a positive box state after diving.
         diag, off = self.matrix(energy)
         try:
-            cholesky_banded(np.vstack((diag, np.r_[off, 0.])), lower=True,
-                            check_finite=False)
+            cholesky_banded(
+                np.vstack((diag, np.r_[off, 0.0])), lower=True, check_finite=False
+            )
             return True
         except LinAlgError:
             return False
 
     def lowest(self, energy, vectors=False):
         diag, off = self.matrix(energy)
-        return eigh_tridiagonal(diag, off, eigvals_only=not vectors, select='i',
-                                select_range=(0, 0), check_finite=False, tol=1e-14)
+        return eigh_tridiagonal(
+            diag,
+            off,
+            eigvals_only=not vectors,
+            select="i",
+            select_range=(0, 0),
+            check_finite=False,
+            tol=1e-14,
+        )
 
     def moments(self, energy):
         _, vec = self.lowest(energy, vectors=True)
-        u = np.r_[self.scale * vec[:, 0], 0.]
+        u = np.r_[self.scale * vec[:, 0], 0.0]
         big = u[:-1, None] * self.left + u[1:, None] * self.right
         small = (np.diff(u) * self.inv_dx)[:, None] / (1 + energy - self.v)
         density = self.weights * (big**2 + small**2)
         density /= density.sum()
-        return {"probability_outside": float(density[self.exterior].sum()),
-                "mean_r_over_R": float((density * self.r).sum() / self.radius),
-                "rms_r_over_R": float(np.sqrt((density * self.r**2).sum()) / self.radius)}
+        return {
+            "probability_outside": float(density[self.exterior].sum()),
+            "mean_r_over_R": float((density * self.r).sum() / self.radius),
+            "rms_r_over_R": float(np.sqrt((density * self.r**2).sum()) / self.radius),
+        }
 
 
 def bare_threshold_eigenvalue(coupling, radius, profile, cells=160):
     """Sign of the lowest finite-element Schur eigenvalue right at the sea edge."""
-    return float(GroundStateElements(coupling, radius, profile, cells).lowest(-1.)[0])
+    return float(GroundStateElements(coupling, radius, profile, cells).lowest(-1.0)[0])
 
 
 def bare_subcritical(coupling, radius, profile, cells=160):
-    return GroundStateElements(coupling, radius, profile, cells).positive(-1.)
+    return GroundStateElements(coupling, radius, profile, cells).positive(-1.0)
 
 
 def bare_ground(coupling, radius, profile, cells=160):
     elements = GroundStateElements(coupling, radius, profile, cells)
-    if not elements.positive(-1.):
-        return {"eps_1s_over_m": None, "subcritical": False,
-                "probability_outside": None, "mean_r_over_R": None, "rms_r_over_R": None}
-    if elements.positive(1.):
+    if not elements.positive(-1.0):
+        return {
+            "eps_1s_over_m": None,
+            "subcritical": False,
+            "probability_outside": None,
+            "mean_r_over_R": None,
+            "rms_r_over_R": None,
+        }
+    if elements.positive(1.0):
         raise ArithmeticError("box does not contain a bound 1s level")
     # Bisection of the signed inertia is robust for tightly bound, tiny-radius meshes.
-    low, high = -1., 1.
+    low, high = -1.0, 1.0
     for _ in range(44):
         mid = (low + high) / 2
         if elements.positive(mid):
@@ -128,15 +174,19 @@ def depth_bounds(coupling, radius, profile):
     Trial large component r*j0(pi*r/(b*R)) vanishes outside b*R. The
     denominator -V in its kinetic energy is at least depth on this support.
     """
-    fractions = [1.] if profile == "shell" else [0.125, 0.25, 0.5, 0.75, 1.]
-    center_depth = coupling / radius * (1.5 if profile == "ball" else 1.)
+    fractions = [1.0] if profile == "shell" else [0.125, 0.25, 0.5, 0.75, 1.0]
+    center_depth = coupling / radius * (1.5 if profile == "ball" else 1.0)
     trials = []
     for b in fractions:
-        depth = coupling / radius * ((3-b*b)/2 if profile == "ball" else 1.)
-        trials.append((2-depth + (math.pi/(b*radius))**2/depth, b))
+        depth = coupling / radius * ((3 - b * b) / 2 if profile == "ball" else 1.0)
+        trials.append((2 - depth + (math.pi / (b * radius)) ** 2 / depth, b))
     upper, fraction = min(trials)
-    return {"center_depth": center_depth, "threshold_form_lower_bound": 2-center_depth,
-            "threshold_form_trial_upper_bound": upper, "trial_radius_over_R": fraction}
+    return {
+        "center_depth": center_depth,
+        "threshold_form_lower_bound": 2 - center_depth,
+        "threshold_form_trial_upper_bound": upper,
+        "trial_radius_over_R": fraction,
+    }
 
 
 def shell_threshold_arb(coupling):
@@ -149,47 +199,65 @@ def shell_threshold_arb(coupling):
 
     if coupling <= math.pi:
         raise ValueError("this bracket is for a large-coupling shell")
-    with ctx.workprec(max(256, int(8*coupling)+160)):
+    with ctx.workprec(max(256, int(8 * coupling) + 160)):
         a = arb(str(coupling))
-        nu = 2*acb(1-a*a).sqrt()
+        nu = 2 * acb(1 - a * a).sqrt()
 
         def sign(r):
             r = arb(repr(r))
-            t = (a*(a-2*r)).sqrt()
-            x = (8*a*r).sqrt()
+            t = (a * (a - 2 * r)).sqrt()
+            x = (8 * a * r).sqrt()
             bessel = acb(x).bessel_k(nu)
             # K'_nu(x) = -K_(nu-1)(x)-nu*K_nu(x)/x.
-            derivative = -acb(x).bessel_k(nu-1)-nu*bessel/x
-            det = (bessel * t.cos() - (x/2)*derivative*(t.sin()/t)).real
+            derivative = -acb(x).bessel_k(nu - 1) - nu * bessel / x
+            det = (bessel * t.cos() - (x / 2) * derivative * (t.sin() / t)).real
             if det > 0:
                 return 1
             if det < 0:
                 return -1
             raise ArithmeticError("threshold determinant sign unresolved")
 
-        lo = (coupling**2-(math.pi-1.e-8)**2)/(2*coupling)
-        hi = coupling/2 - 1.e-10/coupling
-        if (sign(lo),sign(hi)) != (-1,1):
+        lo = (coupling**2 - (math.pi - 1.0e-8) ** 2) / (2 * coupling)
+        hi = coupling / 2 - 1.0e-10 / coupling
+        if (sign(lo), sign(hi)) != (-1, 1):
             raise ArithmeticError("shell matching endpoints have unexpected signs")
-        while hi-lo > 3.e-11:
-            mid = (lo+hi)/2
+        while hi - lo > 3.0e-11:
+            mid = (lo + hi) / 2
             if sign(mid) < 0:
                 lo = mid
             else:
                 hi = mid
-        return {"coupling":coupling, "R_negative_det":repr(lo), "R_positive_det":repr(hi),
-                "precision_bits":ctx.prec}
+        return {
+            "coupling": coupling,
+            "R_negative_det": repr(lo),
+            "R_positive_det": repr(hi),
+            "precision_bits": ctx.prec,
+        }
 
 
 def bare_benchmarks():
     rows = []
-    for z, published in ((160,-0.296), (170,-0.664), (175,-0.883), (177,-0.978)):
-        energies = [bare_ground(z/137.035999084, 0.031, "shell", n)["eps_1s_over_m"]
-                    for n in (400, 800, 1600)]
-        rows.append({"Z": z, "published": published, "eps": energies,
-                     "abs_difference_finest": abs(energies[-1] - published)})
-    return {"godunov_table_I": rows, "mR": 0.031, "cells_per_region": [400,800,1600],
-            "shell_threshold_arb": [shell_threshold_arb(MAGNETIC_ALPHA*z) for z in (1,2,4,9)]}
+    for z, published in ((160, -0.296), (170, -0.664), (175, -0.883), (177, -0.978)):
+        energies = [
+            bare_ground(z / 137.035999084, 0.031, "shell", n)["eps_1s_over_m"]
+            for n in (400, 800, 1600)
+        ]
+        rows.append(
+            {
+                "Z": z,
+                "published": published,
+                "eps": energies,
+                "abs_difference_finest": abs(energies[-1] - published),
+            }
+        )
+    return {
+        "godunov_table_I": rows,
+        "mR": 0.031,
+        "cells_per_region": [400, 800, 1600],
+        "shell_threshold_arb": [
+            shell_threshold_arb(MAGNETIC_ALPHA * z) for z in (1, 2, 4, 9)
+        ],
+    }
 
 
 def bare_table(cells=160):
@@ -202,104 +270,133 @@ def bare_table(cells=160):
             fine = bare_ground(MAGNETIC_ALPHA * z, radius, profile, 2 * cells)
             if coarse["subcritical"] != fine["subcritical"]:
                 raise ArithmeticError(f"unresolved 1s threshold for {family}, Z={z}")
-            bounds = depth_bounds(MAGNETIC_ALPHA*z, radius, profile)
+            bounds = depth_bounds(MAGNETIC_ALPHA * z, radius, profile)
             e = fine["eps_1s_over_m"]
             if e is None and bounds["threshold_form_lower_bound"] >= 0:
-                raise ArithmeticError("positive lower bound contradicts computed diving")
+                raise ArithmeticError(
+                    "positive lower bound contradicts computed diving"
+                )
             if e is not None and bounds["threshold_form_trial_upper_bound"] < 0:
                 raise ArithmeticError("negative trial energy contradicts a gap 1s")
-            rows[str(z)] = {"radius": radius, "subcritical": fine["subcritical"],
-                            "eps_1s_over_m": e, **bounds,
-                            "mesh_energy_change": e - coarse["eps_1s_over_m"] if e is not None else None}
+            rows[str(z)] = {
+                "radius": radius,
+                "subcritical": fine["subcritical"],
+                "eps_1s_over_m": e,
+                **bounds,
+                "mesh_energy_change": e - coarse["eps_1s_over_m"]
+                if e is not None
+                else None,
+            }
         data[family] = rows
     return data
 
 
 # First-order magnetic interaction on a spherical configuration average.
 # See docs/04-periodic-table-and-inverse-design.md for conventions.
-import math
-from functools import lru_cache
-
-import numpy as np
 
 
 @lru_cache(maxsize=None)
 def _gaunt_3j(a, b, c, ma, mb, mc):
     """Integral-j Wigner 3j from the finite Racah sum."""
-    if (ma + mb + mc or max(abs(ma)-a, abs(mb)-b, abs(mc)-c) > 0
-            or not abs(a-b) <= c <= a+b):
+    if (
+        ma + mb + mc
+        or max(abs(ma) - a, abs(mb) - b, abs(mc) - c) > 0
+        or not abs(a - b) <= c <= a + b
+    ):
         return 0.0
     fac = math.factorial
-    norm = fac(a+b-c)*fac(a-b+c)*fac(-a+b+c)/fac(a+b+c+1)
-    norm *= fac(a-ma)*fac(a+ma)*fac(b-mb)*fac(b+mb)*fac(c-mc)*fac(c+mc)
-    lo = max(0, b-c-ma, a+mb-c)
-    hi = min(a+b-c, a-ma, b+mb)
-    series = sum((-1)**z / (fac(z)*fac(a+b-c-z)*fac(a-ma-z)*fac(b+mb-z)
-                              *fac(c-b+ma+z)*fac(c-a-mb+z)) for z in range(lo, hi+1))
-    return (-1)**(a-b-mc)*math.sqrt(norm)*series
+    norm = fac(a + b - c) * fac(a - b + c) * fac(-a + b + c) / fac(a + b + c + 1)
+    norm *= (
+        fac(a - ma)
+        * fac(a + ma)
+        * fac(b - mb)
+        * fac(b + mb)
+        * fac(c - mc)
+        * fac(c + mc)
+    )
+    lo = max(0, b - c - ma, a + mb - c)
+    hi = min(a + b - c, a - ma, b + mb)
+    series = sum(
+        (-1) ** z
+        / (
+            fac(z)
+            * fac(a + b - c - z)
+            * fac(a - ma - z)
+            * fac(b + mb - z)
+            * fac(c - b + ma + z)
+            * fac(c - a - mb + z)
+        )
+        for z in range(lo, hi + 1)
+    )
+    return (-1) ** (a - b - mc) * math.sqrt(norm) * series
 
 
 def _gaunt_l(kappa):
-    return kappa if kappa > 0 else -kappa-1
+    return kappa if kappa > 0 else -kappa - 1
 
 
 def _gaunt_spinor_cg(kappa, m2, spin2):
     """Coefficient of Y_(l,m-s) chi_s in the Condon–Shortley spinor."""
     ell = _gaunt_l(kappa)
     if kappa < 0:
-        return math.sqrt((2*ell+1 + spin2*m2)/(2*(2*ell+1)))
-    return -spin2*math.sqrt((2*ell+1 - spin2*m2)/(2*(2*ell+1)))
+        return math.sqrt((2 * ell + 1 + spin2 * m2) / (2 * (2 * ell + 1)))
+    return -spin2 * math.sqrt((2 * ell + 1 - spin2 * m2) / (2 * (2 * ell + 1)))
 
 
 @lru_cache(maxsize=None)
 def _gaunt_element(ka, kb, ma, mb, k, t, scalar=False):
     """<a ma| C^k_(ma-mb-t) sigma_t |b mb>; t=-1,0,+1."""
     la, lb = _gaunt_l(ka), _gaunt_l(kb)
-    M = (ma-mb)//2-t
-    if abs(M) > k or (la+lb+k) % 2:
-        return 0.
-    pref = math.sqrt((2*la+1)*(2*lb+1))*_gaunt_3j(la,k,lb,0,0,0)
+    M = (ma - mb) // 2 - t
+    if abs(M) > k or (la + lb + k) % 2:
+        return 0.0
+    pref = math.sqrt((2 * la + 1) * (2 * lb + 1)) * _gaunt_3j(la, k, lb, 0, 0, 0)
     if not pref:
-        return 0.
-    total = 0.
+        return 0.0
+    total = 0.0
     for sb in (-1, 1):
-        sa = sb + 2*t
+        sa = sb + 2 * t
         if abs(sa) != 1:
             continue
-        mla, mlb = (ma-sa)//2, (mb-sb)//2
+        mla, mlb = (ma - sa) // 2, (mb - sb) // 2
         if abs(mla) > la or abs(mlb) > lb:
             continue
-        spin = 1. if scalar else (sa if t == 0 else -t*math.sqrt(2.))
-        total += (spin*_gaunt_spinor_cg(ka,ma,sa)*_gaunt_spinor_cg(kb,mb,sb)
-                  *(-1)**mla*_gaunt_3j(la,k,lb,-mla,M,mlb))
-    return pref*total
+        spin = 1.0 if scalar else (sa if t == 0 else -t * math.sqrt(2.0))
+        total += (
+            spin
+            * _gaunt_spinor_cg(ka, ma, sa)
+            * _gaunt_spinor_cg(kb, mb, sb)
+            * (-1) ** mla
+            * _gaunt_3j(la, k, lb, -mla, M, mlb)
+        )
+    return pref * total
 
 
 @lru_cache(maxsize=None)
 def _gaunt_coefficients(ka, kb):
     """Magnetic-sublevel sums for P_a Q_b, Q_a P_b and current divergence."""
-    da, db = 2*abs(ka), 2*abs(kb)
+    da, db = 2 * abs(ka), 2 * abs(kb)
     rows = []
-    for k in range(abs(ka)+abs(kb)+1):
-        xx = xy = yy = ss = 0.
-        for ma in range(1-da,da,2):
-            for mb in range(1-db,db,2):
-                scalar = _gaunt_element(ka,kb,ma,mb,k,0,True)
-                ss += scalar*scalar
-                for t in (-1,0,1):
-                    x = _gaunt_element(ka,-kb,ma,mb,k,t)
-                    y = _gaunt_element(-ka,kb,ma,mb,k,t)
-                    xx += x*x
-                    xy += x*y
-                    yy += y*y
-        if xx+yy+ss:
-            rows.append((k,xx,xy,yy,ss))
+    for k in range(abs(ka) + abs(kb) + 1):
+        xx = xy = yy = ss = 0.0
+        for ma in range(1 - da, da, 2):
+            for mb in range(1 - db, db, 2):
+                scalar = _gaunt_element(ka, kb, ma, mb, k, 0, True)
+                ss += scalar * scalar
+                for t in (-1, 0, 1):
+                    x = _gaunt_element(ka, -kb, ma, mb, k, t)
+                    y = _gaunt_element(-ka, kb, ma, mb, k, t)
+                    xx += x * x
+                    xy += x * y
+                    yy += y * y
+        if xx + yy + ss:
+            rows.append((k, xx, xy, yy, ss))
     return rows
 
 
 def _gaunt_triangular(lo, hi):
     """Double quadrature on r<s with half weight on the diagonal."""
-    return float(np.dot(np.cumsum(lo)-0.5*lo, hi))
+    return float(np.dot(np.cumsum(lo) - 0.5 * lo, hi))
 
 
 def magnetic_first_order(r, w, orbitals, alpha):
@@ -310,36 +407,48 @@ def magnetic_first_order(r, w, orbitals, alpha):
     (P Omega_kappa, i Q Omega_-kappa)/r. Both energies include exchange.
     """
     r, w = np.asarray(r), np.asarray(w)
-    occupied = [(int(k), q, p, s) for k,q,p,s in orbitals if q > 0]
-    gaunt = retardation = 0.
-    for a, (ka,qa,pa,sa) in enumerate(occupied):
-        da = 2*abs(ka)
-        for b in range(a+1):
-            kb,qb,pb,sb = occupied[b]
-            db = 2*abs(kb)
+    occupied = [(int(k), q, p, s) for k, q, p, s in orbitals if q > 0]
+    gaunt = retardation = 0.0
+    for a, (ka, qa, pa, sa) in enumerate(occupied):
+        da = 2 * abs(ka)
+        for b in range(a + 1):
+            kb, qb, pb, sb = occupied[b]
+            db = 2 * abs(kb)
             # Factor 1/2 for unordered particles, and exact joint probability
             # of occupying a specified pair of distinct magnetic substates.
-            weight = 0.5*qa*(qa-1)/(da*(da-1)) if a == b else qa*qb/(da*db)
+            weight = (
+                0.5 * qa * (qa - 1) / (da * (da - 1)) if a == b else qa * qb / (da * db)
+            )
             if not weight:
                 continue
-            x, y = w*pa*sb, w*sa*pb
-            h = (y-x)/r
-            t = (kb-ka)*(x+y)/r
-            for k,xx,xy,yy,ss in _gaunt_coefficients(ka,kb):
-                if xx+yy:
-                    lo, hi = r**k, r**(-k-1)
-                    kernel = (xx*_gaunt_triangular(x*lo,x*hi)
-                              + yy*_gaunt_triangular(y*lo,y*hi)
-                              - xy*(_gaunt_triangular(x*lo,y*hi)
-                                    + _gaunt_triangular(y*lo,x*hi)))
-                    gaunt += 2*alpha*weight*kernel
+            x, y = w * pa * sb, w * sa * pb
+            h = (y - x) / r
+            t = (kb - ka) * (x + y) / r
+            for k, xx, xy, yy, ss in _gaunt_coefficients(ka, kb):
+                if xx + yy:
+                    lo, hi = r**k, r ** (-k - 1)
+                    kernel = (
+                        xx * _gaunt_triangular(x * lo, x * hi)
+                        + yy * _gaunt_triangular(y * lo, y * hi)
+                        - xy
+                        * (
+                            _gaunt_triangular(x * lo, y * hi)
+                            + _gaunt_triangular(y * lo, x * hi)
+                        )
+                    )
+                    gaunt += 2 * alpha * weight * kernel
                 if ss and a != b:
                     # After two integrations by parts the |r-s| multipoles
                     # require no derivatives of interpolated radial orbitals.
-                    for u,v,c in ((k,1-k,-1/(2*k-1)), (k+2,-1-k,1/(2*k+3))):
-                        integral = _gaunt_triangular(r**u*(t-u*h), r**v*(t-v*h))
-                        retardation += alpha*weight*ss*c*integral
-    return gaunt, gaunt+retardation
+                    for u, v, c in (
+                        (k, 1 - k, -1 / (2 * k - 1)),
+                        (k + 2, -1 - k, 1 / (2 * k + 3)),
+                    ):
+                        integral = _gaunt_triangular(
+                            r**u * (t - u * h), r**v * (t - v * h)
+                        )
+                        retardation += alpha * weight * ss * c * integral
+    return gaunt, gaunt + retardation
 
 
 def gaunt_first_order(r, w, orbitals, alpha):
@@ -358,76 +467,100 @@ def verify_magnetic_integrals(radial_points=20001):
     averages all six separate two-particle determinants.
     """
     from itertools import combinations, product
-    from scipy.special import gamma
+
     from pyscf import gto, lib
     from pyscf.scf import dhf
+    from scipy.special import gamma
 
     exponents = (0.9, 0.7, 0.35)
-    basis = [[l, [z, 1.]] for l,z in enumerate(exponents)]
+    basis = [[l, [z, 1.0]] for l, z in enumerate(exponents)]
     mol = gto.M(atom="He 0 0 0", basis={"He": basis}, verbose=0)
-    r = np.geomspace(5.e-8, 30., radial_points)
-    w = r*math.log(r[-1]/r[0])/(radial_points-1)
-    w[[0,-1]] *= .5
+    r = np.geomspace(5.0e-8, 30.0, radial_points)
+    w = r * math.log(r[-1] / r[0]) / (radial_points - 1)
+    w[[0, -1]] *= 0.5
     nao = mol.nao_2c()
-    tests = {"s2": {-1: 2}, "p6": {1: 2, -2: 4}, "s2p6": {-1: 2, 1: 2, -2: 4},
-             "s2p6d10": {-1: 2, 1: 2, -2: 4, 2: 4, -3: 6}, "open_p_three_halves_2": {-2: 2}}
+    tests = {
+        "s2": {-1: 2},
+        "p6": {1: 2, -2: 4},
+        "s2p6": {-1: 2, 1: 2, -2: 4},
+        "s2p6d10": {-1: 2, 1: 2, -2: 4, 2: 4, -3: 6},
+        "open_p_three_halves_2": {-2: 2},
+    }
     rows = {}
-    with lib.temporary_env(lib.param, LIGHT_SPEED=2.):
+    with lib.temporary_env(lib.param, LIGHT_SPEED=2.0):
         overlap = dhf.get_ovlp(mol).diagonal().real
         for label, shells in tests.items():
             possibilities = []
             orbitals = []
-            columns = np.zeros((2*nao,nao),complex)
-            for k,q in shells.items():
+            columns = np.zeros((2 * nao, nao), complex)
+            for k, q in shells.items():
                 ell = _gaunt_l(k)
                 z = exponents[ell]
-                start = 2*ell**2+(2*ell if k<0 else 0)
-                indices = range(start, start+2*abs(k))
-                possibilities.append(combinations(indices,q))
-                scale = 1.25+.3*k
-                norm = (1+scale**2*overlap[nao+start])**-.5
-                p = (norm*(2*(2*z)**(ell+1.5)/gamma(ell+1.5))**.5
-                     *r**(ell+1)*np.exp(-z*r*r))
-                small = scale*((ell+1+k)/r-2*z*r)*p/(2*lib.param.LIGHT_SPEED)
-                orbitals.append((k,q,p,small))
+                start = 2 * ell**2 + (2 * ell if k < 0 else 0)
+                indices = range(start, start + 2 * abs(k))
+                possibilities.append(combinations(indices, q))
+                scale = 1.25 + 0.3 * k
+                norm = (1 + scale**2 * overlap[nao + start]) ** -0.5
+                p = (
+                    norm
+                    * (2 * (2 * z) ** (ell + 1.5) / gamma(ell + 1.5)) ** 0.5
+                    * r ** (ell + 1)
+                    * np.exp(-z * r * r)
+                )
+                small = (
+                    scale
+                    * ((ell + 1 + k) / r - 2 * z * r)
+                    * p
+                    / (2 * lib.param.LIGHT_SPEED)
+                )
+                orbitals.append((k, q, p, small))
                 for idx in indices:
-                    columns[idx,idx] = norm
-                    columns[nao+idx,idx] = norm*scale
+                    columns[idx, idx] = norm
+                    columns[nao + idx, idx] = norm * scale
             reference = []
             for determinant in product(*possibilities):
-                active = columns[:,[idx for inds in determinant for idx in inds]]
+                active = columns[:, [idx for inds in determinant for idx in inds]]
                 dm = active @ active.conj().T
                 shifts = []
-                for full_breit in (False,True):
-                    vj,vk = dhf._call_veff_gaunt_breit(mol,dm,1,None,full_breit)
-                    shifts.append(.5*np.einsum("ij,ji->",dm,vj-vk).real)
+                for full_breit in (False, True):
+                    vj, vk = dhf._call_veff_gaunt_breit(mol, dm, 1, None, full_breit)
+                    shifts.append(0.5 * np.einsum("ij,ji->", dm, vj - vk).real)
                 reference.append(shifts)
-            analytic = np.mean(reference,axis=0)
-            def radial(rr,ww,step):
-                return magnetic_first_order(rr,ww,[(k,q,p[::step],s[::step]) for k,q,p,s in orbitals],1.)
-            fine = np.array(radial(r,w,1))
-            coarse = np.array(radial(r[::2],2*w[::2],2))
-            extrap = (4*fine-coarse)/3
-            rows[label] = dict(zip(("gaunt","breit"), (
-                {"libcint":float(ref), "radial":float(hi), "radial_extrapolated":float(rich)}
-                for ref,hi,rich in zip(analytic,fine,extrap))))
-    return {"unit":"Hartree", "light_speed_au":2., "radial_points":radial_points,"shells":rows}
+            analytic = np.mean(reference, axis=0)
+
+            def radial(rr, ww, step):
+                return magnetic_first_order(
+                    rr,
+                    ww,
+                    [(k, q, p[::step], s[::step]) for k, q, p, s in orbitals],
+                    1.0,
+                )
+
+            fine = np.array(radial(r, w, 1))
+            coarse = np.array(radial(r[::2], 2 * w[::2], 2))
+            extrap = (4 * fine - coarse) / 3
+            rows[label] = dict(
+                zip(
+                    ("gaunt", "breit"),
+                    (
+                        {
+                            "libcint": float(ref),
+                            "radial": float(hi),
+                            "radial_extrapolated": float(rich),
+                        }
+                        for ref, hi, rich in zip(analytic, fine, extrap)
+                    ),
+                )
+            )
+    return {
+        "unit": "Hartree",
+        "light_speed_au": 2.0,
+        "radial_points": radial_points,
+        "shells": rows,
+    }
 
 
 # Magnetic hydrogen: a staggered high-order radial Dirac discretization.
-import math
-import numpy as np
-from scipy import sparse
-from scipy.integrate import quad
-from scipy.special import (
-    eval_genlaguerre,
-    eval_legendre,
-    gammaincc,
-    gammaln,
-    roots_jacobi,
-    roots_legendre,
-)
-from scipy.sparse.linalg import splu
 
 
 def _spinor_mesh(radius, charge, nr_max, kappa, order, refine, box_scale=1.0):
@@ -597,7 +730,6 @@ def _ho_comparison(nr, kappa, radius, charge):
 def _shoot_ground_state(profile, radius, charge, eps_guess):
     """Independent two-sided spinor ODE and quadrature with a hard split at R."""
     from scipy.integrate import solve_ivp
-    from scipy.optimize import brentq
 
     match = (
         radius
@@ -660,7 +792,6 @@ def _shoot_ground_state(profile, radius, charge, eps_guess):
 
 def _hydrogen_observables(family, charge, mass, order, refine):
     """Add cavity comparisons and find the first exterior-majority s orbital."""
-    from scipy.optimize import brentq
     from scipy.special import spherical_jn
 
     radius, profile, levels = family["R_m1"], family["profile"], family["levels"]
@@ -966,12 +1097,6 @@ def hydrogen_spectrum(order=7, refine=1):
 
 
 # Spherical average-of-configuration Dirac--Hartree--Fock in Compton units.
-from functools import lru_cache
-from math import factorial
-import math
-import numpy as np
-from scipy.linalg import eigh
-from scipy.special import erf
 
 
 def _large_l(kappa):
@@ -986,15 +1111,36 @@ def _angular_exchange(a, b):
     for k in range(int(abs(ja - jb)), int(ja + jb) + 1):
         if (_large_l(a) + _large_l(b) + k) % 2:
             continue
+
         def fac(x):
             return factorial(int(x))
-        tri = fac(ja + k - jb) * fac(ja - k + jb) * fac(-ja + k + jb) / fac(ja + k + jb + 1)
-        norm = tri * fac(ja + .5) * fac(ja - .5) * fac(k)**2 * fac(jb + .5) * fac(jb - .5)
-        total = 0.
+
+        tri = (
+            fac(ja + k - jb)
+            * fac(ja - k + jb)
+            * fac(-ja + k + jb)
+            / fac(ja + k + jb + 1)
+        )
+        norm = (
+            tri
+            * fac(ja + 0.5)
+            * fac(ja - 0.5)
+            * fac(k) ** 2
+            * fac(jb + 0.5)
+            * fac(jb - 0.5)
+        )
+        total = 0.0
         for t in range(int(ja + k + jb) + 1):
-            args = (t, ja+k-jb-t, ja-.5-t, k-t, jb-k+.5+t, jb-ja+t)
+            args = (
+                t,
+                ja + k - jb - t,
+                ja - 0.5 - t,
+                k - t,
+                jb - k + 0.5 + t,
+                jb - ja + t,
+            )
             if min(args) >= 0:
-                total += (-1)**t / math.prod(fac(v) for v in args)
+                total += (-1) ** t / math.prod(fac(v) for v in args)
         if total:
             multipoles.append((k, norm * total**2))
     return tuple(multipoles)
@@ -1008,124 +1154,138 @@ class RadialDHF:
         # For very small physical cores resolve the compact orbitals and the
         # valence tail on an exponential mesh; a core boundary can be off-grid
         # only when it lies below the first mesh cell.
-        atomic_scale = max(1. / (Z * alpha), R * 0.06)
-        extent = max(3.0 * R, 20. * max(1., Z**(1/3)) / alpha)
+        atomic_scale = max(1.0 / (Z * alpha), R * 0.06)
+        extent = max(3.0 * R, 20.0 * max(1.0, Z ** (1 / 3)) / alpha)
         if profile == "gaussian" and alpha < 1:
-            extent = max(extent, 24. / alpha)
-        if mesh=="surface":
+            extent = max(extent, 24.0 / alpha)
+        if mesh == "surface":
             from scipy.optimize import brentq
-            if profile!="shell":
+
+            if profile != "shell":
                 raise ValueError("surface mesh requires the shell profile")
-            n_in = max(12,round(grid*.56))
+            n_in = max(12, round(grid * 0.56))
             # Balancing kinetic energy against the exterior linearized field
             # gives the boundary-layer length (R^2/(Z*alpha))^(1/3).
-            width = (R**2/(Z*alpha))**(1/3)
-            def interval(length,n):
-                y = np.linspace(0,1,n+1)
-                ratio = length/width
+            width = (R**2 / (Z * alpha)) ** (1 / 3)
+
+            def interval(length, n):
+                y = np.linspace(0, 1, n + 1)
+                ratio = length / width
+
                 def coord(x):
-                    return .35*x+.65*np.log1p(ratio*x)/np.log1p(ratio)
-                return length*np.r_[0.,[brentq(lambda x:coord(x)-u,0.,1.) for u in y[1:-1]],1.]
-            vertices = np.r_[R-interval(R,n_in)[::-1],R+interval(extent-R,grid-n_in)[1:]]
-        elif mesh!="standard":
+                    return 0.35 * x + 0.65 * np.log1p(ratio * x) / np.log1p(ratio)
+
+                return (
+                    length
+                    * np.r_[
+                        0.0,
+                        [brentq(lambda x: coord(x) - u, 0.0, 1.0) for u in y[1:-1]],
+                        1.0,
+                    ]
+                )
+
+            vertices = np.r_[
+                R - interval(R, n_in)[::-1], R + interval(extent - R, grid - n_in)[1:]
+            ]
+        elif mesh != "standard":
             raise ValueError("unknown radial mesh")
         elif R > 0.15 * extent:
             # Inside-out mesh also resolves the shell surface layer for R >> 1.
-            n_in = max(12, round(grid * .58))
+            n_in = max(12, round(grid * 0.58))
             n_out = grid - n_in
             t = np.linspace(0, 1, n_in + 1)
-            inside = R * (t - .72 * np.sin(2*np.pi*t)/(2*np.pi))
+            inside = R * (t - 0.72 * np.sin(2 * np.pi * t) / (2 * np.pi))
             t = np.linspace(0, 1, n_out + 1)[1:]
-            outside = R + (extent-R)*np.expm1(3*t)/np.expm1(3.)
+            outside = R + (extent - R) * np.expm1(3 * t) / np.expm1(3.0)
             vertices = np.r_[inside, outside]
         else:
             t = np.linspace(0, 1, grid + 1)
-            vertices = atomic_scale * np.expm1(np.log1p(extent/atomic_scale) * t)
+            vertices = atomic_scale * np.expm1(np.log1p(extent / atomic_scale) * t)
         self.vertices = vertices
         dr = np.diff(vertices)
-        self.wp = (dr[:-1] + dr[1:])*.5
+        self.wp = (dr[:-1] + dr[1:]) * 0.5
         self.wq = dr
         self.rp = vertices[1:-1]
-        self.rq = (vertices[:-1] + vertices[1:])*.5
-        self.r = np.r_[self.rp,self.rq]
+        self.rq = (vertices[:-1] + vertices[1:]) * 0.5
+        self.r = np.r_[self.rp, self.rq]
         self.nsea = len(self.rq)
         self.np = len(self.rp)
         r = self.r
         if profile == "ball":
-            v = np.where(r<R, (1.5-.5*(r/R)**2)/R, 1./r)
+            v = np.where(r < R, (1.5 - 0.5 * (r / R) ** 2) / R, 1.0 / r)
         elif profile == "shell":
             v = 1 / np.maximum(r, R)
         elif profile == "gaussian":
-            v = erf(r/R)/r
+            v = erf(r / R) / r
         else:
             raise ValueError(profile)
-        self.nuclear = -Z*alpha*v
+        self.nuclear = -Z * alpha * v
         self.beta = np.r_[np.ones(self.np), -np.ones(self.nsea)]
         # Six-point midpoint formulas approach the continuum derivative from
         # a staggered mesh (the centered difference on one mesh has a doubler).
         deriv = np.zeros((len(dr), len(vertices)))
         interp = np.zeros_like(deriv)
-        for i,x in enumerate(self.rq):
-            start = min(max(i-2,0), len(vertices)-6)
-            idx = np.arange(start,start+6)
-            u = (vertices[idx]-x)/dr[i]
-            powers = u[None,:]**np.arange(6)[:,None]
-            rhs = np.eye(6)[:,:2]
-            coeff = np.linalg.solve(powers,rhs)
-            interp[i,idx], deriv[i,idx] = coeff[:,0], coeff[:,1]/dr[i]
-        scale = np.sqrt(self.wq[:,None]/self.wp[None,:])
-        self.deriv = deriv[:,1:-1]*scale
-        self.over_r = interp[:,1:-1]*(scale/self.rq[:,None])
+        for i, x in enumerate(self.rq):
+            start = min(max(i - 2, 0), len(vertices) - 6)
+            idx = np.arange(start, start + 6)
+            u = (vertices[idx] - x) / dr[i]
+            powers = u[None, :] ** np.arange(6)[:, None]
+            rhs = np.eye(6)[:, :2]
+            coeff = np.linalg.solve(powers, rhs)
+            interp[i, idx], deriv[i, idx] = coeff[:, 0], coeff[:, 1] / dr[i]
+        scale = np.sqrt(self.wq[:, None] / self.wp[None, :])
+        self.deriv = deriv[:, 1:-1] * scale
+        self.over_r = interp[:, 1:-1] * (scale / self.rq[:, None])
         self.h = {}
-        self.kernels = {0: alpha / np.maximum.outer(r,r)}
-        self.ratio = np.minimum.outer(r,r)/np.maximum.outer(r,r)
+        self.kernels = {0: alpha / np.maximum.outer(r, r)}
+        self.ratio = np.minimum.outer(r, r) / np.maximum.outer(r, r)
         self.ks = {}
 
     def core(self, k):
         if k not in self.h:
             h = np.diag(self.beta + self.nuclear)
-            t = self.deriv + k*self.over_r
-            h[self.np:,:self.np] = t
-            h[:self.np,self.np:] = t.T
+            t = self.deriv + k * self.over_r
+            h[self.np :, : self.np] = t
+            h[: self.np, self.np :] = t.T
             self.h[k] = h
         return self.h[k]
 
-    def exchange_kernel(self,k,b):
-        if (k,b) not in self.ks:
-            coeff = _angular_exchange(k,b)
-            for order,_ in coeff:
+    def exchange_kernel(self, k, b):
+        if (k, b) not in self.ks:
+            coeff = _angular_exchange(k, b)
+            for order, _ in coeff:
                 if order not in self.kernels:
-                    self.kernels[order] = self.kernels[0]*self.ratio**order
-            mat = sum(f*self.kernels[order] for order,f in coeff)
-            self.ks[k,b] = self.ks[b,k] = mat
-        return self.ks[k,b]
+                    self.kernels[order] = self.kernels[0] * self.ratio**order
+            mat = sum(f * self.kernels[order] for order, f in coeff)
+            self.ks[k, b] = self.ks[b, k] = mat
+        return self.ks[k, b]
 
     def diagonalize(self, f, n):
         # Strong repulsive Hartree fields can lift a small-component (sea)
         # state into the gap. Select the upper Dirac branch by its positive
         # beta expectation as well as energy. Keep roots below -1 here: an
         # occupied descending electronic root must veto the candidate.
-        e,u = eigh(f,check_finite=False,driver="evd")
-        upper = np.sum(u[:self.np]**2,axis=0) > .5
+        e, u = eigh(f, check_finite=False, driver="evd")
+        upper = np.sum(u[: self.np] ** 2, axis=0) > 0.5
         idx = np.flatnonzero(upper)[:n]
-        return e[idx],u[:,idx]
+        return e[idx], u[:, idx]
 
     def initial(self, n, k, count):
         h = self.core(k).copy()
-        h.flat[::h.shape[0]+1] -= self.nuclear*max(0,n-1)/self.Z
-        return self.diagonalize(h,count)
+        h.flat[:: h.shape[0] + 1] -= self.nuclear * max(0, n - 1) / self.Z
+        return self.diagonalize(h, count)
 
     def fields(self, orbitals, config, ks):
         # Orbitals are quadrature-weighted. Kernel includes the coupling.
-        rho = sum(q*orbitals[a]**2 for a,q in config.items())
+        rho = sum(q * orbitals[a] ** 2 for a, q in config.items())
         v = self.kernels[0] @ rho
         blocks = {}
         for k in ks:
             f = self.core(k).copy()
-            f.flat[::f.shape[0]+1] += v
-            for a,q in config.items():
+            f.flat[:: f.shape[0] + 1] += v
+            for a, q in config.items():
                 u = orbitals[a]
-                f -= q * np.multiply.outer(u,u) * self.exchange_kernel(k,a[1])
+                f -= q * np.multiply.outer(u, u) * self.exchange_kernel(k, a[1])
             blocks[k] = f
         return v, blocks
 
@@ -1133,21 +1293,25 @@ class RadialDHF:
         # The deterministic integer-occupation ensemble has probability
         # q(q-1)/[g(g-1)] of occupying two distinct m in the same subshell.
         delta = {}
-        for a,q in config.items():
+        for a, q in config.items():
             k = a[1]
             u = orbitals[a]
-            g = 2*abs(k)
-            coeff = (q-g)/(g-1.)
+            g = 2 * abs(k)
+            coeff = (q - g) / (g - 1.0)
             if coeff:
-                delta[a] = coeff * u * ((self.kernels[0]-self.exchange_kernel(k,k)) @ (u*u))
+                delta[a] = (
+                    coeff
+                    * u
+                    * ((self.kernels[0] - self.exchange_kernel(k, k)) @ (u * u))
+                )
             else:
                 delta[a] = np.zeros_like(u)
         return delta
 
     def roothaan(self, common, orbitals, config, delta):
         blocks = {}
-        for k,f0 in common.items():
-            labels = [a for a in config if a[1]==k]
+        for k, f0 in common.items():
+            labels = [a for a in config if a[1] == k]
             if not labels:
                 blocks[k] = f0
                 continue
@@ -1156,636 +1320,827 @@ class RadialDHF:
             ov = u.T @ d
             perp = d - u @ ov
             shifts = np.diag(np.diag(ov))
-            for i,a in enumerate(labels):
-                for j,b in enumerate(labels[:i]):
+            for i, a in enumerate(labels):
+                for j, b in enumerate(labels[:i]):
                     if config[a] != config[b]:
-                        shifts[i,j] = shifts[j,i] = ((config[a]*ov[j,i]-config[b]*ov[i,j])
-                                                     /(config[a]-config[b]))
+                        shifts[i, j] = shifts[j, i] = (
+                            config[a] * ov[j, i] - config[b] * ov[i, j]
+                        ) / (config[a] - config[b])
                     else:
-                        shifts[i,j] = shifts[j,i] = (ov[j,i]+ov[i,j])*.5
-            blocks[k] = f0 + perp@u.T + u@perp.T + (u@shifts)@u.T
+                        shifts[i, j] = shifts[j, i] = (ov[j, i] + ov[i, j]) * 0.5
+            blocks[k] = f0 + perp @ u.T + u @ perp.T + (u @ shifts) @ u.T
         return blocks
 
     def magnetic_shifts(self, config, orbitals):
         # Spinor is (P*Omega_k,i*Q*Omega_-k)/r in the continuum convention.
         # Reconstruct the two meshes on cell-centered midpoint quadrature.
         from scipy.interpolate import CubicSpline
+
         pgrid = self.vertices
         data = []
-        for (nr,k),q in config.items():
+        for (nr, k), q in config.items():
             if q:
-                u = orbitals[nr,k]
-                p = CubicSpline(pgrid,np.r_[0., u[:self.np]/np.sqrt(self.wp), 0.])(self.rq)
-                small = u[self.np:]/np.sqrt(self.wq)
-                norm = np.sqrt(np.dot(self.wq,p*p+small*small))
-                data.append((k,q,p/norm,small/norm))
-        g,b = magnetic_first_order(self.rq,self.wq,data,self.alpha)
-        return float(g),float(b)
+                u = orbitals[nr, k]
+                p = CubicSpline(
+                    pgrid, np.r_[0.0, u[: self.np] / np.sqrt(self.wp), 0.0]
+                )(self.rq)
+                small = u[self.np :] / np.sqrt(self.wq)
+                norm = np.sqrt(np.dot(self.wq, p * p + small * small))
+                data.append((k, q, p / norm, small / norm))
+        g, b = magnetic_first_order(self.rq, self.wq, data, self.alpha)
+        return float(g), float(b)
 
     def frozen_pairs(self, config, orbitals, candidates):
         """One-body h and pair matrix for frozen-orbital promotion ranking."""
-        ks = sorted(set(k for _,k in candidates))
-        _,common = self.fields(orbitals,config,ks)
-        delta = self.corrections(orbitals,config)
-        effective = self.roothaan(common,orbitals,config,delta)
+        ks = sorted(set(k for _, k in candidates))
+        _, common = self.fields(orbitals, config, ks)
+        delta = self.corrections(orbitals, config)
+        effective = self.roothaan(common, orbitals, config, delta)
         u = dict(orbitals)
         for k in ks:
-            nrmax = max(nr for nr,kap in candidates if kap==k)
-            e,v = self.diagonalize(effective[k],nrmax+1)
+            nrmax = max(nr for nr, kap in candidates if kap == k)
+            e, v = self.diagonalize(effective[k], nrmax + 1)
             # Symmetrically orthogonalize unoccupied directions against the
             # occupied subspace; a Roothaan virtual crossing can change order.
-            existing = [a for a in u if a[1]==k]
-            proj = np.column_stack([u[a] for a in existing]) if existing else np.empty((len(v),0))
-            missing = sorted(a for a in candidates if a[1]==k and a not in u)
+            existing = [a for a in u if a[1] == k]
+            proj = (
+                np.column_stack([u[a] for a in existing])
+                if existing
+                else np.empty((len(v), 0))
+            )
+            missing = sorted(a for a in candidates if a[1] == k and a not in u)
             for a in missing:
                 for col in v.T:
-                    y = col - proj@(proj.T@col)
+                    y = col - proj @ (proj.T @ col)
                     norm = np.linalg.norm(y)
-                    if norm>.5:
+                    if norm > 0.5:
                         y /= norm
                         u[a] = y
-                        proj = np.column_stack([proj,y])
+                        proj = np.column_stack([proj, y])
                         break
         labels = [a for a in candidates if a in u]
-        h = {a:float(u[a]@self.core(a[1])@u[a]) for a in labels}
+        h = {a: float(u[a] @ self.core(a[1]) @ u[a]) for a in labels}
         pair = {}
-        for i,a in enumerate(labels):
-            for b in labels[:i+1]:
-                x = u[a]*u[b]
-                j = (u[a]**2)@self.kernels[0]@(u[b]**2)
-                exch = x@self.exchange_kernel(a[1],b[1])@x
-                g = 2*abs(a[1])
-                pair[a,b] = pair[b,a] = float((j-exch)*(g/(g-1) if a==b else 1.))
-        return h,pair
+        for i, a in enumerate(labels):
+            for b in labels[: i + 1]:
+                x = u[a] * u[b]
+                j = (u[a] ** 2) @ self.kernels[0] @ (u[b] ** 2)
+                exch = x @ self.exchange_kernel(a[1], b[1]) @ x
+                g = 2 * abs(a[1])
+                pair[a, b] = pair[b, a] = float(
+                    (j - exch) * (g / (g - 1) if a == b else 1.0)
+                )
+        return h, pair
 
     def solve_config(self, config, virtual=(), warm=None, max_iter=90, tol=1e-7):
-        config = {a:int(q) for a,q in config.items() if q}
+        config = {a: int(q) for a, q in config.items() if q}
         if not config:
-            return {"status":"converged","configuration":[],"total_minus_rest":0.,"total":0.,
-                    "direct":0.,"exchange":0.,"onebody":0.,"orbital_energies":{}}, {}
-        if any(k==0 or nr<0 or q<0 or q>2*abs(k) for (nr,k),q in config.items()):
+            return {
+                "status": "converged",
+                "configuration": [],
+                "total_minus_rest": 0.0,
+                "total": 0.0,
+                "direct": 0.0,
+                "exchange": 0.0,
+                "onebody": 0.0,
+                "orbital_energies": {},
+            }, {}
+        if any(
+            k == 0 or nr < 0 or q < 0 or q > 2 * abs(k) for (nr, k), q in config.items()
+        ):
             raise ValueError("invalid Dirac subshell occupation")
         for k in {a[1] for a in config}:
-            nrs = sorted(nr for nr,kap in config if kap==k)
+            nrs = sorted(nr for nr, kap in config if kap == k)
             if nrs != list(range(len(nrs))):
-                return {"status":"radial_hole_requires_constrained_excited_state"}, {}
+                return {"status": "radial_hole_requires_constrained_excited_state"}, {}
         n = sum(config.values())
         occupied = sorted(set(a[1] for a in config))
-        nroots = {k:1+max(a[0] for a in config if a[1]==k) for k in occupied}
-        units = {k:self.initial(n,k,v)[1] for k,v in nroots.items()}
-        orbitals = {a:units[a[1]][:,a[0]] for a in config}
+        nroots = {k: 1 + max(a[0] for a in config if a[1] == k) for k in occupied}
+        units = {k: self.initial(n, k, v)[1] for k, v in nroots.items()}
+        orbitals = {a: units[a[1]][:, a[0]] for a in config}
         if warm is not None:
             for k in occupied:
-                aa = [a for a in config if a[1]==k]
+                aa = [a for a in config if a[1] == k]
                 if all(a in warm for a in aa):
                     for a in aa:
                         orbitals[a] = warm[a]
         optimizer_info = None
         history = []
         prev_f = None
+        last_gap_f = None
         for it in range(max_iter):
-            _,common = self.fields(orbitals,config,occupied)
-            delta = self.corrections(orbitals,config)
-            fock = self.roothaan(common,orbitals,config,delta)
+            _, common = self.fields(orbitals, config, occupied)
+            delta = self.corrections(orbitals, config)
+            fock = self.roothaan(common, orbitals, config, delta)
             residual = []
-            for a,q in config.items():
+            for a, q in config.items():
                 u = orbitals[a]
                 fu = fock[a[1]] @ u
-                residual.append(fu-u*np.dot(u,fu))
+                residual.append(fu - u * np.dot(u, fu))
             max_res = max(np.linalg.norm(res) for res in residual)
-            if max_res < tol and (n==1 or self.alpha<1):
+            if max_res < tol and (n == 1 or self.alpha < 1):
                 break
-            if self.alpha >= 1 or it == max_iter-1:
-                orbitals,optimizer_info = optimize_radial_saddle(
-                    self,config,orbitals,tol=tol,max_iter=max(150,max_iter))
+            if self.alpha >= 1 or it == max_iter - 1:
+                orbitals, optimizer_info = optimize_radial_saddle(
+                    self, config, orbitals, tol=tol, max_iter=max(150, max_iter)
+                )
                 max_res = optimizer_info["residual"]
                 if not np.isfinite(max_res) or max_res >= tol:
-                    info = {k:(None if isinstance(v,float) and not math.isfinite(v) else v)
-                            for k,v in optimizer_info.items()}
-                    return {"status":"scf_unconverged",**info}, {}
+                    info = {
+                        k: (
+                            None if isinstance(v, float) and not math.isfinite(v) else v
+                        )
+                        for k, v in optimizer_info.items()
+                    }
+                    return {"status": "scf_unconverged", **info}, {}
                 break
             errors = []
             for k in occupied:
-                aa = [a for a in config if a[1]==k]
+                aa = [a for a in config if a[1] == k]
                 u = np.column_stack([orbitals[a] for a in aa])
-                fu = fock[k]@u
+                fu = fock[k] @ u
                 w = np.array([config[a] for a in aa])
-                fd = (fu*w)@u.T
-                errors.append((fd-fd.T)[np.tril_indices(len(fd),-1)])
+                fd = (fu * w) @ u.T
+                errors.append((fd - fd.T)[np.tril_indices(len(fd), -1)])
                 # Penalize empty upper-component directions, projected
                 # orthogonal to the occupied spinors; leaves their true
                 # stationarity equations intact.
-                upper = np.eye(len(fd))[:,:self.np] - u@u[:self.np].T
-                shift = min(.8, .45*self.alpha*max(1,n)**(1/3)/self.R) if self.alpha>1 else .2*self.alpha**2
-                fock[k] += shift*(upper@upper.T)
+                upper = np.eye(len(fd))[:, : self.np] - u @ u[: self.np].T
+                shift = (
+                    min(0.8, 0.45 * self.alpha * max(1, n) ** (1 / 3) / self.R)
+                    if self.alpha > 1
+                    else 0.2 * self.alpha**2
+                )
+                fock[k] += shift * (upper @ upper.T)
             err = np.concatenate(errors)
-            history.append((fock,err))
-            if len(history)>7:
+            history.append((fock, err))
+            if len(history) > 7:
                 history.pop(0)
             fs = fock
-            if it>=2:
+            if it >= 2:
                 e = np.stack([item[1] for item in history])
-                gram = e@e.T
-                gram /= max(gram.diagonal().max(),1e-30)
+                gram = e @ e.T
+                gram /= max(gram.diagonal().max(), 1e-30)
                 g = len(gram)
-                system = np.ones((g+1,g+1))
-                system[:g,:g] = gram+np.eye(g)*1e-12
-                system[g,g] = 0.
-                rhs = np.zeros(g+1)
-                rhs[-1] = 1.
-                weights = np.linalg.solve(system,rhs)[:g]
-                if np.linalg.norm(weights,1) < 15:
-                    fs = {k:sum(c*h[0][k] for c,h in zip(weights,history)) for k in occupied}
-            if prev_f is not None and (it<5 or fs is fock):
-                fs = {k:.35*fs[k]+.65*prev_f[k] for k in occupied}
+                system = np.ones((g + 1, g + 1))
+                system[:g, :g] = gram + np.eye(g) * 1e-12
+                system[g, g] = 0.0
+                rhs = np.zeros(g + 1)
+                rhs[-1] = 1.0
+                weights = np.linalg.solve(system, rhs)[:g]
+                if np.linalg.norm(weights, 1) < 15:
+                    fs = {
+                        k: sum(c * h[0][k] for c, h in zip(weights, history))
+                        for k in occupied
+                    }
+            if prev_f is not None and (it < 5 or fs is fock):
+                fs = {k: 0.35 * fs[k] + 0.65 * prev_f[k] for k in occupied}
             prev_f = fs
-            ev = {k:self.diagonalize(fs[k],nr) for k,nr in nroots.items()}
+            ev = {k: self.diagonalize(fs[k], nr) for k, nr in nroots.items()}
             if any(ev[k][0][0] <= -1 for k in occupied):
                 # A screened starting field can be subcritical while an
                 # undamped early iteration is not. Continue with a screened
                 # interpolation only if there is a gap at the next iterate.
-                for damping in (.25,.05):
-                    if it==0:
-                        old = {k:self.core(k)-np.diag(self.nuclear*max(0,n-1)/self.Z) for k in occupied}
+                for damping in (0.25, 0.05):
+                    if last_gap_f is None:
+                        old = {
+                            k: self.core(k)
+                            - np.diag(self.nuclear * max(0, n - 1) / self.Z)
+                            for k in occupied
+                        }
                     else:
                         old = last_gap_f
-                    trial = {k:damping*fs[k]+(1-damping)*old[k] for k in occupied}
-                    ev = {k:self.diagonalize(trial[k],nr) for k,nr in nroots.items()}
-                    if all(ev[k][0][0]>-1 for k in occupied):
+                    trial = {
+                        k: damping * fs[k] + (1 - damping) * old[k] for k in occupied
+                    }
+                    ev = {k: self.diagonalize(trial[k], nr) for k, nr in nroots.items()}
+                    if all(ev[k][0][0] > -1 for k in occupied):
                         fs = prev_f = trial
                         break
                 else:
-                    return {"status":"gap_branch_lost","iterations":it+1,"residual":float(max_res)}, {}
+                    return {
+                        "status": "gap_branch_lost",
+                        "iterations": it + 1,
+                        "residual": float(max_res),
+                    }, {}
             last_gap_f = fs
-            orbitals = {a:ev[a[1]][1][:,a[0]] for a in config}
+            orbitals = {a: ev[a[1]][1][:, a[0]] for a in config}
         else:
-            return {"status":"scf_unconverged","iterations":max_iter,"residual":float(max_res)}, {}
-        all_ks = sorted(set(occupied)|set(virtual))
-        v,common = self.fields(orbitals,config,all_ks)
-        delta = self.corrections(orbitals,config)
-        f_eff = self.roothaan(common,orbitals,config,delta)
-        specs = {k:self.diagonalize(f_eff[k],max(nroots.get(k,0)+1,3))[0] for k in all_ks}
+            return {
+                "status": "scf_unconverged",
+                "iterations": max_iter,
+                "residual": float(max_res),
+            }, {}
+        all_ks = sorted(set(occupied) | set(virtual))
+        v, common = self.fields(orbitals, config, all_ks)
+        delta = self.corrections(orbitals, config)
+        f_eff = self.roothaan(common, orbitals, config, delta)
+        specs = {
+            k: self.diagonalize(f_eff[k], max(nroots.get(k, 0) + 1, 3))[0]
+            for k in all_ks
+        }
         shells = []
-        core_sum = direct_sum = exchange_sum = 0.
-        for a,q in sorted(config.items()):
-            nr,k = a
+        core_sum = direct_sum = exchange_sum = 0.0
+        for a, q in sorted(config.items()):
+            nr, k = a
             u = orbitals[a]
-            rho = u*u
-            core = np.dot(u,self.core(k)@u)
-            frac = (q-2*abs(k))/(2*abs(k)-1.)
-            j = np.dot(rho,v)+frac*np.dot(rho,self.kernels[0]@rho)
-            x = np.dot(u,(common[k]-self.core(k))@u+delta[a])-j
-            eps = core+j+x
+            rho = u * u
+            core = np.dot(u, self.core(k) @ u)
+            frac = (q - 2 * abs(k)) / (2 * abs(k) - 1.0)
+            j = np.dot(rho, v) + frac * np.dot(rho, self.kernels[0] @ rho)
+            x = np.dot(u, (common[k] - self.core(k)) @ u + delta[a]) - j
+            eps = core + j + x
             # Vertex P has a finite-volume cell: split it where contact cuts it.
-            edge = (self.vertices[:-1]+self.vertices[1:])*.5
-            p_frac = np.clip((edge[1:]-self.R)/self.wp,0,1)
-            q_frac = np.clip((self.vertices[1:]-self.R)/self.wq,0,1)
-            p_out = float(np.dot(rho,np.r_[p_frac,q_frac]))
+            edge = (self.vertices[:-1] + self.vertices[1:]) * 0.5
+            p_frac = np.clip((edge[1:] - self.R) / self.wp, 0, 1)
+            q_frac = np.clip((self.vertices[1:] - self.R) / self.wq, 0, 1)
+            p_out = float(np.dot(rho, np.r_[p_frac, q_frac]))
             # Nonlocal exchange can impose extra nodes in the remote tail of
             # inner shells. Count resolved sign-changing lobes on the large
             # component and store their probability weights for interpretation.
-            p = u[:self.np]
-            transitions = np.flatnonzero(np.signbit(p[1:])!=np.signbit(p[:-1]))+1
-            lobes = [float(np.dot(chunk,chunk)) for chunk in np.split(p,transitions)]
-            significant = [x for x in lobes if x>sum(lobes)*1e-4]
-            shells.append({"nr":nr,"large_nodes_core_weight_1e_4":len(significant)-1,
-                           "largest_cell_probability":float(np.max(rho)),"kappa":k,"q":q,"eps":float(eps),"p_out":p_out,
-                           "large_component_norm":float(sum(rho[:self.np])),
-                           "mean_r_over_R":float(np.dot(rho,self.r)/self.R)})
-            core_sum += q*core
-            direct_sum += q*j*.5
-            exchange_sum += q*x*.5
+            p = u[: self.np]
+            transitions = np.flatnonzero(np.signbit(p[1:]) != np.signbit(p[:-1])) + 1
+            lobes = [float(np.dot(chunk, chunk)) for chunk in np.split(p, transitions)]
+            significant = [x for x in lobes if x > sum(lobes) * 1e-4]
+            shells.append(
+                {
+                    "nr": nr,
+                    "large_nodes_core_weight_1e_4": len(significant) - 1,
+                    "largest_cell_probability": float(np.max(rho)),
+                    "kappa": k,
+                    "q": q,
+                    "eps": float(eps),
+                    "p_out": p_out,
+                    "large_component_norm": float(sum(rho[: self.np])),
+                    "mean_r_over_R": float(np.dot(rho, self.r) / self.R),
+                }
+            )
+            core_sum += q * core
+            direct_sum += q * j * 0.5
+            exchange_sum += q * x * 0.5
         # Dilation P(r) -> sqrt(s) P(s*r) preserves norms. Its continuum
         # stationary derivative is <alpha.p> + E_ee - sum <r*dV/dr>.
-        rho_total = sum(q*orbitals[a]**2 for a,q in config.items())
-        kinetic = core_sum - np.dot(rho_total,self.beta+self.nuclear)
-        if self.profile=="shell":
-            r_dv = self.Z*self.alpha*np.r_[p_frac,q_frac]/self.r
-        elif self.profile=="ball":
-            r_dv = self.Z*self.alpha*np.where(self.r<self.R,self.r**2/self.R**3,1/self.r)
+        rho_total = sum(q * orbitals[a] ** 2 for a, q in config.items())
+        kinetic = core_sum - np.dot(rho_total, self.beta + self.nuclear)
+        if self.profile == "shell":
+            r_dv = self.Z * self.alpha * np.r_[p_frac, q_frac] / self.r
+        elif self.profile == "ball":
+            r_dv = (
+                self.Z
+                * self.alpha
+                * np.where(self.r < self.R, self.r**2 / self.R**3, 1 / self.r)
+            )
         else:
-            r_dv = (self.Z*self.alpha*(erf(self.r/self.R)/self.r
-                    -2*np.exp(-(self.r/self.R)**2)/(np.sqrt(np.pi)*self.R)))
-        virial_nuclear = float(rho_total@r_dv)
-        virial = kinetic+direct_sum+exchange_sum-virial_nuclear
-        total = core_sum+direct_sum+exchange_sum
-        homo = max(shells,key=lambda a:a["eps"])
-        unocc = [(e,nr,k) for k,ee in specs.items() for nr,e in enumerate(ee)
-                 if (nr,k) not in config and e>-1]
-        result = {"status":"converged","iterations":it+1,"residual":float(max_res),
-                  "configuration":shells,"onebody":float(core_sum),"direct":float(direct_sum),
-                  "exchange":float(exchange_sum),"total":float(total),"total_minus_rest":float(total-n),
-                  "neutral_1s":next((a["eps"] for a in shells if a["kappa"]==-1 and a["nr"]==0),None),
-                  "homo_eps":homo["eps"],"homo_p_out":homo["p_out"],"homo_mean_r_over_R":homo["mean_r_over_R"],
-                  "n_ext":float(sum(a["q"]*a["p_out"] for a in shells)),
-                  "next_empty_subshell_eps":float(min(unocc)[0]) if unocc else None,
-                  "orbital_energies":{(nr,k):float(e) for k,ee in specs.items() for nr,e in enumerate(ee)}}
+            r_dv = (
+                self.Z
+                * self.alpha
+                * (
+                    erf(self.r / self.R) / self.r
+                    - 2 * np.exp(-((self.r / self.R) ** 2)) / (np.sqrt(np.pi) * self.R)
+                )
+            )
+        virial_nuclear = float(rho_total @ r_dv)
+        virial = kinetic + direct_sum + exchange_sum - virial_nuclear
+        total = core_sum + direct_sum + exchange_sum
+        homo = max(shells, key=lambda a: a["eps"])
+        unocc = [
+            (e, nr, k)
+            for k, ee in specs.items()
+            for nr, e in enumerate(ee)
+            if (nr, k) not in config and e > -1
+        ]
+        result = {
+            "status": "converged",
+            "iterations": it + 1,
+            "residual": float(max_res),
+            "configuration": shells,
+            "onebody": float(core_sum),
+            "direct": float(direct_sum),
+            "exchange": float(exchange_sum),
+            "total": float(total),
+            "total_minus_rest": float(total - n),
+            "neutral_1s": next(
+                (a["eps"] for a in shells if a["kappa"] == -1 and a["nr"] == 0), None
+            ),
+            "homo_eps": homo["eps"],
+            "homo_p_out": homo["p_out"],
+            "homo_mean_r_over_R": homo["mean_r_over_R"],
+            "n_ext": float(sum(a["q"] * a["p_out"] for a in shells)),
+            "next_empty_subshell_eps": float(min(unocc)[0]) if unocc else None,
+            "orbital_energies": {
+                (nr, k): float(e) for k, ee in specs.items() for nr, e in enumerate(ee)
+            },
+        }
         result["dirac_kinetic"] = float(kinetic)
         result["nuclear_dilation"] = virial_nuclear
         result["virial_mismatch"] = float(virial)
-        s_levels = [a for a in shells if a["kappa"]==-1]
-        s_ground = next((a for a in s_levels if a["nr"]==0),None)
+        s_levels = [a for a in shells if a["kappa"] == -1]
+        s_ground = next((a for a in s_levels if a["nr"] == 0), None)
         if not s_ground:
             result["spectroscopic_1s_status"] = "vacant"
-        elif (s_ground["large_nodes_core_weight_1e_4"] != 0
-                or s_ground["eps"]>min(a["eps"] for a in s_levels)+tol):
+        elif (
+            s_ground["large_nodes_core_weight_1e_4"] != 0
+            or s_ground["eps"] > min(a["eps"] for a in s_levels) + tol
+        ):
             result["spectroscopic_1s_status"] = "ambiguous_after_orbital_relaxation"
             result["neutral_1s"] = None
         else:
-            result["spectroscopic_1s_status"] = "lowest_occupied_s_nodeless_in_resolved_lobes"
-        result["lowest_occupied_s_eps"] = min((a["eps"] for a in s_levels),default=None)
+            result["spectroscopic_1s_status"] = (
+                "lowest_occupied_s_nodeless_in_resolved_lobes"
+            )
+        result["lowest_occupied_s_eps"] = min(
+            (a["eps"] for a in s_levels), default=None
+        )
         if optimizer_info:
             result.update(optimizer_info)
-        result["homo_lumo_gap"] = (0. if homo["q"]<2*abs(homo["kappa"]) else
-                                   (min(unocc)[0]-homo["eps"] if unocc else None))
-        if (min(a["eps"] for a in shells)<=-1 or homo["eps"]>=1
-                or any(a["large_component_norm"]<=.5 for a in shells)):
-            result["status"]="occupied_outside_gap"
-        return result,orbitals
+        result["homo_lumo_gap"] = (
+            0.0
+            if homo["q"] < 2 * abs(homo["kappa"])
+            else (min(unocc)[0] - homo["eps"] if unocc else None)
+        )
+        if (
+            min(a["eps"] for a in shells) <= -1
+            or homo["eps"] >= 1
+            or any(a["large_component_norm"] <= 0.5 for a in shells)
+        ):
+            result["status"] = "occupied_outside_gap"
+        return result, orbitals
 
 
-
-def radial_spectrum_crosscheck(spectra, grids=(40,80), alpha=34.2589998):
+def radial_spectrum_crosscheck(spectra, grids=(40, 80), alpha=34.2589998):
     """Check both spin-orbit partners and radial indices against independent spectra."""
     rows = []
     for spectrum in spectra:
-        radius,profile = spectrum["R_m1"],spectrum["profile"]
-        levels = [x for x in spectrum["levels"] if x.get("N_osc",1000)<=5]
+        radius, profile = spectrum["R_m1"], spectrum["profile"]
+        levels = [x for x in spectrum["levels"] if x.get("N_osc", 1000) <= 5]
         for grid in grids:
-            atom = RadialDHF(1,radius,profile,alpha,grid)
-            blocks = {k:atom.diagonalize(atom.core(k),1+max(x["n_r"] for x in levels if x["kappa"]==k))
-                      for k in {x["kappa"] for x in levels}}
+            atom = RadialDHF(1, radius, profile, alpha, grid)
+            blocks = {
+                k: atom.diagonalize(
+                    atom.core(k), 1 + max(x["n_r"] for x in levels if x["kappa"] == k)
+                )
+                for k in {x["kappa"] for x in levels}
+            }
             errors = []
             nodes = []
             for x in levels:
-                nr,k = x["n_r"],x["kappa"]
-                e,v = blocks[k]
-                p = v[:atom.np,nr]
-                crossings = np.flatnonzero(np.signbit(p[1:])!=np.signbit(p[:-1]))+1
-                lobes = np.split(p,crossings)
-                counted = sum(float(l@l) > 1e-4*float(p@p) for l in lobes)-1
-                if counted!=nr:
-                    nodes.append(dict(n_r=nr,kappa=k,counted_nodes=counted))
-                errors.append(abs(float(e[nr]-x["eps_over_m1"])))
-            rows.append(dict(profile=profile,R_m1=radius,cells=grid,n_levels=len(errors),
-                             max_abs_eps_error=max(errors),
-                             max_positive_k_error=max(e for e,x in zip(errors,levels) if x["kappa"]>0),
-                             nodal_disagreements=nodes))
+                nr, k = x["n_r"], x["kappa"]
+                e, v = blocks[k]
+                p = v[: atom.np, nr]
+                crossings = np.flatnonzero(np.signbit(p[1:]) != np.signbit(p[:-1])) + 1
+                lobes = np.split(p, crossings)
+                counted = sum(float(l @ l) > 1e-4 * float(p @ p) for l in lobes) - 1
+                if counted != nr:
+                    nodes.append(dict(n_r=nr, kappa=k, counted_nodes=counted))
+                errors.append(abs(float(e[nr] - x["eps_over_m1"])))
+            rows.append(
+                dict(
+                    profile=profile,
+                    R_m1=radius,
+                    cells=grid,
+                    n_levels=len(errors),
+                    max_abs_eps_error=max(errors),
+                    max_positive_k_error=max(
+                        e for e, x in zip(errors, levels) if x["kappa"] > 0
+                    ),
+                    nodal_disagreements=nodes,
+                )
+            )
     return rows
 
 
-def radial_surface_crosscheck(grids=(32,48,64,88)):
+def radial_surface_crosscheck(grids=(32, 48, 64, 88)):
     """Fixed surface configuration at Z=70 to resolve the core-contact layer."""
-    occupancies = [(-1,2),(1,2),(-2,4),(2,4),(-3,6),(3,6),
-                   (-4,8),(4,8),(-5,10),(5,10),(-6,10)]
-    config = {(0,k):q for k,q in occupancies}
+    occupancies = [
+        (-1, 2),
+        (1, 2),
+        (-2, 4),
+        (2, 4),
+        (-3, 6),
+        (3, 6),
+        (-4, 8),
+        (4, 8),
+        (-5, 10),
+        (5, 10),
+        (-6, 10),
+    ]
+    config = {(0, k): q for k, q in occupancies}
     result = []
     for grid in grids:
-        atom = RadialDHF(70,1260.,"shell",34.2589998,grid,mesh="surface")
-        state,_ = atom.solve_config(config,tol=3e-7)
-        result.append(dict(mesh="surface",Z=70,grid=grid,status=state["status"],
-                           total=state.get("total"),homo_p_out=state.get("homo_p_out"),
-                           n_ext=state.get("n_ext"),virial_residual=state.get("virial_mismatch"),
-                           minimum_curvature=state.get("minimum_relaxed_electronic_curvature")))
+        atom = RadialDHF(70, 1260.0, "shell", 34.2589998, grid, mesh="surface")
+        state, _ = atom.solve_config(config, tol=3e-7)
+        result.append(
+            dict(
+                mesh="surface",
+                Z=70,
+                grid=grid,
+                status=state["status"],
+                total=state.get("total"),
+                homo_p_out=state.get("homo_p_out"),
+                n_ext=state.get("n_ext"),
+                virial_residual=state.get("virial_mismatch"),
+                minimum_curvature=state.get("minimum_relaxed_electronic_curvature"),
+            )
+        )
     return result
 
+
 # Orbital optimization for stiff, screened configurations.
-import numpy as np
-from scipy.linalg import solve_triangular
-from scipy.optimize import minimize
 
 
 def _aoc_gradient(model, config, labels, spinors):
     """Energy and half of the Euclidean derivative per occupied magnetic state."""
     charges = np.array([config[a] for a in labels])
-    core = np.column_stack([model.core(a[1]) @ spinors[:,i] for i,a in enumerate(labels)])
+    core = np.column_stack(
+        [model.core(a[1]) @ spinors[:, i] for i, a in enumerate(labels)]
+    )
     density = spinors**2
     direct = model.kernels[0] @ (density @ charges)
-    g = spinors * direct[:,None]
-    for i,a in enumerate(labels):
+    g = spinors * direct[:, None]
+    for i, a in enumerate(labels):
         k = a[1]
         # Same-subshell joint probability q(q-1)/(g(g-1)), not (q/g)^2.
-        correction = (config[a] - 2*abs(k)) / (2*abs(k)-1)
+        correction = (config[a] - 2 * abs(k)) / (2 * abs(k) - 1)
         if correction:
-            g[:,i] += correction * spinors[:,i] * (model.kernels[0] @ density[:,i])
-        for j,b in enumerate(labels[:i+1]):
-            calc = model.exchange_kernel(k,b[1]) @ (spinors[:,i] * spinors[:,j])
+            g[:, i] += correction * spinors[:, i] * (model.kernels[0] @ density[:, i])
+        for j, b in enumerate(labels[: i + 1]):
+            calc = model.exchange_kernel(k, b[1]) @ (spinors[:, i] * spinors[:, j])
             if i == j:
-                g[:,i] -= (config[a] + correction) * spinors[:,i] * calc
+                g[:, i] -= (config[a] + correction) * spinors[:, i] * calc
             else:
-                g[:,i] -= config[b] * spinors[:,j] * calc
-                g[:,j] -= config[a] * spinors[:,i] * calc
-    energy = np.sum((spinors*(core+0.5*g)) @ charges)
-    return energy, core+g
+                g[:, i] -= config[b] * spinors[:, j] * calc
+                g[:, j] -= config[a] * spinors[:, i] * calc
+    energy = np.sum((spinors * (core + 0.5 * g)) @ charges)
+    return energy, core + g
 
 
 def _aoc_tangent(grad, spinors):
     occupied = spinors.T @ grad
-    mixing = np.tril(occupied - occupied.T,-1)
+    mixing = np.tril(occupied - occupied.T, -1)
     return grad + spinors @ (mixing - occupied)
 
 
 def _aoc_canonical(model, config, labels, orbitals, groups):
     """Unitary rotations within a completely occupied equal-kappa shell block."""
-    _,f = _aoc_gradient(model,config,labels,orbitals)
-    for k,indices in groups.items():
-        filled = [i for i in indices if config[labels[i]] == 2*abs(k)]
-        if len(filled)>1:
-            u = orbitals[:,filled]
-            a = u.T @ f[:,filled]
-            _,rot = np.linalg.eigh((a+a.T)/2)
-            orbitals[:,filled] = u @ rot
+    _, f = _aoc_gradient(model, config, labels, orbitals)
+    for k, indices in groups.items():
+        filled = [i for i in indices if config[labels[i]] == 2 * abs(k)]
+        if len(filled) > 1:
+            u = orbitals[:, filled]
+            a = u.T @ f[:, filled]
+            _, rot = np.linalg.eigh((a + a.T) / 2)
+            orbitals[:, filled] = u @ rot
 
 
-def optimize_radial_saddle(model,config,orbitals,tol=1e-7,max_iter=180):
+def optimize_radial_saddle(model, config, orbitals, tol=1e-7, max_iter=180):
     """Minimize the AOC functional in an electronic subspace, then relax its projector.
 
     The final stopping test takes the orbital derivative in the full radial
     spinor space, including occupied/negative-sector and open/open rotations.
     """
-    labels = sorted(config,key=lambda a:(a[1],a[0]))
-    groups = {k:[i for i,a in enumerate(labels) if a[1]==k]
-              for k in sorted(set(a[1] for a in labels))}
+    labels = sorted(config, key=lambda a: (a[1], a[0]))
+    groups = {
+        k: [i for i, a in enumerate(labels) if a[1] == k]
+        for k in sorted(set(a[1] for a in labels))
+    }
     charges = np.array([config[a] for a in labels])
     spinors = np.column_stack([orbitals[a] for a in labels])
-    initial = {k:model.core(k)-np.diag(model.nuclear) for k in groups}
+    initial = {k: model.core(k) - np.diag(model.nuclear) for k in groups}
     nsteps = 0
-    residual = float('inf')
-    if not hasattr(model,'_free_radial_split'):
+    residual = float("inf")
+    if not hasattr(model, "_free_radial_split"):
         model._free_radial_split = {}
     for k in groups:
         if k not in model._free_radial_split:
             model._free_radial_split[k] = np.linalg.eigh(initial[k])
     diagnostic = {}
-    _,initial_f = _aoc_gradient(model,config,labels,spinors)
-    initial_res = max(np.linalg.norm(_aoc_tangent(initial_f[:,idx]*charges[idx],
-                                    spinors[:,idx])/charges[idx],axis=0).max()
-                      for idx in groups.values())
-    if initial_res < .025:
-        u_trial,nit,err = _saddle_newton(model,config,labels,spinors.copy(),groups,tol,
-                                         steps=7,diagnostics=diagnostic)
+    _, initial_f = _aoc_gradient(model, config, labels, spinors)
+    initial_res = max(
+        np.linalg.norm(
+            _aoc_tangent(initial_f[:, idx] * charges[idx], spinors[:, idx])
+            / charges[idx],
+            axis=0,
+        ).max()
+        for idx in groups.values()
+    )
+    if initial_res < 0.025:
+        u_trial, nit, err = _saddle_newton(
+            model,
+            config,
+            labels,
+            spinors.copy(),
+            groups,
+            tol,
+            steps=7,
+            diagnostics=diagnostic,
+        )
         nsteps += nit
-        if err < tol and 'minimum_relaxed_electronic_curvature' in diagnostic:
-            _aoc_canonical(model,config,labels,u_trial,groups)
-            return {a:u_trial[:,i] for i,a in enumerate(labels)}, {
-                   'iterations':nsteps,'projector_iterations':0,'residual':float(err),**diagnostic}
+        if err < tol and "minimum_relaxed_electronic_curvature" in diagnostic:
+            _aoc_canonical(model, config, labels, u_trial, groups)
+            return {a: u_trial[:, i] for i, a in enumerate(labels)}, {
+                "iterations": nsteps,
+                "projector_iterations": 0,
+                "residual": float(err),
+                **diagnostic,
+            }
     for outer in range(7):
-        u0 = {a:spinors[:,i] for i,a in enumerate(labels)}
-        _,common = model.fields(u0,config,groups)
-        fock = model.roothaan(common,u0,config,model.corrections(u0,config))
+        u0 = {a: spinors[:, i] for i, a in enumerate(labels)}
+        _, common = model.fields(u0, config, groups)
+        fock = model.roothaan(common, u0, config, model.corrections(u0, config))
         coords = {}
         start = []
         off = 0
-        for k,idx in groups.items():
+        for k, idx in groups.items():
             # The free-particle projector is well defined even when the
             # unscreened source has already lost its 1s gap eigenvalue.
-            e,v = model._free_radial_split[k] if outer==0 else np.linalg.eigh(fock[k])
-            frac = np.sum(v[:model.np]**2,axis=0)
-            pos = np.sort(np.argsort(frac)[-model.np:])
-            basis = v[:,pos]
+            e, v = (
+                model._free_radial_split[k] if outer == 0 else np.linalg.eigh(fock[k])
+            )
+            frac = np.sum(v[: model.np] ** 2, axis=0)
+            pos = np.sort(np.argsort(frac)[-model.np :])
+            basis = v[:, pos]
             e = e[pos]
-            x,r = np.linalg.qr(basis.T @ spinors[:,idx])
-            x *= np.where(np.diag(r)<0,-1.,1.)
-            coef = max(.00005,min(.5,model.alpha / model.R * .25))
-            scale = (np.maximum(e - e.min(),0.) + coef)**-.5
-            keys = slice(off,off+x.size)
-            coords[k] = (basis,scale,keys,x.shape)
-            start.append((x/scale[:,None]).ravel())
+            x, r = np.linalg.qr(basis.T @ spinors[:, idx])
+            x *= np.where(np.diag(r) < 0, -1.0, 1.0)
+            coef = max(0.00005, min(0.5, model.alpha / model.R * 0.25))
+            scale = (np.maximum(e - e.min(), 0.0) + coef) ** -0.5
+            keys = slice(off, off + x.size)
+            coords[k] = (basis, scale, keys, x.shape)
+            start.append((x / scale[:, None]).ravel())
             off += x.size
 
         def chart(x):
             qcols = np.empty_like(spinors)
             qr = {}
-            for k,idx in groups.items():
-                basis,scale,keys,shape = coords[k]
-                y = x[keys].reshape(shape)*scale[:,None]
-                if y.shape[1]==1:
+            for k, idx in groups.items():
+                basis, scale, keys, shape = coords[k]
+                y = x[keys].reshape(shape) * scale[:, None]
+                if y.shape[1] == 1:
                     r = np.linalg.norm(y)
-                    q = y/r
+                    q = y / r
                 else:
-                    q,r = np.linalg.qr(y)
-                    signs = np.where(np.diag(r) < 0,-1.,1.)
+                    q, r = np.linalg.qr(y)
+                    signs = np.where(np.diag(r) < 0, -1.0, 1.0)
                     q *= signs
-                    r *= signs[:,None]
-                qcols[:,idx] = basis @ q
+                    r *= signs[:, None]
+                qcols[:, idx] = basis @ q
                 qr[k] = r
-            return qcols,qr
+            return qcols, qr
 
         def objective(x):
-            oldu,qr = chart(x)
-            e,f = _aoc_gradient(model,config,labels,oldu)
+            oldu, qr = chart(x)
+            e, f = _aoc_gradient(model, config, labels, oldu)
             grad = np.empty_like(x)
-            for k,idx in groups.items():
-                basis,scale,keys,shape = coords[k]
-                u = oldu[:,idx]
-                g = f[:,idx] * (2*charges[idx])
-                if len(idx)==1:
-                    perp = g - u*float(np.sum(u*g))
-                    mapped = (basis.T @ perp)/qr[k]
+            for k, idx in groups.items():
+                basis, scale, keys, shape = coords[k]
+                u = oldu[:, idx]
+                g = f[:, idx] * (2 * charges[idx])
+                if len(idx) == 1:
+                    perp = g - u * float(np.sum(u * g))
+                    mapped = (basis.T @ perp) / qr[k]
                 else:
-                    projected = _aoc_tangent(g,u)
+                    projected = _aoc_tangent(g, u)
                     mapped = basis.T @ projected
                     r = qr[k]
                     for j in reversed(range(len(idx))):
-                        mapped[:,j] = ((mapped[:,j]-mapped[:,j+1:] @ r[j,j+1:])
-                                       / r[j,j])
-                grad[keys] = (scale[:,None]*mapped).ravel()
-            return e,grad
-        opt = minimize(objective,np.concatenate(start),method='L-BFGS-B',jac=True,
-                       options={'maxiter':max_iter,'ftol':2.3e-15,'gtol':tol*.1,
-                                'maxcor':12,'maxls':30})
-        spinors,_ = chart(opt.x)
+                        mapped[:, j] = (
+                            mapped[:, j] - mapped[:, j + 1 :] @ r[j, j + 1 :]
+                        ) / r[j, j]
+                grad[keys] = (scale[:, None] * mapped).ravel()
+            return e, grad
+
+        opt = minimize(
+            objective,
+            np.concatenate(start),
+            method="L-BFGS-B",
+            jac=True,
+            options={
+                "maxiter": max_iter,
+                "ftol": 2.3e-15,
+                "gtol": tol * 0.1,
+                "maxcor": 12,
+                "maxls": 30,
+            },
+        )
+        spinors, _ = chart(opt.x)
         nsteps += opt.nit
-        _aoc_canonical(model,config,labels,spinors,groups)
-        _,f = _aoc_gradient(model,config,labels,spinors)
-        residual = max(float(np.max(np.linalg.norm(
-            _aoc_tangent(f[:,idx]*charges[idx],spinors[:,idx])
-                / charges[idx],axis=0))) for idx in groups.values())
-        spinors,n_newton,residual = _saddle_newton(model,config,labels,spinors,groups,tol,
-                                                   diagnostics=diagnostic)
+        _aoc_canonical(model, config, labels, spinors, groups)
+        _, f = _aoc_gradient(model, config, labels, spinors)
+        residual = max(
+            float(
+                np.max(
+                    np.linalg.norm(
+                        _aoc_tangent(f[:, idx] * charges[idx], spinors[:, idx])
+                        / charges[idx],
+                        axis=0,
+                    )
+                )
+            )
+            for idx in groups.values()
+        )
+        spinors, n_newton, residual = _saddle_newton(
+            model, config, labels, spinors, groups, tol, diagnostics=diagnostic
+        )
         nsteps += n_newton
-        _aoc_canonical(model,config,labels,spinors,groups)
+        _aoc_canonical(model, config, labels, spinors, groups)
         if residual < tol:
             break
-    return {a:spinors[:,i] for i,a in enumerate(labels)}, {
-        'iterations':nsteps,'projector_iterations':outer+1,'residual':float(residual), **diagnostic}
+    return {a: spinors[:, i] for i, a in enumerate(labels)}, {
+        "iterations": nsteps,
+        "projector_iterations": outer + 1,
+        "residual": float(residual),
+        **diagnostic,
+    }
 
 
-def _saddle_newton(model,config,labels,spinors,groups,tol,steps=16,diagnostics=None):
+def _saddle_newton(
+    model, config, labels, spinors, groups, tol, steps=16, diagnostics=None
+):
     """Newton correction in all Dirac spinor directions of the Stiefel manifold."""
     from scipy.linalg import cholesky, eigh, solve
+
     charges = np.array([config[a] for a in labels])
     nrad, norb = spinors.shape
+
     def derivative(u):
-        _,f = _aoc_gradient(model,config,labels,u)
+        _, f = _aoc_gradient(model, config, labels, u)
         g = f * charges
-        measures = [_aoc_tangent(g[:,idx],u[:,idx])/charges[idx]
-                    for idx in groups.values()]
-        return g,max(np.linalg.norm(col,axis=0).max() for col in measures)
-    g,res = derivative(spinors)
+        measures = [
+            _aoc_tangent(g[:, idx], u[:, idx]) / charges[idx] for idx in groups.values()
+        ]
+        return g, max(np.linalg.norm(col, axis=0).max() for col in measures)
+
+    g, res = derivative(spinors)
     stable = False
     if diagnostics is not None:
         diagnostics.clear()
-        diagnostics['stability_verified'] = False
+        diagnostics["stability_verified"] = False
     for it in range(steps):
         check_stability = res < tol and diagnostics is not None
         if res < tol and not check_stability:
             break
         tangents = {}
         sea_directions = []
-        lambda_mat = np.zeros((norb,norb))
+        lambda_mat = np.zeros((norb, norb))
         loc = 0
         constraints = []
-        for k,idx in groups.items():
-            u = spinors[:,idx]
-            ov = u.T @ g[:,idx]
-            lambda_mat[np.ix_(idx,idx)] = (ov+ov.T)*.5
+        for k, idx in groups.items():
+            u = spinors[:, idx]
+            ov = u.T @ g[:, idx]
+            lambda_mat[np.ix_(idx, idx)] = (ov + ov.T) * 0.5
             if not check_stability:
-                for m,i in enumerate(idx):
-                    constraints.append([(i,spinors[:,i])])
+                for m, i in enumerate(idx):
+                    constraints.append([(i, spinors[:, i])])
                     for j in idx[:m]:
-                        constraints.append([(i,spinors[:,j]),(j,spinors[:,i])])
-                        if config[labels[i]] == config[labels[j]] == 2*abs(k):
-                            constraints.append([(i,spinors[:,j]),(j,-spinors[:,i])])
+                        constraints.append([(i, spinors[:, j]), (j, spinors[:, i])])
+                        if config[labels[i]] == config[labels[j]] == 2 * abs(k):
+                            constraints.append(
+                                [(i, spinors[:, j]), (j, -spinors[:, i])]
+                            )
                 continue
-            ev,basis = model._free_radial_split[k]
-            cols = np.column_stack([u,basis[:,:model.nsea]])
-            w = np.linalg.qr(cols, mode='complete')[0][:,len(idx):]
+            ev, basis = model._free_radial_split[k]
+            cols = np.column_stack([u, basis[:, : model.nsea]])
+            w = np.linalg.qr(cols, mode="complete")[0][:, len(idx) :]
             ids = {}
             for i in idx:
-                ids[i] = np.arange(loc,loc+w.shape[1])
-                sea_directions.extend(ids[i][:model.nsea])
+                ids[i] = np.arange(loc, loc + w.shape[1])
+                sea_directions.extend(ids[i][: model.nsea])
                 loc += w.shape[1]
-            mixes = {i:[] for i in idx}
-            for m,i in enumerate(idx):
+            mixes = {i: [] for i in idx}
+            for m, i in enumerate(idx):
                 for j in idx[:m]:
-                    if config[labels[i]] == config[labels[j]] == 2*abs(k):
+                    if config[labels[i]] == config[labels[j]] == 2 * abs(k):
                         continue
-                    mixes[i].append((loc,spinors[:,j]))
-                    mixes[j].append((loc,-spinors[:,i]))
+                    mixes[i].append((loc, spinors[:, j]))
+                    mixes[j].append((loc, -spinors[:, i]))
                     loc += 1
             for i in idx:
-                mask = np.r_[ids[i],[p for p,_ in mixes[i]]].astype(int)
-                tangent = np.column_stack([w,*[u for _,u in mixes[i]]])
-                tangents[i] = mask,tangent
+                mask = np.r_[ids[i], [p for p, _ in mixes[i]]].astype(int)
+                tangent = np.column_stack([w, *[u for _, u in mixes[i]]])
+                tangents[i] = mask, tangent
         if not check_stability:
-            loc = norb*nrad+len(constraints)
+            loc = norb * nrad + len(constraints)
         rhs = np.zeros(loc)
-        hess = np.zeros((loc,loc))
+        hess = np.zeros((loc, loc))
         rho = spinors**2
         v = model.kernels[0] @ (rho @ charges)
         ix = np.diag_indices(nrad)
-        for i,a in enumerate(labels):
+        for i, a in enumerate(labels):
             k = a[1]
             if check_stability:
-                mi,ti = tangents[i]
-                rhs[mi] += ti.T @ g[:,i]
+                mi, ti = tangents[i]
+                rhs[mi] += ti.T @ g[:, i]
             else:
-                mi = slice(i*nrad,(i+1)*nrad)
-                rhs[mi] = g[:,i]
-            ui = spinors[:,i]
-            frac = (config[a]-2*abs(k))/(2*abs(k)-1)
+                mi = slice(i * nrad, (i + 1) * nrad)
+                rhs[mi] = g[:, i]
+            ui = spinors[:, i]
+            frac = (config[a] - 2 * abs(k)) / (2 * abs(k) - 1)
             f = model.core(k).copy()
             f[ix] += v
             if frac:
-                f[ix] += frac*(model.kernels[0]@rho[:,i])
-            for j,b in enumerate(labels):
-                uj = spinors[:,j]
-                f -= (charges[j]+(frac if i==j else 0.)) * np.outer(uj,uj) * model.exchange_kernel(k,b[1])
-            for j,b in enumerate(labels[:i+1]):
+                f[ix] += frac * (model.kernels[0] @ rho[:, i])
+            for j, b in enumerate(labels):
+                uj = spinors[:, j]
+                f -= (
+                    (charges[j] + (frac if i == j else 0.0))
+                    * np.outer(uj, uj)
+                    * model.exchange_kernel(k, b[1])
+                )
+            for j, b in enumerate(labels[: i + 1]):
                 if check_stability:
-                    mj,tj = tangents[j]
+                    mj, tj = tangents[j]
                 else:
-                    mj = slice(j*nrad,(j+1)*nrad)
-                uj = spinors[:,j]
-                pair = charges[i]*(charges[j]+(frac if i==j else 0.))
-                exchange = model.exchange_kernel(k,b[1])
-                block = pair*(2*model.kernels[0]*np.outer(ui,uj) - exchange*np.outer(uj,ui))
-                block[ix] -= pair*(exchange @ (ui*uj)) + lambda_mat[i,j]
-                if i==j:
-                    block += charges[i]*f
+                    mj = slice(j * nrad, (j + 1) * nrad)
+                uj = spinors[:, j]
+                pair = charges[i] * (charges[j] + (frac if i == j else 0.0))
+                exchange = model.exchange_kernel(k, b[1])
+                block = pair * (
+                    2 * model.kernels[0] * np.outer(ui, uj)
+                    - exchange * np.outer(uj, ui)
+                )
+                block[ix] -= pair * (exchange @ (ui * uj)) + lambda_mat[i, j]
+                if i == j:
+                    block += charges[i] * f
                 if check_stability:
                     reduced = ti.T @ block @ tj
-                    hess[np.ix_(mi,mj)] += reduced
-                    if i!=j:
-                        hess[np.ix_(mj,mi)] += reduced.T
+                    hess[np.ix_(mi, mj)] += reduced
+                    if i != j:
+                        hess[np.ix_(mj, mi)] += reduced.T
                 else:
-                    hess[mi,mj] = block
-                    if i!=j:
-                        hess[mj,mi] = block.T
+                    hess[mi, mj] = block
+                    if i != j:
+                        hess[mj, mi] = block.T
         if check_stability:
             # Index of the Dirac saddle: maximize over sea variations, then
             # require nonnegative electronic curvature after their relaxation.
             sea = np.asarray(sea_directions)
-            pos = np.setdiff1d(np.arange(loc),sea)
-            neg = -hess[np.ix_(sea,sea)]
-            cross = hess[np.ix_(sea,pos)]
+            pos = np.setdiff1d(np.arange(loc), sea)
+            neg = -hess[np.ix_(sea, sea)]
+            cross = hess[np.ix_(sea, pos)]
             try:
-                left = cholesky(neg,lower=True,check_finite=False)
+                left = cholesky(neg, lower=True, check_finite=False)
             except np.linalg.LinAlgError:
-                diagnostics['sea_maximum'] = False
-                diagnostics['full_orbital_residual'] = float(res)
-                return spinors,it+1,max(res,2*tol)
-            diagnostics['sea_maximum'] = True
-            coupled = solve_triangular(left,cross,lower=True,check_finite=False)
-            upper = hess[np.ix_(pos,pos)] + coupled.T @ coupled
-            curvature,vec = eigh(upper,subset_by_index=[0,0],check_finite=False)
-            diagnostics['minimum_relaxed_electronic_curvature'] = float(curvature[0])
-            if curvature[0] >= -max(1.e-9,tol*.05):
+                diagnostics["sea_maximum"] = False
+                diagnostics["full_orbital_residual"] = float(res)
+                return spinors, it + 1, max(res, 2 * tol)
+            diagnostics["sea_maximum"] = True
+            coupled = solve_triangular(left, cross, lower=True, check_finite=False)
+            upper = hess[np.ix_(pos, pos)] + coupled.T @ coupled
+            curvature, vec = eigh(upper, subset_by_index=[0, 0], check_finite=False)
+            diagnostics["minimum_relaxed_electronic_curvature"] = float(curvature[0])
+            if curvature[0] >= -max(1.0e-9, tol * 0.05):
                 stable = True
-                diagnostics['stability_verified'] = True
+                diagnostics["stability_verified"] = True
                 break
             dx = np.zeros(loc)
-            dx[pos] = vec[:,0]
-            dx[sea] = solve_triangular(left.T,coupled @ vec[:,0],check_finite=False)
-            du = np.column_stack([t @ dx[m] for m,t in tangents.values()])
-            du *= .25 / max(np.linalg.norm(du,axis=0).max(),1e-30)
+            dx[pos] = vec[:, 0]
+            dx[sea] = solve_triangular(left.T, coupled @ vec[:, 0], check_finite=False)
+            du = np.column_stack([t @ dx[m] for m, t in tangents.values()])
+            du *= 0.25 / max(np.linalg.norm(du, axis=0).max(), 1e-30)
             best = None
-            for sign in (1,-1):
-                trial = spinors + sign*du
+            for sign in (1, -1):
+                trial = spinors + sign * du
                 for idx in groups.values():
-                    x,_,y = np.linalg.svd(trial[:,idx],full_matrices=False)
-                    trial[:,idx] = x @ y
-                e,_ = _aoc_gradient(model,config,labels,trial)
-                if best is None or e<best[0]:
-                    best = e,trial
+                    x, _, y = np.linalg.svd(trial[:, idx], full_matrices=False)
+                    trial[:, idx] = x @ y
+                e, _ = _aoc_gradient(model, config, labels, trial)
+                if best is None or e < best[0]:
+                    best = e, trial
             spinors = best[1]
-            _,res = derivative(spinors)
-            diagnostics['full_orbital_residual'] = float(res)
-            return spinors,it+1,max(res,2*tol)
-        for row,terms in enumerate(constraints,start=nrad*norb):
-            for i,col in terms:
-                cols = slice(i*nrad,(i+1)*nrad)
-                hess[row,cols] = col
-                hess[cols,row] = col
+            _, res = derivative(spinors)
+            diagnostics["full_orbital_residual"] = float(res)
+            return spinors, it + 1, max(res, 2 * tol)
+        for row, terms in enumerate(constraints, start=nrad * norb):
+            for i, col in terms:
+                cols = slice(i * nrad, (i + 1) * nrad)
+                hess[row, cols] = col
+                hess[cols, row] = col
         try:
-            step = solve(hess,-rhs,assume_a='sym',check_finite=False)
+            step = solve(hess, -rhs, assume_a="sym", check_finite=False)
         except np.linalg.LinAlgError:
             break
-        du = step[:nrad*norb].reshape(norb,nrad).T
+        du = step[: nrad * norb].reshape(norb, nrad).T
         # Labels and tangent indices are ordered by kappa then radial index.
-        limit = min(1.,.6/max(np.linalg.norm(du,axis=0).max(),1e-30))
-        for factor in [limit,limit/2,limit/4,limit/8,limit/16,limit/32]:
-            trial = spinors + factor*du
-            for k,idx in groups.items():
-                x,ss,y = np.linalg.svd(trial[:,idx],full_matrices=False)
-                trial[:,idx] = x @ y
-            test,rr = derivative(trial)
-            if rr < res and np.all(np.sum(trial[:model.np]**2,axis=0)>.5):
-                spinors,g,res = trial,test,rr
+        limit = min(1.0, 0.6 / max(np.linalg.norm(du, axis=0).max(), 1e-30))
+        for factor in [limit, limit / 2, limit / 4, limit / 8, limit / 16, limit / 32]:
+            trial = spinors + factor * du
+            for k, idx in groups.items():
+                x, ss, y = np.linalg.svd(trial[:, idx], full_matrices=False)
+                trial[:, idx] = x @ y
+            test, rr = derivative(trial)
+            if rr < res and np.all(np.sum(trial[: model.np] ** 2, axis=0) > 0.5):
+                spinors, g, res = trial, test, rr
                 break
         else:
             break
     if diagnostics is not None:
-        diagnostics['full_orbital_residual'] = float(res)
+        diagnostics["full_orbital_residual"] = float(res)
         if not stable:
-            res = max(res,2*tol)
-    return spinors,it+1,res
+            res = max(res, 2 * tol)
+    return spinors, it + 1, res
+
 
 # Competing spherical configurations, relaxed cations and shell diagnostics.
-from collections import Counter
-from functools import lru_cache
-from math import ceil, pi, sqrt
 
 FAMILY_SCALES = CORE_FAMILIES
 MAGIC_SERIES = {
@@ -1801,86 +2156,94 @@ def _occupation_key(cfg):
     # nonzero occupations by radial rank in each kappa subspace before fitting.
     ranks = {}
     key = []
-    for (nr,k),q in sorted(cfg.items()):
+    for (nr, k), q in sorted(cfg.items()):
         if q:
-            r = ranks.get(k,0)
-            key.append((r,k,int(q)))
-            ranks[k] = r+1
+            r = ranks.get(k, 0)
+            key.append((r, k, int(q)))
+            ranks[k] = r + 1
     return tuple(sorted(key))
 
 
 def _occupation_rows(rows):
-    return {(a["nr"],a["kappa"]):a["q"] for a in rows}
+    return {(a["nr"], a["kappa"]): a["q"] for a in rows}
 
 
 @lru_cache(maxsize=None)
 def _cavity_roots(ell, count):
-    from scipy.optimize import brentq
     from scipy.special import spherical_jn
+
     roots = []
     x = max(1e-6, float(ell))
     while len(roots) < count:
         y = x + pi / 3
         if spherical_jn(ell, x) * spherical_jn(ell, y) < 0:
-            roots.append(brentq(lambda z: spherical_jn(ell,z), x, y))
+            roots.append(brentq(lambda z: spherical_jn(ell, z), x, y))
         x = y
     return tuple(roots)
 
 
 def _family_channels(n):
     # Include angular momentum beyond that needed to fill a surface rotor.
-    lmax = max(3, ceil(sqrt(max(1,n) / 2)) + 1)
-    return tuple(k for l in range(lmax + 1) for k in ((l,-l-1) if l else (-1,)))
+    lmax = max(3, ceil(sqrt(max(1, n) / 2)) + 1)
+    return tuple(k for l in range(lmax + 1) for k in ((l, -l - 1) if l else (-1,)))
 
 
 def _seed_configs(n, channels, profile, alpha):
     if not n:
         return [{}]
     levels = [(u, k) for k in channels for u in range(4)]
+
     def generate(mode):
         def order(a):
-            nr,k = a
+            nr, k = a
             ell = _large_l(k)
             if mode == "cavity":
                 shell = _cavity_roots(ell, 4)[nr]
             elif mode == "oscillator":
-                shell = 2*nr + ell
+                shell = 2 * nr + ell
             elif mode == "surface":
-                shell = 10*nr + ell
+                shell = 10 * nr + ell
             else:
                 # Conventional (n+l,n) ordering for weak-coupling seeds.
-                shell = 10*(nr+2*ell+1) + nr+ell+1
-            return shell,ell,abs(k)
+                shell = 10 * (nr + 2 * ell + 1) + nr + ell + 1
+            return shell, ell, abs(k)
+
         left = n
         cfg = {}
-        for a in sorted(levels,key=order):
-            q = min(left, 2*abs(a[1]))
+        for a in sorted(levels, key=order):
+            q = min(left, 2 * abs(a[1]))
             cfg[a] = q
             left -= q
             if not left:
                 return cfg
         raise ValueError("insufficient basis occupancy")
-    modes = ["cavity","oscillator","surface"]
-    if profile=="shell":
-        modes = ["surface","cavity","oscillator"]
-    if alpha < 1.:
-        modes.insert(0,"atomic")
+
+    modes = ["cavity", "oscillator", "surface"]
+    if profile == "shell":
+        modes = ["surface", "cavity", "oscillator"]
+    if alpha < 1.0:
+        modes.insert(0, "atomic")
     out = {}
     for mode in modes:
         c = generate(mode)
         out[_occupation_key(c)] = c
-    if n==2:
+    if n == 2:
         # Exhaust all one- and two-subshell patterns through d, allowing
         # distinct optimal radial functions for the two fermions at fixed k.
-        ks = (-1,1,-2,2,-3)
-        for i,k in enumerate(ks):
-            for trial in [{(0,k):2},{(0,k):1,(1,k):1},
-                          *[{(0,k):1,(0,j):1} for j in ks[:i]]]:
+        ks = (-1, 1, -2, 2, -3)
+        for i, k in enumerate(ks):
+            for trial in [
+                {(0, k): 2},
+                {(0, k): 1, (1, k): 1},
+                *[{(0, k): 1, (0, j): 1} for j in ks[:i]],
+            ]:
                 out[_occupation_key(trial)] = trial
-    elif 3<=n<=6:
-        for order in [[(0,-1),(0,1),(1,1),(0,-2),(1,-1),(0,2)],
-                      [(0,-1),(1,-1),(0,1),(0,-2),(1,1),(0,2)]]:
-            cfg = {a:1 for a in order[:n]}
+    elif 3 <= n <= 6:
+        for order in [
+            [(0, -1), (0, 1), (1, 1), (0, -2), (1, -1), (0, 2)],
+            [(0, -1), (1, -1), (0, 1), (0, -2), (1, 1), (0, 2)],
+        ]:
+            cfg = {a: 1 for a in order[:n]}
             out[_occupation_key(cfg)] = cfg
     return list(out.values())
 
@@ -1893,322 +2256,550 @@ def _propose_rearrangements(kept, atlas, frozen=None):
     qlist = sorted(energy)
     if frozen is not None:
         qlist, one, pair = frozen
-        orig = np.array([cfg.get(a,0) for a in qlist])
-        mu = one + pair@orig - np.diag(pair)*.5
+        orig = np.array([cfg.get(a, 0) for a in qlist])
+        mu = one + pair @ orig - np.diag(pair) * 0.5
     else:
         mu = np.array([energy[a] for a in qlist])
     candidates = []
-    for i,a in enumerate(qlist):
+    for i, a in enumerate(qlist):
         if not cfg.get(a):
             continue
-        for j,b in enumerate(qlist):
-            if a==b or b not in energy or energy[b]<=-1:
+        for j, b in enumerate(qlist):
+            if a == b or b not in energy or energy[b] <= -1:
                 continue
-            cap = 2*abs(b[1])-cfg.get(b,0)
-            movable = min(cfg[a],cap)
+            cap = 2 * abs(b[1]) - cfg.get(b, 0)
+            movable = min(cfg[a], cap)
             if movable <= 0:
                 continue
             # Enumerate every transfer multiplicity, including filling a
             # spin-orbit partner across an apparent one-particle barrier.
-            for transfer in range(1,movable+1):
+            for transfer in range(1, movable + 1):
                 proposal = cfg.copy()
                 proposal[a] -= transfer
-                proposal[b] = proposal.get(b,0)+transfer
+                proposal[b] = proposal.get(b, 0) + transfer
                 key = _occupation_key(proposal)
                 if key in atlas:
                     continue
-                delta = transfer*(mu[j]-mu[i])
+                delta = transfer * (mu[j] - mu[i])
                 if frozen is not None:
-                    delta += .5*transfer**2*(pair[i,i]+pair[j,j]-2*pair[i,j])
-                candidates.append((float(delta),key))
-    return [key for _,key in sorted(candidates)]
+                    delta += (
+                        0.5 * transfer**2 * (pair[i, i] + pair[j, j] - 2 * pair[i, j])
+                    )
+                candidates.append((float(delta), key))
+    return [key for _, key in sorted(candidates)]
 
 
-def _find_configuration(atom,n,config=None,search_depth=2,keep_alternatives=2,
-                        seeds=(),tol=2e-7,max_iter=100,include_transverse=True,warm=None):
-    if n==1 and atom.profile in ("ball","shell"):
-        if not bare_ground(atom.Z*atom.alpha,atom.R,atom.profile)["subcritical"]:
-            return {"status":"one_electron_1s_dived","configuration":[],
-                    "criterion":"bare 1s Schur complement at epsilon = -1"}, {}
+def _find_configuration(
+    atom,
+    n,
+    config=None,
+    search_depth=2,
+    keep_alternatives=2,
+    seeds=(),
+    tol=2e-7,
+    max_iter=100,
+    include_transverse=True,
+    warm=None,
+):
+    if n == 1 and atom.profile in ("ball", "shell"):
+        if not bare_ground(atom.Z * atom.alpha, atom.R, atom.profile)["subcritical"]:
+            return {
+                "status": "one_electron_1s_dived",
+                "configuration": [],
+                "criterion": "bare 1s Schur complement at epsilon = -1",
+            }, {}
     channels = _family_channels(n)
     attempted = {}
     rejected_levels = {}
     solved = {}
-    def relax(cfg,warm=None):
+
+    def relax(cfg, warm=None):
         key = _occupation_key(cfg)
         if key in attempted:
             return
-        cfg = {(nr,k):q for nr,k,q in key}
-        outcome,spinors = atom.solve_config(cfg,virtual=channels,warm=warm,
-                                           tol=tol,max_iter=max_iter)
+        cfg = {(nr, k): q for nr, k, q in key}
+        outcome, spinors = atom.solve_config(
+            cfg, virtual=channels, warm=warm, tol=tol, max_iter=max_iter
+        )
         attempted[key] = outcome["status"]
-        if outcome["status"]=="occupied_outside_gap":
+        if outcome["status"] == "occupied_outside_gap":
             levels = outcome["configuration"]
-            rejected_levels[key] = {"min_occupied_eps":min(a["eps"] for a in levels),
-                                    "max_occupied_eps":max(a["eps"] for a in levels),
-                                    "spectroscopic_1s_status":outcome.get("spectroscopic_1s_status"),
-                                    "screened_1s_eps":outcome.get("neutral_1s")}
-        if outcome["status"]=="converged":
-            solved[key] = outcome,spinors
+            rejected_levels[key] = {
+                "min_occupied_eps": min(a["eps"] for a in levels),
+                "max_occupied_eps": max(a["eps"] for a in levels),
+                "spectroscopic_1s_status": outcome.get("spectroscopic_1s_status"),
+                "screened_1s_eps": outcome.get("neutral_1s"),
+            }
+        if outcome["status"] == "converged":
+            solved[key] = outcome, spinors
 
     if config is not None:
-        if sum(config.values())!=n or any(q<0 or q>2*abs(k) for (nr,k),q in config.items()):
-            raise ValueError("configuration violates particle count or subshell capacity")
-        relax(config,warm)
+        if sum(config.values()) != n or any(
+            q < 0 or q > 2 * abs(k) for (nr, k), q in config.items()
+        ):
+            raise ValueError(
+                "configuration violates particle count or subshell capacity"
+            )
+        relax(config, warm)
     else:
-        for cfg in [*seeds,*_seed_configs(n,channels,atom.profile,atom.alpha)]:
-            if sum(cfg.values())==n:
-                relax(cfg,warm)
-        for _ in range(search_depth if n>1 else 0):
+        for cfg in [*seeds, *_seed_configs(n, channels, atom.profile, atom.alpha)]:
+            if sum(cfg.values()) == n:
+                relax(cfg, warm)
+        for _ in range(search_depth if n > 1 else 0):
             if not solved:
                 break
-            current,u = min(solved.values(),key=lambda v:v[0]["total"])
+            current, u = min(solved.values(), key=lambda v: v[0]["total"])
             occupied = _occupation_rows(current["configuration"])
             candidate_levels = list(current["orbital_energies"])
-            one, pair = atom.frozen_pairs(occupied,u,candidate_levels)
+            one, pair = atom.frozen_pairs(occupied, u, candidate_levels)
             labels = list(one)
-            frozen = (labels,np.array([one[a] for a in labels]),
-                      np.array([[pair[a,b] for b in labels] for a in labels]))
-            proposals = _propose_rearrangements(current,attempted,frozen)
+            frozen = (
+                labels,
+                np.array([one[a] for a in labels]),
+                np.array([[pair[a, b] for b in labels] for a in labels]),
+            )
+            proposals = _propose_rearrangements(current, attempted, frozen)
             for key in proposals[:keep_alternatives]:
-                new = {(nr,k):q for nr,k,q in key}
-                relax(new,u)
+                new = {(nr, k): q for nr, k, q in key}
+                relax(new, u)
     counts = dict(Counter(attempted.values()))
     if not solved:
-        return {"status":"no_converged_configuration","attempts_by_status":counts,
-                "rejected_gap_candidates":[{"subshells":[list(t) for t in k],**v}
-                                          for k,v in rejected_levels.items()]}, {}
+        return {
+            "status": "no_converged_configuration",
+            "attempts_by_status": counts,
+            "rejected_gap_candidates": [
+                {"subshells": [list(t) for t in k], **v}
+                for k, v in rejected_levels.items()
+            ],
+        }, {}
 
-    best_key = min(solved,key=lambda key:solved[key][0]["total"])
-    result,spinors = solved[best_key]
+    best_key = min(solved, key=lambda key: solved[key][0]["total"])
+    result, spinors = solved[best_key]
     result = dict(result)
-    eps = result.pop("orbital_energies",{})
+    eps = result.pop("orbital_energies", {})
     cfg = _occupation_rows(result["configuration"])
     if n:
         # Within a partially filled j shell unoccupied m components have the
         # same spherical Fock eigenvalue as the occupied m components.
-        vacancies = [e for a,e in eps.items() if e>-1 and cfg.get(a,0)<2*abs(a[1])]
+        vacancies = [
+            e for a, e in eps.items() if e > -1 and cfg.get(a, 0) < 2 * abs(a[1])
+        ]
         # A gap to the continuum is capped at its infinite-box threshold.
-        result["signed_lowest_vacancy_minus_homo"] = float(min([1.,*vacancies])-result["homo_eps"])
-        open_homo = max(result["configuration"],key=lambda a:a["eps"])
-        result["homo_lumo_gap"] = (0. if open_homo["q"]<2*abs(open_homo["kappa"])
-                                    else min(1.,result.get("next_empty_subshell_eps") or 1.)-open_homo["eps"])
-        result["koopmans_ionization"] = 1.-result["homo_eps"]
-        available = sorted((e,a) for a,e in eps.items() if e>-1 and cfg.get(a,0)<2*abs(a[1]))
-        result["lowest_available_subshells"] = [list(a) for e,a in available[:3]]
-    if n>1 and include_transverse:
-        result["first_order_gaunt"],result["first_order_breit"] = atom.magnetic_shifts(cfg,spinors)
-    elif n<=1:
-        result["first_order_gaunt"] = result["first_order_breit"] = 0.
+        result["signed_lowest_vacancy_minus_homo"] = float(
+            min([1.0, *vacancies]) - result["homo_eps"]
+        )
+        open_homo = max(result["configuration"], key=lambda a: a["eps"])
+        result["homo_lumo_gap"] = (
+            0.0
+            if open_homo["q"] < 2 * abs(open_homo["kappa"])
+            else min(1.0, result.get("next_empty_subshell_eps") or 1.0)
+            - open_homo["eps"]
+        )
+        result["koopmans_ionization"] = 1.0 - result["homo_eps"]
+        available = sorted(
+            (e, a) for a, e in eps.items() if e > -1 and cfg.get(a, 0) < 2 * abs(a[1])
+        )
+        result["lowest_available_subshells"] = [list(a) for e, a in available[:3]]
+    if n > 1 and include_transverse:
+        result["first_order_gaunt"], result["first_order_breit"] = atom.magnetic_shifts(
+            cfg, spinors
+        )
+    elif n <= 1:
+        result["first_order_gaunt"] = result["first_order_breit"] = 0.0
     result["tested_configurations"] = [
-        {"subshells":[list(t) for t in key],"status":status,
-         "energy_above_lowest":float(solved[key][0]["total"]-result["total"]) if key in solved else None,
-         **rejected_levels.get(key,{})}
-        for key,status in attempted.items()]
+        {
+            "subshells": [list(t) for t in key],
+            "status": status,
+            "energy_above_lowest": float(solved[key][0]["total"] - result["total"])
+            if key in solved
+            else None,
+            **rejected_levels.get(key, {}),
+        }
+        for key, status in attempted.items()
+    ]
     result["attempts_by_status"] = counts
-    return result,spinors
+    return result, spinors
 
 
-def radial_atom(Z,N,R,profile,alpha=34.2589998,grid=64,config=None,search_depth=2,
-                keep_alternatives=2,include_transverse=True,mesh="standard"):
+def radial_atom(
+    Z,
+    N,
+    R,
+    profile,
+    alpha=34.2589998,
+    grid=64,
+    config=None,
+    search_depth=2,
+    keep_alternatives=2,
+    include_transverse=True,
+    mesh="standard",
+):
     """Spherical AOC minimum among explicitly relaxed configurations, energies in m1."""
-    if N<0 or Z<1 or R<=0 or alpha<=0:
+    if N < 0 or Z < 1 or R <= 0 or alpha <= 0:
         raise ValueError("need positive Z, R and alpha and nonnegative N")
-    atom = RadialDHF(Z,R,profile,alpha,grid,mesh=mesh)
-    result,_ = _find_configuration(atom,N,config,search_depth,keep_alternatives,
-                                  include_transverse=include_transverse)
+    atom = RadialDHF(Z, R, profile, alpha, grid, mesh=mesh)
+    result, _ = _find_configuration(
+        atom,
+        N,
+        config,
+        search_depth,
+        keep_alternatives,
+        include_transverse=include_transverse,
+    )
     return result
 
 
-def _family_pair(family,Z,grid=64,search_depth=2,keep_alternatives=2,
-                 neutral_seeds=(),ion_seeds=(),alpha=34.2589998,previous=None,mesh="standard"):
-    profile,base,exponent = FAMILY_SCALES[family]
-    R = base*Z**exponent
-    atom = RadialDHF(Z,R,profile,alpha,grid,mesh=mesh)
+def _family_pair(
+    family,
+    Z,
+    grid=64,
+    search_depth=2,
+    keep_alternatives=2,
+    neutral_seeds=(),
+    ion_seeds=(),
+    alpha=34.2589998,
+    previous=None,
+    mesh="standard",
+):
+    profile, base, exponent = FAMILY_SCALES[family]
+    R = base * Z**exponent
+    atom = RadialDHF(Z, R, profile, alpha, grid, mesh=mesh)
     prior = {}
-    if previous and previous.get("Z")==Z-1:
-        prior = previous.get("orbitals",{})
-        old = previous.get("neutral",{})
-        if old.get("status")=="converged":
+    if previous and previous.get("Z") == Z - 1:
+        prior = previous.get("orbitals", {})
+        old = previous.get("neutral", {})
+        if old.get("status") == "converged":
             cfg = _occupation_rows(old["configuration"])
-            ion_seeds = (cfg,*ion_seeds)
-            for shell in old.get("lowest_available_subshells",[])[:1]:
+            ion_seeds = (cfg, *ion_seeds)
+            for shell in old.get("lowest_available_subshells", [])[:1]:
                 added = cfg.copy()
                 a = tuple(shell)
-                added[a] = added.get(a,0)+1
-                neutral_seeds = (added,*neutral_seeds)
-    n,nu = _find_configuration(atom,Z,search_depth=search_depth,
-                              keep_alternatives=keep_alternatives,seeds=neutral_seeds,warm=prior)
-    if n["status"]=="converged" and Z>1:
+                added[a] = added.get(a, 0) + 1
+                neutral_seeds = (added, *neutral_seeds)
+    n, nu = _find_configuration(
+        atom,
+        Z,
+        search_depth=search_depth,
+        keep_alternatives=keep_alternatives,
+        seeds=neutral_seeds,
+        warm=prior,
+    )
+    if n["status"] == "converged" and Z > 1:
         cfg = _occupation_rows(n["configuration"])
-        hom = max(n["configuration"], key=lambda s:s["eps"])
-        cfg[(hom["nr"],hom["kappa"])] -= 1
-        ion_seeds = (cfg,*ion_seeds)
-    ion,iu = _find_configuration(atom,Z-1,search_depth=search_depth,
-                                keep_alternatives=keep_alternatives,seeds=ion_seeds,warm=(nu or prior))
+        hom = max(n["configuration"], key=lambda s: s["eps"])
+        cfg[(hom["nr"], hom["kappa"])] -= 1
+        ion_seeds = (cfg, *ion_seeds)
+    ion, iu = _find_configuration(
+        atom,
+        Z - 1,
+        search_depth=search_depth,
+        keep_alternatives=keep_alternatives,
+        seeds=ion_seeds,
+        warm=(nu or prior),
+    )
     ip = None
-    if n["status"]==ion["status"]=="converged":
-        ip = ion["total_minus_rest"]-n["total_minus_rest"]
+    if n["status"] == ion["status"] == "converged":
+        ip = ion["total_minus_rest"] - n["total_minus_rest"]
     if previous is not None:
         previous.update(Z=Z, neutral=n, orbitals=nu)
-    corrected_ip = None if ip is None else ip + ion["first_order_breit"]-n["first_order_breit"]
-    return {"Z":Z,"R":R,"grid_cells":grid,"mesh":mesh,"neutral":n,"cation":ion,
-            "delta_scf_ip":ip,"delta_scf_ip_with_first_order_breit":corrected_ip}
+    corrected_ip = (
+        None if ip is None else ip + ion["first_order_breit"] - n["first_order_breit"]
+    )
+    return {
+        "Z": Z,
+        "R": R,
+        "grid_cells": grid,
+        "mesh": mesh,
+        "neutral": n,
+        "cation": ion,
+        "delta_scf_ip": ip,
+        "delta_scf_ip_with_first_order_breit": corrected_ip,
+    }
 
 
-def run_family(family,Z_values=None,grid=64,search_depth=2,keep_alternatives=2,mesh="standard"):
+def run_family(
+    family, Z_values=None, grid=64, search_depth=2, keep_alternatives=2, mesh="standard"
+):
     if Z_values is None:
-        Z_values = (*range(1,45),49,50,51,52,57,58,59,60,69,70,71,72,81,82,83,84)
+        Z_values = (
+            *range(1, 45),
+            49,
+            50,
+            51,
+            52,
+            57,
+            58,
+            59,
+            60,
+            69,
+            70,
+            71,
+            72,
+            81,
+            82,
+            83,
+            84,
+        )
     previous = {}
     rows = []
     for z in Z_values:
         radial_mesh = mesh
-        if mesh=="auto":
-            radial_mesh = "surface" if FAMILY_SCALES[family][0]=="shell" and z>=13 else "standard"
+        if mesh == "auto":
+            radial_mesh = (
+                "surface"
+                if FAMILY_SCALES[family][0] == "shell" and z >= 13
+                else "standard"
+            )
         if previous.get("mesh") != radial_mesh:
             previous["orbitals"] = {}
         previous["mesh"] = radial_mesh
-        rows.append(_family_pair(family,z,grid,search_depth,keep_alternatives,
-                                 previous=previous,mesh=radial_mesh))
+        rows.append(
+            _family_pair(
+                family,
+                z,
+                grid,
+                search_depth,
+                keep_alternatives,
+                previous=previous,
+                mesh=radial_mesh,
+            )
+        )
     return rows
 
 
 def family_observables(rows):
     """Report adjacent integer differences and the completeness of each first crossing."""
-    by_z = {r["Z"]:r for r in rows}
-    ips = {z:r["delta_scf_ip"] for z,r in by_z.items()}
-    differences = {z:float(ip-ips[z+1]) for z,ip in ips.items()
-                   if ip is not None and ips.get(z+1) is not None}
-    peak_z = [z for z,v in differences.items() if v>0 and
-              z-1 in differences and z+1 in differences and
-              v>differences[z-1] and v>differences[z+1]]
+    by_z = {r["Z"]: r for r in rows}
+    ips = {z: r["delta_scf_ip"] for z, r in by_z.items()}
+    differences = {
+        z: float(ip - ips[z + 1])
+        for z, ip in ips.items()
+        if ip is not None and ips.get(z + 1) is not None
+    }
+    peak_z = [
+        z
+        for z, v in differences.items()
+        if v > 0
+        and z - 1 in differences
+        and z + 1 in differences
+        and v > differences[z - 1]
+        and v > differences[z + 1]
+    ]
     series = {}
-    for name,closures in MAGIC_SERIES.items():
+    for name, closures in MAGIC_SERIES.items():
         series[name] = [
-            {"Z":z,"I1_minus_next":differences.get(z),
-             "local_maximum":z in peak_z if all(a in differences for a in (z-1,z,z+1)) else None,
-             "homo_lumo_gap":by_z.get(z,{}).get("neutral",{}).get("homo_lumo_gap")}
-            for z in closures]
+            {
+                "Z": z,
+                "I1_minus_next": differences.get(z),
+                "local_maximum": z in peak_z
+                if all(a in differences for a in (z - 1, z, z + 1))
+                else None,
+                "homo_lumo_gap": by_z.get(z, {})
+                .get("neutral", {})
+                .get("homo_lumo_gap"),
+            }
+            for z in closures
+        ]
     crossings = {}
-    for probability in (.10,.50):
-        vals = {z:r["neutral"].get("homo_p_out") for z,r in by_z.items()}
-        first = min((z for z,p in vals.items() if p is not None and p>probability),default=None)
+    for probability in (0.10, 0.50):
+        vals = {z: r["neutral"].get("homo_p_out") for z, r in by_z.items()}
+        first = min(
+            (z for z, p in vals.items() if p is not None and p > probability),
+            default=None,
+        )
         through = max(vals) if first is None else first
-        missing = [z for z in range(1,through+1) if vals.get(z) is None]
-        crossings[str(probability)] = {"first_sampled_above":first,
-            "first_integer_above_in_sampled_model":first if not missing else None,
-            "largest_consecutive_Z_with_neutral_result":next((z-1 for z in range(1,max(vals)+2)
-                                                              if vals.get(z) is None),0),
-            "unresolved_integer_ranges":_integer_intervals(missing)}
-    found = [z for z,r in sorted(by_z.items()) if r["neutral"].get("neutral_1s") is not None]
-    failed = [z for z,r in sorted(by_z.items()) if r["neutral"].get("status")!="converged"]
-    ambiguous = [z for z,r in sorted(by_z.items()) if r["neutral"].get("status")=="converged"
-                 and r["neutral"].get("neutral_1s") is None]
-    return {"screened_1s":{"resolved_gap_states_Z":_integer_intervals(found),
-                            "failed_neutral_search_Z":_integer_intervals(failed),
-                            "vacant_or_ambiguous_1s_Z":_integer_intervals(ambiguous)},
-            "first_exterior_crossings":crossings,"ionization_drop_peaks":sorted(peak_z),
-            "adjacent_ionization_drops":[{"Z":z,"I1_minus_next":v} for z,v in sorted(differences.items())],
-            "candidate_magic_numbers":series}
+        missing = [z for z in range(1, through + 1) if vals.get(z) is None]
+        crossings[str(probability)] = {
+            "first_sampled_above": first,
+            "first_integer_above_in_sampled_model": first if not missing else None,
+            "largest_consecutive_Z_with_neutral_result": next(
+                (z - 1 for z in range(1, max(vals) + 2) if vals.get(z) is None), 0
+            ),
+            "unresolved_integer_ranges": _integer_intervals(missing),
+        }
+    found = [
+        z for z, r in sorted(by_z.items()) if r["neutral"].get("neutral_1s") is not None
+    ]
+    failed = [
+        z for z, r in sorted(by_z.items()) if r["neutral"].get("status") != "converged"
+    ]
+    ambiguous = [
+        z
+        for z, r in sorted(by_z.items())
+        if r["neutral"].get("status") == "converged"
+        and r["neutral"].get("neutral_1s") is None
+    ]
+    return {
+        "screened_1s": {
+            "resolved_gap_states_Z": _integer_intervals(found),
+            "failed_neutral_search_Z": _integer_intervals(failed),
+            "vacant_or_ambiguous_1s_Z": _integer_intervals(ambiguous),
+        },
+        "first_exterior_crossings": crossings,
+        "ionization_drop_peaks": sorted(peak_z),
+        "adjacent_ionization_drops": [
+            {"Z": z, "I1_minus_next": v} for z, v in sorted(differences.items())
+        ],
+        "candidate_magic_numbers": series,
+    }
 
 
 def _integer_intervals(numbers):
     groups = []
     for n in numbers:
-        if groups and n==groups[-1][1]+1:
-            groups[-1][1]=n
+        if groups and n == groups[-1][1] + 1:
+            groups[-1][1] = n
         else:
-            groups.append([n,n])
+            groups.append([n, n])
     return groups
 
-def _fixed_trial_record(model,config,grid,mesh):
-    result,_ = model.solve_config(config,tol=2e-7)
-    record = {k:result.get(k) for k in (
-        "status","total","neutral_1s","lowest_occupied_s_eps","spectroscopic_1s_status",
-        "homo_p_out","minimum_relaxed_electronic_curvature","sea_maximum","residual")}
+
+def _fixed_trial_record(model, config, grid, mesh):
+    result, _ = model.solve_config(config, tol=2e-7)
+    record = {
+        k: result.get(k)
+        for k in (
+            "status",
+            "total",
+            "neutral_1s",
+            "lowest_occupied_s_eps",
+            "spectroscopic_1s_status",
+            "homo_p_out",
+            "minimum_relaxed_electronic_curvature",
+            "sea_maximum",
+            "residual",
+        )
+    }
     if result.get("configuration"):
         eps = [a["eps"] for a in result["configuration"]]
-        record.update(min_occupied_eps=min(eps),max_occupied_eps=max(eps))
-    record.update(Z=model.Z,mesh=mesh,grid=grid,subshells=[list(t) for t in _occupation_key(config)])
+        record.update(min_occupied_eps=min(eps), max_occupied_eps=max(eps))
+    record.update(
+        Z=model.Z,
+        mesh=mesh,
+        grid=grid,
+        subshells=[list(t) for t in _occupation_key(config)],
+    )
     return record
 
 
 def _shell_onset_refinement(alpha):
     rows = []
-    for family in ("shell_drop_R18","shell_linear_R18"):
-        profile,base,exp = FAMILY_SCALES[family]
-        for z in (1,2):
-            cfg = {(0,-1):1} if z==1 else {(0,-1):1,(0,-2):1}
-            for grid in (72,96):
-                atom = RadialDHF(z,base*z**exp,profile,alpha,grid,mesh="surface")
-                info = _fixed_trial_record(atom,cfg,grid,"surface")
-                rows.append({"family":family,**{k:info[k] for k in
-                            ("Z","grid","mesh","total","homo_p_out","subshells")}})
+    for family in ("shell_drop_R18", "shell_linear_R18"):
+        profile, base, exp = FAMILY_SCALES[family]
+        for z in (1, 2):
+            cfg = {(0, -1): 1} if z == 1 else {(0, -1): 1, (0, -2): 1}
+            for grid in (72, 96):
+                atom = RadialDHF(z, base * z**exp, profile, alpha, grid, mesh="surface")
+                info = _fixed_trial_record(atom, cfg, grid, "surface")
+                rows.append(
+                    {
+                        "family": family,
+                        **{
+                            k: info[k]
+                            for k in (
+                                "Z",
+                                "grid",
+                                "mesh",
+                                "total",
+                                "homo_p_out",
+                                "subshells",
+                            )
+                        },
+                    }
+                )
     return rows
 
 
 def _two_particle_comparison(alpha):
     by_family = {}
-    for family in ("ball_drop_R30","shell_linear_R18"):
-        profile,base,exp = FAMILY_SCALES[family]
-        model = RadialDHF(2,base*2**exp,profile,alpha,72)
+    for family in ("ball_drop_R30", "shell_linear_R18"):
+        profile, base, exp = FAMILY_SCALES[family]
+        model = RadialDHF(2, base * 2**exp, profile, alpha, 72)
         rows = []
-        for cfg in _seed_configs(2,_family_channels(2),profile,alpha):
-            result,_ = model.solve_config(cfg,tol=1e-7,virtual=[-1,1,-2])
-            rows.append({"trial":[list(t) for t in _occupation_key(cfg)],
-                         "status":result["status"],"total":result.get("total"),
-                         "homo_p_out":result.get("homo_p_out"),"R":model.R})
+        for cfg in _seed_configs(2, _family_channels(2), profile, alpha):
+            result, _ = model.solve_config(cfg, tol=1e-7, virtual=[-1, 1, -2])
+            rows.append(
+                {
+                    "trial": [list(t) for t in _occupation_key(cfg)],
+                    "status": result["status"],
+                    "total": result.get("total"),
+                    "homo_p_out": result.get("homo_p_out"),
+                    "R": model.R,
+                }
+            )
         by_family[family] = rows
     return by_family
 
 
-def shell_drop_branch_refinement(rows,Z_values=range(14,23),grid=72,alpha=34.2589998):
+def shell_drop_branch_refinement(
+    rows, Z_values=range(14, 23), grid=72, alpha=34.2589998
+):
     """Track stationary, accepted and lost shell configurations near the lower continuum."""
-    originals = {r["Z"]:r["neutral"] for r in rows}
+    originals = {r["Z"]: r["neutral"] for r in rows}
     comparison = []
     for z in Z_values:
         cfgs = {}
-        n = originals.get(z,{})
-        ranked = sorted(n.get("tested_configurations",()),
-                        key=lambda t:t["energy_above_lowest"] if t["energy_above_lowest"] is not None else math.inf)
-        for t in [*ranked[:3],*n.get("rejected_gap_candidates",())[:4]]:
-            cfg = {(nr,k):q for nr,k,q in t["subshells"]}
+        n = originals.get(z, {})
+        ranked = sorted(
+            n.get("tested_configurations", ()),
+            key=lambda t: (
+                t["energy_above_lowest"]
+                if t["energy_above_lowest"] is not None
+                else math.inf
+            ),
+        )
+        for t in [*ranked[:3], *n.get("rejected_gap_candidates", ())[:4]]:
+            cfg = {(nr, k): q for nr, k, q in t["subshells"]}
             cfgs[_occupation_key(cfg)] = cfg
-        for cfg in _seed_configs(z,_family_channels(z),"shell",alpha):
+        for cfg in _seed_configs(z, _family_channels(z), "shell", alpha):
             cfgs[_occupation_key(cfg)] = cfg
-        model = RadialDHF(z,18*z**(1/3),"shell",alpha,grid,mesh="surface")
-        comparison.extend(_fixed_trial_record(model,c,grid,"surface") for c in cfgs.values())
+        model = RadialDHF(z, 18 * z ** (1 / 3), "shell", alpha, grid, mesh="surface")
+        comparison.extend(
+            _fixed_trial_record(model, c, grid, "surface") for c in cfgs.values()
+        )
     return comparison
 
 
 def summarize_periodic_families(families):
     """Collect per-atom stationary states and differences across adjacent integer charges."""
-    return {"methods":{
-        "energy_units":"m1, total includes fermion rest mass, I = E(N-1)+1-E(N)",
-        "occupation_search":"lowest locally stable, gap-admissible AOC total among explicitly tested configurations",
-        "ionization":"separate N-1 configuration search, each ion shares the nuclear radius of its parent",
-        "one_electron_cation":"the physical 1s is identified independently via the Dirac Schur complement at threshold",
-        "crossing_convention":"first sampled HOMO P(r>R) strictly above threshold; finite-configuration/grid candidates pending any mesh refinement listed separately",
-        "magnetic_interaction":"first-order Gaunt and entire frequency-independent Breit shifts independently evaluated on Dirac-Coulomb orbitals; do not add the two shifts",
-        "comparison":"homo_lumo_gap=0 for an open HOMO; signed_lowest_vacancy_minus_homo also counts holes in other occupied shells"},
-        "families":{f:{"rows":rows,"observables":family_observables(rows)} for f,rows in families.items()}}
+    return {
+        "methods": {
+            "energy_units": "m1, total includes fermion rest mass, I = E(N-1)+1-E(N)",
+            "occupation_search": "lowest locally stable, gap-admissible AOC total among explicitly tested configurations",
+            "ionization": "separate N-1 configuration search, each ion shares the nuclear radius of its parent",
+            "one_electron_cation": "the physical 1s is identified independently via the Dirac Schur complement at threshold",
+            "crossing_convention": "first sampled HOMO P(r>R) strictly above threshold; finite-configuration/grid candidates pending any mesh refinement listed separately",
+            "magnetic_interaction": "first-order Gaunt and entire frequency-independent Breit shifts independently evaluated on Dirac-Coulomb orbitals; do not add the two shifts",
+            "comparison": "homo_lumo_gap=0 for an open HOMO; signed_lowest_vacancy_minus_homo also counts holes in other occupied shells",
+        },
+        "families": {
+            f: {"rows": rows, "observables": family_observables(rows)}
+            for f, rows in families.items()
+        },
+    }
 
 
-def periodic_families(Z_values=None,grid=48,search_depth=2,keep_alternatives=2,refine=True):
+def periodic_families(
+    Z_values=None, grid=48, search_depth=2, keep_alternatives=2, refine=True
+):
     """Six spherical atoms and their relaxed cations. Reuse converged orbitals at adjacent Z."""
     if Z_values is not None:
         Z_values = tuple(Z_values)
-    families = {f:run_family(f,Z_values,grid,search_depth,keep_alternatives,mesh="auto")
-                for f in FAMILY_SCALES}
+    families = {
+        f: run_family(f, Z_values, grid, search_depth, keep_alternatives, mesh="auto")
+        for f in FAMILY_SCALES
+    }
     out = summarize_periodic_families(families)
     if refine:
         out["shell_onset_refinement"] = _shell_onset_refinement(34.2589998)
         out["Z2_72cell_configuration_comparison"] = _two_particle_comparison(34.2589998)
-        out["shell_drop_branch_refinement"] = shell_drop_branch_refinement(families["shell_drop_R18"])
+        out["shell_drop_branch_refinement"] = shell_drop_branch_refinement(
+            families["shell_drop_R18"]
+        )
     return out
 
 
-def _closed_shell_gaussian_dm(mf, labels, ao_k, config, alpha, radius):
+def _closed_shell_gaussian_dm(mf, labels, ao_k, config, alpha, radius, multistart):
     """Solve the spherical stationary equations in PySCF's RKB Gaussian basis.
 
     These radial Coulomb matrices provide a near-stationary starting density
@@ -2222,13 +2813,13 @@ def _closed_shell_gaussian_dm(mf, labels, ao_k, config, alpha, radius):
 
     ns = mf.mol.nao_2c()
     overlap = mf.get_ovlp()
-    hcore = mf.get_hcore()*alpha**2
-    t = np.geomspace(2e-7, 48., 1201)
+    hcore = mf.get_hcore() * alpha**2
+    t = np.geomspace(2e-7, 48.0, 1201)
     y = np.log(t)
     weights = np.ones(len(t))
     weights[1:-1:2] = 4
     weights[2:-1:2] = 2
-    weights *= t * (y[1]-y[0])/3
+    weights *= t * (y[1] - y[0]) / 3
     channels = list(config)
     blocks = {}
     grids = {}
@@ -2237,185 +2828,266 @@ def _closed_shell_gaussian_dm(mf, labels, ao_k, config, alpha, radius):
     h = {}
     occupied, virtual = {}, {}
     for k in channels:
-        l = k if k>0 else -k-1
+        l = k if k > 0 else -k - 1
         # Mole.build sorts the uncontracted primitives from tight to diffuse.
         radial = []
         for ish in range(mf.mol.nbas):
             if mf.mol.bas_angular(ish) == l:
                 radial.extend(mf.mol.bas_exp(ish))
-        zeta = np.array(radial) * (alpha*radius)**2
+        zeta = np.array(radial) * (alpha * radius) ** 2
         d = len(zeta)
-        ms = range(-2*abs(k)+1,2*abs(k),2)
+        ms = range(-2 * abs(k) + 1, 2 * abs(k), 2)
         indices[k] = []
         for m in ms:
-            j = [i for i,label in enumerate(labels) if ao_k[i]==k and label[3]==f'{m}/2']
-            indices[k].append(np.r_[j, np.array(j)+ns])
+            j = [
+                i
+                for i, label in enumerate(labels)
+                if ao_k[i] == k and label[3] == f"{m}/2"
+            ]
+            indices[k].append(np.r_[j, np.array(j) + ns])
         idx = indices[k][0]
-        ee, c = eigh(hcore[np.ix_(idx,idx)].real,overlap[np.ix_(idx,idx)].real)
+        ee, c = eigh(hcore[np.ix_(idx, idx)].real, overlap[np.ix_(idx, idx)].real)
         basis[k] = c
         h[k] = np.diag(ee)
-        tt = t[:,None]
-        p = tt**(l+1)*np.exp(-tt**2*zeta) * np.sqrt(2*(2*zeta)**(l+1.5)/gamma(l+1.5))
-        q = ((l+1+k)/tt - 2*zeta*tt)*p/(2*radius)
-        g = np.array([p@c[:d], q@c[d:]])
-        gram = sum((v.T*weights)@v for v in g)
-        if np.max(np.abs(gram-np.eye(2*d)))>1e-7:
+        tt = t[:, None]
+        p = (
+            tt ** (l + 1)
+            * np.exp(-(tt**2) * zeta)
+            * np.sqrt(2 * (2 * zeta) ** (l + 1.5) / gamma(l + 1.5))
+        )
+        q = ((l + 1 + k) / tt - 2 * zeta * tt) * p / (2 * radius)
+        g = np.array([p @ c[:d], q @ c[d:]])
+        gram = sum((v.T * weights) @ v for v in g)
+        if np.max(np.abs(gram - np.eye(2 * d))) > 1e-7:
             raise RuntimeError("RKB Gaussian radial normalization mismatch")
         grids[k] = g
-        eye = np.eye(2*d)
-        occ = list(range(d,d+config[k]))
-        occupied[k] = eye[:,occ]
-        virtual[k] = eye[:,[i for i in range(2*d) if i not in occ]]
-    def products(a,b):
-        return np.einsum('xri,xrj->rij',grids[a],grids[b],optimize=True).reshape(len(t),-1)
+        eye = np.eye(2 * d)
+        occ = list(range(d, d + config[k]))
+        occupied[k] = eye[:, occ]
+        virtual[k] = eye[:, [i for i in range(2 * d) if i not in occ]]
+
+    def products(a, b):
+        return np.einsum("xri,xrj->rij", grids[a], grids[b], optimize=True).reshape(
+            len(t), -1
+        )
+
     def potential(arr, n):
-        lower = cumulative_simpson(arr*t[:,None]**(n+1),x=y,axis=0,initial=0)
-        rev = (arr*t[:,None]**(-n))[::-1]
-        upper = cumulative_simpson(rev,x=-y[::-1],axis=0,initial=0)[::-1]
-        return lower*t[:,None]**(-n-1) + upper*t[:,None]**n
+        lower = cumulative_simpson(arr * t[:, None] ** (n + 1), x=y, axis=0, initial=0)
+        rev = (arr * t[:, None] ** (-n))[::-1]
+        upper = cumulative_simpson(rev, x=-y[::-1], axis=0, initial=0)[::-1]
+        return lower * t[:, None] ** (-n - 1) + upper * t[:, None] ** n
+
     angular = _angular_exchange
-    pairs = {k:products(k,k) for k in channels}
-    backgrounds = {k:potential(v,0) for k,v in pairs.items()}
-    for ia,a in enumerate(channels):
+    pairs = {k: products(k, k) for k in channels}
+    backgrounds = {k: potential(v, 0) for k, v in pairs.items()}
+    for ia, a in enumerate(channels):
         da = h[a].shape[0]
-        for b in channels[:ia+1]:
+        for b in channels[: ia + 1]:
             db = h[b].shape[0]
-            direct = (pairs[a].T*weights)@backgrounds[b]
-            cross = products(a,b)
-            exchange_pot = sum(coeff*potential(cross,k) for k,coeff in angular(a,b))
-            exchange = ((cross.T*weights)@exchange_pot).reshape(da,db,da,db)
-            block = direct.reshape(da,da,db,db) - exchange.transpose(0,2,1,3)
-            blocks[a,b] = alpha/radius * block.reshape(da*da,db*db)
-            blocks[b,a] = blocks[a,b].T
+            direct = (pairs[a].T * weights) @ backgrounds[b]
+            cross = products(a, b)
+            exchange_pot = sum(
+                coeff * potential(cross, k) for k, coeff in angular(a, b)
+            )
+            exchange = ((cross.T * weights) @ exchange_pot).reshape(da, db, da, db)
+            block = direct.reshape(da, da, db, db) - exchange.transpose(0, 2, 1, 3)
+            blocks[a, b] = alpha / radius * block.reshape(da * da, db * db)
+            blocks[b, a] = blocks[a, b].T
+
     def focks(occ, coupling):
-        return {k:h[k]+coupling*sum(2*abs(b)*(blocks[k,b]@(u@u.T).ravel()).reshape(h[k].shape)
-                                      for b,u in occ.items()) for k in channels}
+        return {
+            k: h[k]
+            + coupling
+            * sum(
+                2 * abs(b) * (blocks[k, b] @ (u @ u.T).ravel()).reshape(h[k].shape)
+                for b, u in occ.items()
+            )
+            for k in channels
+        }
+
     def residue(f, occ, vir):
-        return np.concatenate([(vir[k].T@f[k]@occ[k]).ravel() for k in channels])
+        return np.concatenate([(vir[k].T @ f[k] @ occ[k]).ravel() for k in channels])
+
     # First minimize on the upper, bare-nucleus spectral subspace. This is
     # a starting guess only. The Newton corrector below includes the sea
     # directions and restores the full four-component stationarity equations.
     from scipy.optimize import minimize
+
     def unpack(x):
         out = {}
         offset = 0
         for k in channels:
-            n = len(h[k])//2
+            n = len(h[k]) // 2
             p = config[k]
-            out[k] = x[offset:offset+n*p].reshape(n,p)
-            offset += n*p
+            out[k] = x[offset : offset + n * p].reshape(n, p)
+            offset += n * p
         return out
+
     def upper_energy(x):
-        upper, triangular = {},{}
-        for k,block in unpack(x).items():
-            u,triangular[k] = np.linalg.qr(block)
-            upper[k] = np.vstack([np.zeros_like(u),u])
-        f = focks(upper,1.)
-        energy = sum(abs(k)*np.trace(u.T@(h[k]+f[k])@u) for k,u in upper.items())
+        upper, triangular = {}, {}
+        for k, block in unpack(x).items():
+            u, triangular[k] = np.linalg.qr(block)
+            upper[k] = np.vstack([np.zeros_like(u), u])
+        f = focks(upper, 1.0)
+        energy = sum(
+            abs(k) * np.trace(u.T @ (h[k] + f[k]) @ u) for k, u in upper.items()
+        )
         grad = []
-        for k,u in upper.items():
-            fu = f[k]@u
-            projected = (fu-u@(u.T@fu))[len(h[k])//2:]
-            grad.append(4*abs(k)*np.linalg.solve(triangular[k],projected.T).T.ravel())
+        for k, u in upper.items():
+            fu = f[k] @ u
+            projected = (fu - u @ (u.T @ fu))[len(h[k]) // 2 :]
+            grad.append(
+                4 * abs(k) * np.linalg.solve(triangular[k], projected.T).T.ravel()
+            )
         return energy, np.concatenate(grad)
-    guess = np.concatenate([occupied[k][len(h[k])//2:].ravel() for k in channels])
-    result = minimize(upper_energy,guess,jac=True,method='L-BFGS-B',
-                      options={'gtol':1e-11,'ftol':1e-15,'maxiter':1500,'maxcor':24})
-    for k,block in unpack(result.x).items():
-        u,_ = np.linalg.qr(block)
-        u = np.vstack([np.zeros_like(u),u])
-        rot = np.linalg.qr(u,mode='complete')[0]
-        occupied[k],virtual[k] = np.split(rot,[config[k]],axis=1)
-    target = 1.
+
+    # Compact and diffuse initial orbitals can lead to distinct spherical
+    # stationary states at exactly the same closed-shell occupation. Minimize
+    # from both a bare-field determinant and radial Gaussians on the core.
+    guesses = [
+        np.concatenate([occupied[k][len(h[k]) // 2 :].ravel() for k in channels])
+    ]
+    scales = ((1.0, 0.0), (2.5, 1.0), (0.6, -1.0)) if multistart else ()
+    for scale, separation in scales:
+        seed = []
+        for k in channels:
+            l = k if k > 0 else -k - 1
+            n = len(h[k]) // 2
+            exps = (
+                np.array(
+                    [
+                        mf.mol.bas_exp(i)[0]
+                        for i in range(mf.mol.nbas)
+                        if mf.mol.bas_angular(i) == l
+                    ]
+                )
+                * (alpha * radius) ** 2
+            )
+            target = scale * (1 + l) ** separation
+            count = config[k]
+            ranks = np.argsort(abs(np.log(exps / target)))[:count]
+            raw = np.zeros((2 * n, count))
+            raw[ranks, np.arange(count)] = 1.0
+            raw[ranks + n, np.arange(count)] = 1.0
+            idx = indices[k][0]
+            u = basis[k][:, n:].T @ overlap[np.ix_(idx, idx)].real @ raw
+            seed.append(np.linalg.qr(u)[0].ravel())
+        guesses.append(np.concatenate(seed))
+    candidates = [
+        minimize(
+            upper_energy,
+            guess,
+            jac=True,
+            method="L-BFGS-B",
+            options={"gtol": 1e-11, "ftol": 1e-15, "maxiter": 1500, "maxcor": 24},
+        )
+        for guess in guesses
+    ]
+    result = min(candidates, key=lambda run: run.fun)
+    for k, block in unpack(result.x).items():
+        u, _ = np.linalg.qr(block)
+        u = np.vstack([np.zeros_like(u), u])
+        rot = np.linalg.qr(u, mode="complete")[0]
+        occupied[k], virtual[k] = np.split(rot, [config[k]], axis=1)
+    target = 1.0
     occ, vir = occupied.copy(), virtual.copy()
     for iteration in range(55):
-        f = focks(occ,target)
-        res = residue(f,occ,vir)
+        f = focks(occ, target)
+        res = residue(f, occ, vir)
         norm = np.linalg.norm(res)
         if norm < 3e-12:
             break
         columns = []
         for b in channels:
-            v,u = vir[b],occ[b]
-            vv,uu = v.T@f[b]@v, u.T@f[b]@u
+            v, u = vir[b], occ[b]
+            vv, uu = v.T @ f[b] @ v, u.T @ f[b] @ u
             for i in range(v.shape[1]):
                 for j in range(u.shape[1]):
-                    response = np.outer(v[:,i],u[:,j])
-                    delta = (response+response.T).ravel()
+                    response = np.outer(v[:, i], u[:, j])
+                    delta = (response + response.T).ravel()
                     pieces = []
                     for k in channels:
-                        df = target*2*abs(b)*(blocks[k,b]@delta).reshape(h[k].shape)
-                        part = vir[k].T@df@occ[k]
+                        df = (
+                            target
+                            * 2
+                            * abs(b)
+                            * (blocks[k, b] @ delta).reshape(h[k].shape)
+                        )
+                        part = vir[k].T @ df @ occ[k]
                         if k == b:
-                            part[:,j] += vv[:,i]
-                            part[i,:] -= uu[j,:]
+                            part[:, j] += vv[:, i]
+                            part[i, :] -= uu[j, :]
                         pieces.append(part.ravel())
                     columns.append(np.concatenate(pieces))
-        change = np.linalg.solve(np.array(columns).T,-res)
+        change = np.linalg.solve(np.array(columns).T, -res)
         rotations = {}
         offset = 0
         for k in channels:
-            nu,nv = occ[k].shape[1],vir[k].shape[1]
-            x = change[offset:offset+nu*nv].reshape(nv,nu)
-            rotations[k] = np.block([[np.zeros((nu,nu)),-x.T],[x,np.zeros((nv,nv))]])
-            offset += nu*nv
-        frac = min(1.,0.55/max(np.linalg.norm(change),1e-16))
+            nu, nv = occ[k].shape[1], vir[k].shape[1]
+            x = change[offset : offset + nu * nv].reshape(nv, nu)
+            rotations[k] = np.block(
+                [[np.zeros((nu, nu)), -x.T], [x, np.zeros((nv, nv))]]
+            )
+            offset += nu * nv
+        frac = min(1.0, 0.55 / max(np.linalg.norm(change), 1e-16))
         for _ in range(15):
-            trial_o,trial_v = {},{}
-            for k,A in rotations.items():
-                trial = np.column_stack([occ[k],vir[k]])@expm(frac*A)
-                trial_o[k],trial_v[k] = np.split(trial,[config[k]],axis=1)
-            nr = np.linalg.norm(residue(focks(trial_o,target),trial_o,trial_v))
+            trial_o, trial_v = {}, {}
+            for k, A in rotations.items():
+                trial = np.column_stack([occ[k], vir[k]]) @ expm(frac * A)
+                trial_o[k], trial_v[k] = np.split(trial, [config[k]], axis=1)
+            nr = np.linalg.norm(residue(focks(trial_o, target), trial_o, trial_v))
             if nr < norm:
-                occ,vir = trial_o,trial_v
+                occ, vir = trial_o, trial_v
                 break
-            frac *= .5
+            frac *= 0.5
         else:
             break
     if norm >= 3e-12:
         raise RuntimeError("Four-component Gaussian Newton corrector stalled")
     occupied = occ
 
-    dm = np.zeros(overlap.shape,dtype=complex)
-    for k,occ in occupied.items():
-        c = basis[k]@occ
+    dm = np.zeros(overlap.shape, dtype=complex)
+    for k, occ in occupied.items():
+        c = basis[k] @ occ
         for j in indices[k]:
-            dm[np.ix_(j,j)] = c@c.T
+            dm[np.ix_(j, j)] = c @ c.T
     return dm
 
 
 # Independent four-component Gaussian-basis calculations (optional PySCF dependency).
-def pyscf_atomic_benchmark(z, magnetic=False, refinement=0):
+def pyscf_atomic_benchmark(z, magnetic=False, refinement=0, multistart=True):
     """Fixed closed configuration in a Gaussian nucleus; energies are in m1.
-    
+
     PySCF uses Hartrees relative to separated rest masses. The speed of light
     is process-global in PySCF, so run different couplings sequentially here.
     """
     import re
+
     import numpy as np
     import pyscf
-    from pyscf import gto, scf, lib
+    from pyscf import gto, lib, scf
 
     alpha = 34.2589998 if magnetic else 1 / 137.036
     radius = 60.0 * z if magnetic else 0.01
     # Per kappa, occupy this many *whole* radial multiplets.
-    configs = ({2: {-1: 1}, 8: {-1: 1, 1: 1, -2: 1},
-                20: {-1: 2, 1: 1, -2: 1, 2: 1, -3: 1}} if magnetic else
-               {2: {-1: 1}, 10: {-1: 2, 1: 1, -2: 1},
-                20: {-1: 4, 1: 2, -2: 2}})
+    configs = (
+        {2: {-1: 1}, 8: {-1: 1, 1: 1, -2: 1}, 20: {-1: 2, 1: 1, -2: 1, 2: 1, -3: 1}}
+        if magnetic
+        else {2: {-1: 1}, 10: {-1: 2, 1: 1, -2: 1}, 20: {-1: 4, 1: 2, -2: 2}}
+    )
     config = configs[z]
-    symbol = {2: 'He', 8: 'O', 10: 'Ne', 20: 'Ca'}[z]
-    angular = sorted(set(k if k > 0 else -k-1 for k in config))
+    symbol = {2: "He", 8: "O", 10: "Ne", 20: "Ca"}[z]
+    angular = sorted(set(k if k > 0 else -k - 1 for k in config))
     basis, exponents = [], {}
     for l in angular:
         if magnetic:
             count = 9 + 2 * refinement
             # The magnetic Bohr radius is 1/(m1 alpha).
             low, high = 0.035, 80.0
-            powers = np.geomspace(low, high, count) / (alpha * radius)**2
+            powers = np.geomspace(low, high, count) / (alpha * radius) ** 2
         else:
             count = (16 if l == 0 else 12) + 2 * refinement
-            low = (0.018 if z == 20 else 0.045)
+            low = 0.018 if z == 20 else 0.045
             high = (220.0 if l == 0 else 10.0) * z**2
             powers = np.geomspace(low, high, count)
         exponents[l] = list(map(float, powers))
@@ -2423,9 +3095,14 @@ def pyscf_atomic_benchmark(z, magnetic=False, refinement=0):
     old_speed = lib.param.LIGHT_SPEED
     lib.param.LIGHT_SPEED = 1 / alpha
     try:
-        mol = gto.M(atom=[[symbol, (0, 0, 0)]], unit="Bohr", basis={symbol: basis},
-                    verbose=0, max_memory=1600)
-        mol.set_nuc_mod(0, (alpha * radius)**-2)
+        mol = gto.M(
+            atom=[[symbol, (0, 0, 0)]],
+            unit="Bohr",
+            basis={symbol: basis},
+            verbose=0,
+            max_memory=1600,
+        )
+        mol.set_nuc_mod(0, (alpha * radius) ** -2)
         mf = scf.dhf.RDHF(mol)
         mf.chkfile = None
         mf.direct_scf_tol = 2e-17
@@ -2439,24 +3116,33 @@ def pyscf_atomic_benchmark(z, magnetic=False, refinement=0):
         for _, _, orbital, _ in labels:
             group = re.fullmatch(r"\d+([spdfgh])(\d+)/2", orbital)
             l = "spdfgh".index(group.group(1))
-            kappas.append(-l-1 if int(group.group(2)) == 2*l+1 else l)
+            kappas.append(-l - 1 if int(group.group(2)) == 2 * l + 1 else l)
         ao_k = np.tile(kappas, 2)
+
         def classify(coeff):
             weighted = overlap @ coeff
-            weights = np.array([np.einsum('ij,ij->j', coeff[ao_k==k].conj(),
-                                           weighted[ao_k==k]).real for k in config])
-            return np.array(list(config))[np.argmax(weights, axis=0)], weights.max(axis=0)
+            weights = np.array(
+                [
+                    np.einsum(
+                        "ij,ij->j", coeff[ao_k == k].conj(), weighted[ao_k == k]
+                    ).real
+                    for k in config
+                ]
+            )
+            return np.array(list(config))[np.argmax(weights, axis=0)], weights.max(
+                axis=0
+            )
 
         def occupy(e, coeff):
             # All lower-continuum columns precede the electronic sector for
             # these subcritical Gaussian benchmarks. Check its boundary directly.
-            if len(e) != 2*n2 or e[n2]*alpha**2 <= -2:
+            if len(e) != 2 * n2 or e[n2] * alpha**2 <= -2:
                 raise RuntimeError("Electronic/sea separation lost in Gaussian basis")
             ks, _ = classify(coeff[:, n2:])
             occ = np.zeros(len(e))
             for k, shells in config.items():
                 ii = np.flatnonzero(ks == k) + n2
-                occ[ii[:2*abs(k)*shells]] = 1
+                occ[ii[: 2 * abs(k) * shells]] = 1
             if occ.sum() != z:
                 raise RuntimeError("Could not select every magnetic sublevel")
             return occ
@@ -2473,10 +3159,13 @@ def pyscf_atomic_benchmark(z, magnetic=False, refinement=0):
         # The ordinary-element MINAO guess has no meaning after changing c
         # and the Bohr radius. Start on the specified nuclear-field branch.
         from scipy.linalg import eigh
+
         e0, c0 = eigh(mf.get_hcore(), overlap)
         dm0 = mf.make_rdm1(c0, occupy(e0, c0))
         if magnetic:
-            dm0 = _closed_shell_gaussian_dm(mf, labels, ao_k, config, alpha, radius)
+            dm0 = _closed_shell_gaussian_dm(
+                mf, labels, ao_k, config, alpha, radius, multistart
+            )
             mf.diis_space = 12
         mf.kernel(dm0=dm0)
         if not mf.converged:
@@ -2488,137 +3177,290 @@ def pyscf_atomic_benchmark(z, magnetic=False, refinement=0):
             ids = np.flatnonzero((mf.mo_occ == 1) & (current_k == k))
             g = 2 * abs(k)
             for nr in range(config[k]):
-                group = ids[nr*g:(nr+1)*g]
-                energy = 1 + mf.mo_energy[group]*alpha**2
+                group = ids[nr * g : (nr + 1) * g]
+                energy = 1 + mf.mo_energy[group] * alpha**2
                 if len(group) != g or min(purity[group]) < 0.9999:
                     raise RuntimeError("Impure angular momentum in occupied multiplet")
-                rows.append(dict(n_r=nr, kappa=k, q=g, eps_m1=float(energy.mean()),
-                                 multiplet_width_m1=float(np.ptp(energy))))
-        if min(row['eps_m1'] for row in rows) <= -1:
+                rows.append(
+                    dict(
+                        n_r=nr,
+                        kappa=k,
+                        q=g,
+                        eps_m1=float(energy.mean()),
+                        multiplet_width_m1=float(np.ptp(energy)),
+                    )
+                )
+        if min(row["eps_m1"] for row in rows) <= -1:
             raise RuntimeError("Occupied continuum spinor")
         vj, vk = mf.get_jk(mol, dm)
+
         def contract(v):
-            return float(0.5 * np.einsum('ij,ji', dm, v).real * alpha**2)
-        base_pair = contract(vj-vk)
+            return float(0.5 * np.einsum("ij,ji", dm, v).real * alpha**2)
+
+        base_pair = contract(vj - vk)
         fock = mf.get_hcore() + vj - vk
-        co = mf.mo_coeff[:,mf.mo_occ==1]
-        eo = mf.mo_energy[mf.mo_occ==1]
-        residual = (fock@co - (overlap@co)*eo)*alpha**2
-        error = np.einsum("ij,ij->j", residual.conj(), np.linalg.solve(overlap,residual)).real
-        stationarity = float(np.sqrt(np.maximum(0.,error).max()))
+        co = mf.mo_coeff[:, mf.mo_occ == 1]
+        eo = mf.mo_energy[mf.mo_occ == 1]
+        residual = (fock @ co - (overlap @ co) * eo) * alpha**2
+        error = np.einsum(
+            "ij,ij->j", residual.conj(), np.linalg.solve(overlap, residual)
+        ).real
+        stationarity = float(np.sqrt(np.maximum(0.0, error).max()))
         shift = {}
-        for name in ('gaunt','breit'):
+        for name in ("gaunt", "breit"):
             # Fresh driver ensures that Gaunt and Breit use their own integral
             # prescreeners. The full Breit operator already contains Gaunt.
             transverse = scf.dhf.RDHF(mol)
             transverse.chkfile = None
             transverse.with_gaunt = True
-            transverse.with_breit = name == 'breit'
+            transverse.with_breit = name == "breit"
             transverse.direct_scf_tol = mf.direct_scf_tol
             tj, tk = transverse.get_jk(mol, dm)
-            shift[name+'_first_order_m1'] = contract(tj-tk) - base_pair
-        return dict(Z=z, magnetic=magnetic, alpha=alpha, gaussian_width_m1R=radius,
-                    basis_exponents_bohr_minus2=exponents, refinement=refinement,
-                    pyscf_version=pyscf.__version__, solver='scf.dhf.RDHF',
-                    energy_without_rest_m1=float(mf.e_tot * alpha**2),
-                    energy_without_rest_hartree=float(mf.e_tot),
-                    hartree_direct_m1=contract(vj), fock_exchange_m1=-contract(vk),
-                    occupied=rows, cycles=int(mf.cycles),
-                    max_occupied_residual_m1=stationarity,
-                    bound_occupied=bool(max(v['eps_m1'] for v in rows)<1),
-                    **shift)
+            shift[name + "_first_order_m1"] = contract(tj - tk) - base_pair
+        return dict(
+            Z=z,
+            magnetic=magnetic,
+            alpha=alpha,
+            gaussian_width_m1R=radius,
+            basis_exponents_bohr_minus2=exponents,
+            refinement=refinement,
+            pyscf_version=pyscf.__version__,
+            solver="scf.dhf.RDHF",
+            magnetic_multistart=bool(magnetic and multistart),
+            energy_without_rest_m1=float(mf.e_tot * alpha**2),
+            energy_without_rest_hartree=float(mf.e_tot),
+            hartree_direct_m1=contract(vj),
+            fock_exchange_m1=-contract(vk),
+            occupied=rows,
+            cycles=int(mf.cycles),
+            max_occupied_residual_m1=stationarity,
+            bound_occupied=bool(max(v["eps_m1"] for v in rows) < 1),
+            **shift,
+        )
     finally:
         lib.param.LIGHT_SPEED = old_speed
 
-def radial_gaussian_benchmark(z, magnetic=False, grid=180):
+
+def _gaussian_mesh_seed(coarse, fine, orbitals):
+    """Move normalized radial amplitudes between staggered quadrature grids."""
+    from scipy.interpolate import CubicSpline
+    from scipy.linalg import eigh
+
+    seed = {}
+    for k in {a[1] for a in orbitals}:
+        labels = sorted(a for a in orbitals if a[1] == k)
+        columns = []
+        for a in labels:
+            v = orbitals[a]
+            p = np.r_[0.0, v[: coarse.np] / np.sqrt(coarse.wp), 0.0]
+            q = np.r_[0.0, v[coarse.np :] / np.sqrt(coarse.wq), 0.0]
+            pv = CubicSpline(coarse.vertices, p)(fine.rp) * np.sqrt(fine.wp)
+            qv = CubicSpline(np.r_[0.0, coarse.rq, coarse.vertices[-1]], q)(
+                fine.rq
+            ) * np.sqrt(fine.wq)
+            columns.append(np.r_[pv, qv])
+        m = np.column_stack(columns)
+        ev, rot = eigh(m.T @ m)
+        m = m @ (rot * ev**-0.5) @ rot.T
+        seed.update({a: m[:, i] for i, a in enumerate(labels)})
+    return seed
+
+
+def radial_gaussian_benchmark(z, magnetic=False, grid=180, seed_grid=None):
     """Independent same-configuration, same-Gaussian radial DHF calculation."""
-    alpha = 34.2589998 if magnetic else 1/137.036
-    radius = 60.*z if magnetic else .01
-    filled = ({2: {-1:1}, 8: {-1:1,1:1,-2:1}, 20: {-1:2,1:1,-2:1,2:1,-3:1}}
-              if magnetic else
-              {2: {-1:1}, 10: {-1:2,1:1,-2:1}, 20: {-1:4,1:2,-2:2}})
-    config = {(nr,k):2*abs(k) for k,count in filled[z].items() for nr in range(count)}
-    solver = RadialDHF(z,radius,"gaussian",alpha,grid)
-    row,orb = solver.solve_config(config,tol=2.e-11, max_iter=165)
-    row.pop("orbital_energies",None)
-    row.update(Z=z,magnetic=magnetic,alpha=alpha,gaussian_width_m1R=radius,grid=grid)
-    if row["status"]=="converged":
-        gaunt,breit=solver.magnetic_shifts(config,orb)
-        row["gaunt_first_order_m1"],row["breit_first_order_m1"]=gaunt,breit
+    alpha = 34.2589998 if magnetic else 1 / 137.036
+    radius = 60.0 * z if magnetic else 0.01
+    filled = (
+        {2: {-1: 1}, 8: {-1: 1, 1: 1, -2: 1}, 20: {-1: 2, 1: 1, -2: 1, 2: 1, -3: 1}}
+        if magnetic
+        else {2: {-1: 1}, 10: {-1: 2, 1: 1, -2: 1}, 20: {-1: 4, 1: 2, -2: 2}}
+    )
+    config = {
+        (nr, k): 2 * abs(k) for k, count in filled[z].items() for nr in range(count)
+    }
+    solver = RadialDHF(z, radius, "gaussian", alpha, grid)
+    warm = None
+    if seed_grid:
+        coarse = RadialDHF(z, radius, "gaussian", alpha, seed_grid)
+        info, eigenvectors = coarse.solve_config(config, tol=1.0e-9, max_iter=165)
+        if info["status"] != "converged":
+            raise RuntimeError(f"Coarse Gaussian radial state {info['status']}")
+        warm = _gaussian_mesh_seed(coarse, solver, eigenvectors)
+    row, orb = solver.solve_config(config, warm=warm, tol=2.0e-11, max_iter=165)
+    if seed_grid:
+        row["seed_grid"] = seed_grid
+    row.pop("orbital_energies", None)
+    row.update(
+        Z=z, magnetic=magnetic, alpha=alpha, gaussian_width_m1R=radius, grid=grid
+    )
+    if row["status"] == "converged":
+        for shell in row["configuration"]:
+            u = orb[shell["nr"], shell["kappa"]][: solver.np] / np.sqrt(solver.wp)
+            significant = u[np.abs(u) > 1.0e-3 * np.max(np.abs(u))]
+            shell["large_nodes_at_1e_minus3_amplitude"] = int(
+                np.sum(significant[1:] * significant[:-1] < 0)
+            )
+        gaunt, breit = solver.magnetic_shifts(config, orb)
+        row["gaunt_first_order_m1"], row["breit_first_order_m1"] = gaunt, breit
     return row
 
 
 def compare_gaussian_solutions(radial_rows, reference):
     """Absolute deviations at matched Z, Gaussian width, coupling and occupation."""
-    fine = max((x for x in radial_rows if x["status"] == "converged"),key=lambda x:x["grid"])
-    for key in ("Z","alpha","gaussian_width_m1R"):
+    fine = max(
+        (x for x in radial_rows if x["status"] == "converged"),
+        key=lambda x: (x["grid"], -x["total_minus_rest"]),
+    )
+    for key in ("Z", "alpha", "gaussian_width_m1R"):
         if fine[key] != reference[key]:
             raise ValueError(f"Incompatible Gaussian benchmark parameter {key}")
+
     def occupations(rows, nr_key):
-        return {(s[nr_key],s["kappa"],s["q"]):s for s in rows}
-    numerical = occupations(fine["configuration"],"nr")
-    gaussian = occupations(reference["occupied"],"n_r")
+        return {(s[nr_key], s["kappa"], s["q"]): s for s in rows}
+
+    numerical = occupations(fine["configuration"], "nr")
+    gaussian = occupations(reference["occupied"], "n_r")
     if numerical.keys() != gaussian.keys():
-        raise ValueError("Radial and Gaussian calculations occupied different configurations")
-    delta = {name:abs(fine[rad]-reference[ref]) for name,rad,ref in (
-        ("energy_m1","total_minus_rest","energy_without_rest_m1"),
-        ("direct_m1","direct","hartree_direct_m1"),("exchange_m1","exchange","fock_exchange_m1"),
-        ("gaunt_m1","gaunt_first_order_m1","gaunt_first_order_m1"),
-        ("breit_m1","breit_first_order_m1","breit_first_order_m1"))}
-    delta["orbitals_m1"] = [{"nr":nr,"kappa":k,"q":q,
-                              "absolute_difference":abs(numerical[nr,k,q]["eps"]-gaussian[nr,k,q]["eps_m1"])}
-                              for nr,k,q in sorted(numerical)]
+        raise ValueError(
+            "Radial and Gaussian calculations occupied different configurations"
+        )
+    delta = {
+        name: abs(fine[rad] - reference[ref])
+        for name, rad, ref in (
+            ("energy_m1", "total_minus_rest", "energy_without_rest_m1"),
+            ("direct_m1", "direct", "hartree_direct_m1"),
+            ("exchange_m1", "exchange", "fock_exchange_m1"),
+            ("gaunt_m1", "gaunt_first_order_m1", "gaunt_first_order_m1"),
+            ("breit_m1", "breit_first_order_m1", "breit_first_order_m1"),
+        )
+    }
+    delta["orbitals_m1"] = [
+        {
+            "nr": nr,
+            "kappa": k,
+            "q": q,
+            "absolute_difference": abs(
+                numerical[nr, k, q]["eps"] - gaussian[nr, k, q]["eps_m1"]
+            ),
+        }
+        for nr, k, q in sorted(numerical)
+    ]
     return delta
 
 
 def gaussian_benchmarks():
     """Compare closed configurations using the same finite Gaussian nuclear field."""
     cases, comparisons = [], []
-    for magnetic, charges in [(False,(2,10,20)),(True,(2,8,20))]:
+    for magnetic, charges in [(False, (2, 10, 20)), (True, (2, 8, 20))]:
         for z in charges:
-            radial = [radial_gaussian_benchmark(z,magnetic,n) for n in
-                      ((96,192) if magnetic else (192,384))]
-            references = [pyscf_atomic_benchmark(z,magnetic,refinement=basis)
-                          for basis in (0,1)]
-            cases.append({"Z":z,"magnetic":magnetic,"runs":references})
-            comparisons.append({"Z":z,"magnetic":magnetic,"radial":radial,
-                "pyscf_reference_refinement":references[-1]["refinement"],
-                "absolute_deviations":compare_gaussian_solutions(radial,references[-1])})
-    return {"nuclear_model":"Gaussian erf(r/R), width in Compton units",
-            "units":"m1 unless explicitly Hartree", "cases":cases}, comparisons
+            radial = [
+                radial_gaussian_benchmark(z, magnetic, n)
+                for n in ((96, 192) if magnetic else (192, 384))
+            ]
+            references = [
+                pyscf_atomic_benchmark(z, magnetic, refinement=basis)
+                for basis in (0, 1)
+            ]
+            cases.append({"Z": z, "magnetic": magnetic, "runs": references})
+            comparisons.append(
+                {
+                    "Z": z,
+                    "magnetic": magnetic,
+                    "radial": radial,
+                    "pyscf_reference_refinement": references[-1]["refinement"],
+                    "absolute_deviations": compare_gaussian_solutions(
+                        radial, references[-1]
+                    ),
+                }
+            )
+    return {
+        "nuclear_model": "Gaussian erf(r/R), width in Compton units",
+        "units": "m1 unless explicitly Hartree",
+        "cases": cases,
+    }, comparisons
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--section", choices=["all", "bare", "hydrogen", "magnetic-integrals",
-                        "atom", "family", "pyscf", "surface"], default="all")
-    parser.add_argument("--cells", type=int, default=160, help="1s Schur cells per region")
+    parser.add_argument(
+        "--section",
+        choices=[
+            "all",
+            "bare",
+            "hydrogen",
+            "magnetic-integrals",
+            "atom",
+            "family",
+            "pyscf",
+            "surface",
+        ],
+        default="all",
+    )
+    parser.add_argument(
+        "--cells", type=int, default=160, help="1s Schur cells per region"
+    )
     parser.add_argument("--grid", type=int, default=48, help="DHF radial cells")
-    parser.add_argument("--search-depth", type=int, default=2, help="relaxed promotion rounds per occupation search")
-    parser.add_argument("--alternatives", type=int, default=2, help="promotions relaxed per round")
-    parser.add_argument("--mesh", choices=("standard","surface","auto"), default="auto")
+    parser.add_argument(
+        "--search-depth",
+        type=int,
+        default=2,
+        help="relaxed promotion rounds per occupation search",
+    )
+    parser.add_argument(
+        "--alternatives", type=int, default=2, help="promotions relaxed per round"
+    )
+    parser.add_argument(
+        "--mesh", choices=("standard", "surface", "auto"), default="auto"
+    )
     parser.add_argument("--family", choices=CORE_FAMILIES, default="ball_drop_R30")
-    parser.add_argument("--Z", type=int, nargs="+", help="charge(s) for the specified section")
+    parser.add_argument(
+        "--Z", type=int, nargs="+", help="charge(s) for the specified section"
+    )
     parser.add_argument("--N", type=int, help="number of magtrons, default neutral")
-    parser.add_argument("--radius", type=float, default=30.)
-    parser.add_argument("--profile", choices=["ball", "shell", "gaussian"], default="ball")
+    parser.add_argument("--radius", type=float, default=30.0)
+    parser.add_argument(
+        "--profile", choices=["ball", "shell", "gaussian"], default="ball"
+    )
     parser.add_argument("--alpha", type=float, default=MAGNETIC_ALPHA)
-    parser.add_argument("--magnetic", action="store_true", help="use magnetic PySCF benchmark parameters")
-    parser.add_argument("--refinement", type=int, default=0, help="even-tempered Gaussian basis refinement")
-    parser.add_argument("--output", type=Path, help="default for all sections combined: results/periodic_table_results.json")
+    parser.add_argument(
+        "--magnetic",
+        action="store_true",
+        help="use magnetic PySCF benchmark parameters",
+    )
+    parser.add_argument(
+        "--refinement",
+        type=int,
+        default=0,
+        help="even-tempered Gaussian basis refinement",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        help="default for all sections combined: results/periodic_table_results.json",
+    )
     args = parser.parse_args()
     if args.output is None:
         if args.section != "all":
             parser.error("give --output for a section calculation")
-        args.output = Path(__file__).resolve().parents[1] / "results" / "periodic_table_results.json"
+        args.output = (
+            Path(__file__).resolve().parents[1]
+            / "results"
+            / "periodic_table_results.json"
+        )
     if args.section == "all":
         hydrogen = hydrogen_spectrum()
-        data = {"bare_1s":bare_table(args.cells), "bare_benchmarks":bare_benchmarks(),
-                "hydrogen":hydrogen, "dhf_one_body_checks":radial_spectrum_crosscheck(hydrogen["families"]),
-                "magnetic_integral_benchmarks":verify_magnetic_integrals(),
-                "shell_surface_check":radial_surface_crosscheck(),
-                "periodic":periodic_families(args.Z,args.grid,args.search_depth,args.alternatives)}
-        data["pyscf"],data["gaussian_comparisons"] = gaussian_benchmarks()
+        data = {
+            "bare_1s": bare_table(args.cells),
+            "bare_benchmarks": bare_benchmarks(),
+            "hydrogen": hydrogen,
+            "dhf_one_body_checks": radial_spectrum_crosscheck(hydrogen["families"]),
+            "magnetic_integral_benchmarks": verify_magnetic_integrals(),
+            "shell_surface_check": radial_surface_crosscheck(),
+            "periodic": periodic_families(
+                args.Z, args.grid, args.search_depth, args.alternatives
+            ),
+        }
+        data["pyscf"], data["gaussian_comparisons"] = gaussian_benchmarks()
     elif args.section == "hydrogen":
         data = {"hydrogen": hydrogen_spectrum()}
     elif args.section == "magnetic-integrals":
@@ -2626,24 +3468,53 @@ def main():
     elif args.section == "bare":
         data = {"bare_1s": bare_table(args.cells), "bare_benchmarks": bare_benchmarks()}
     elif args.section == "family":
-        rows = run_family(args.family, args.Z, args.grid, args.search_depth, args.alternatives, args.mesh)
-        data = {"family":args.family, "atoms":rows,"observables":family_observables(rows)}
+        rows = run_family(
+            args.family,
+            args.Z,
+            args.grid,
+            args.search_depth,
+            args.alternatives,
+            args.mesh,
+        )
+        data = {
+            "family": args.family,
+            "atoms": rows,
+            "observables": family_observables(rows),
+        }
     elif args.section == "surface":
-        data = {"shell_surface_check":radial_surface_crosscheck()}
+        data = {"shell_surface_check": radial_surface_crosscheck()}
     elif args.section == "pyscf":
-        charges = args.Z or ([2,8,20] if args.magnetic else [2,10,20])
-        data = {"pyscf_comparisons":[]}
+        charges = args.Z or ([2, 8, 20] if args.magnetic else [2, 10, 20])
+        data = {"pyscf_comparisons": []}
         for z in charges:
             gaussian = pyscf_atomic_benchmark(z, args.magnetic, args.refinement)
             radial = radial_gaussian_benchmark(z, args.magnetic, args.grid)
-            delta = compare_gaussian_solutions([radial], gaussian) if radial["status"] == "converged" else None
-            data["pyscf_comparisons"].append({"gaussian":gaussian, "radial":radial, "absolute_differences":delta})
+            delta = (
+                compare_gaussian_solutions([radial], gaussian)
+                if radial["status"] == "converged"
+                else None
+            )
+            data["pyscf_comparisons"].append(
+                {"gaussian": gaussian, "radial": radial, "absolute_differences": delta}
+            )
     else:
         charges = args.Z or [1]
-        data = {"atoms":[radial_atom(z,z if args.N is None else args.N,args.radius,
-                                      args.profile,args.alpha,args.grid,search_depth=args.search_depth,
-                                      keep_alternatives=args.alternatives,
-                                      mesh="standard" if args.mesh=="auto" else args.mesh) for z in charges]}
+        data = {
+            "atoms": [
+                radial_atom(
+                    z,
+                    z if args.N is None else args.N,
+                    args.radius,
+                    args.profile,
+                    args.alpha,
+                    args.grid,
+                    search_depth=args.search_depth,
+                    keep_alternatives=args.alternatives,
+                    mesh="standard" if args.mesh == "auto" else args.mesh,
+                )
+                for z in charges
+            ]
+        }
     args.output.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
 
 
